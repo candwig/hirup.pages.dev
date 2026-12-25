@@ -38,6 +38,8 @@ writeFileSync(out, Buffer.from(shot.data, 'base64'));
 const info = await kirim('Runtime.evaluate', { expression: 'JSON.stringify({w:innerWidth,h:innerHeight,dpr:devicePixelRatio,fpsChip:document.querySelector("#hud")?.textContent||""})', returnByValue: true });
 console.log('tersimpan', out);
 console.log('halaman:', info?.result?.value);
+const ttl = await kirim('Runtime.evaluate', { expression: 'document.title', returnByValue: true });
+console.log('judul:', ttl?.result?.value);
 console.log(pesan.length ? 'pesan:\n' + pesan.slice(0, 12).join('\n') : 'pesan: (bersih)');
 ws.close();
 await fetch('http://127.0.0.1:9222/json/close/' + t.id);
