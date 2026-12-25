@@ -65,6 +65,8 @@ Centang hanya kalau semua baris acceptance terpenuhi.
   Accept: VERIFIED — `/`200, `/main`200, `/main.html`307→`/main`, sw live `hirup-v17`; halaman live dimuat di peramban: `landing=/main`, `THREE` termuat, 3 tombol judul, tanpa error.
 - [x] **T2.15** Editor bisa menghapus **semua** prop dunia, bukan hanya yang ditaruh sendiri. Registri `PROP` mencatat tiap prop yang dibangun (`grupProp` membelokkan `scene.add` selama pembuatan), id stabil `jenis@x,z`, daftar hapus disimpan di `hirup_peta_hapus`, tombol **Pulihkan** mengembalikan semuanya, hapus memakai raycast ke objek.
   Accept: VERIFIED — 44 prop → 43 setelah hapus, id `gerobak@-58.5,2.5` tersimpan, dan setelah halaman dimuat ulang prop itu **tetap hilang** (`masih ada: false`). 47 tes lolos.
+- [x] **T2.16** Editor: **pilih, seret, putar**. Tap prop = pilih, seret = pindah, tombol Putar ⟲/⟳ = 15°/tekan. Prop dipusatkan saat dibangun supaya rotasi berputar di tempatnya. Ubahan prop dunia disimpan sebagai patch `hirup_peta_ubah` (id → `{x,z,r}`), prop editor disimpan dengan `r` di `hirup_peta`.
+  Accept: VERIFIED — seret 60 px → prop bergeser 1,9 m; putar → 15°; prop dunia `gerobak@20.5,6.9` dipindah ke z 10,1 + 30°, dan setelah halaman dimuat ulang posisi serta sudutnya **tetap**. 48 tes lolos.
 
 ## Sprint 3 — isi
 - [ ] **T3.1** Distrik kedua dari `.3mf` baru (Pasar Baru): data peta, builder, spot, transisi lewat halte.

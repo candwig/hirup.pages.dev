@@ -26,6 +26,21 @@ localStorage.hirup_peta = '[{"j":"tong","x":-8,"z":16.5}]'; location.reload();
 ```
 Data divalidasi saat dibaca: entri dengan jenis tak dikenal, koordinat bukan angka, atau di luar ±200 m akan dibuang. Maksimal 200 prop.
 
+## Memindah dan memutar
+- **Tap prop** (bukan tanah kosong) = memilihnya. Toast menyebut jenis dan sudutnya sekarang.
+- **Seret** prop yang sudah dipilih = memindah. Lepas jari/tombol → tersimpan.
+- Tombol **Putar ⟲ / ⟳** = memutar prop terpilih 15° per tekan.
+- Tap tanah kosong tetap **menaruh** prop baru; tap di atas prop tidak pernah menaruh, jadi tidak ada prop bertumpuk tak sengaja.
+
+Penyimpanan:
+| Kunci | Isi |
+|---|---|
+| `hirup_peta` | prop hasil editor: `{j,x,z,r}` |
+| `hirup_peta_hapus` | id prop dunia yang dihapus |
+| `hirup_peta_ubah` | ubahan prop dunia: `{ "gerobak@20.5,6.9": {x,z,r} }` |
+
+Setiap grup prop sekarang **dipusatkan** saat dibangun (anak-anaknya digeser ke sekitar 0 dan grup diletakkan di titik pusatnya). Tanpa itu, memutar prop akan memutarinya mengelilingi titik (0,0) peta, bukan di tempatnya.
+
 ## Menghapus prop yang sudah ada di peta
 Sejak versi ini **semua prop yang saya/dunia bangun bisa dihapus**, bukan hanya yang kamu taruh sendiri. Urutannya: mode **Hapus** → tap propnya → hilang.
 
