@@ -26,6 +26,22 @@ localStorage.hirup_peta = '[{"j":"tong","x":-8,"z":16.5}]'; location.reload();
 ```
 Data divalidasi saat dibaca: entri dengan jenis tak dikenal, koordinat bukan angka, atau di luar ±200 m akan dibuang. Maksimal 200 prop.
 
+## Daftar jenis prop (35)
+Palet di panel editor memakai nama Indonesia; kunci internal ada di `title` tombol.
+
+| Kelompok | Jenis |
+|---|---|
+| Bangunan kecil & jalanan | Gerobak, Tenda, Meja warung, Etalase, Pos ronda, Spanduk, Lampu jalan, Rambu jalan, Kerucut jalan, Polisi tidur |
+| Sampah | Tong sampah, Tong pilah, Bak sampah, Kantong sampah, Sampah serakan, Tumpukan sampah, Gerobak sampah, Drum bekas, Ban bekas |
+| Kendaraan | Motor, Mobil, Angkot |
+| Tanaman & halaman | Pot tanaman, Pohon peneduh, Pohon pisang, Bangku, Kursi plastik |
+| Bahan & bangunan | Tumpukan bata, Tembok bata, Pagar besi, Got selokan |
+| Rumah tangga | Galon air, Ember, Jemuran, Kompor gas |
+
+Semua dibangun dengan primitif r128 yang sama (`box` tumpul, `silinder`, `bola`, `roda`), tanpa tekstur dan tanpa geometri impor.
+
+**Yang belum dimasukkan** (15 jenis dari lembar props): Lemari, Kasur Kos, Kipas Angin, Rice Cooker, Amplop Tagihan, Celengan Ayam, Piring Nasi, Mi Instan, Es Teh, Gorengan, Tas Ojol, Helm, Laptop, HP Retak, Nampan. Semuanya barang seukuran tangan atau isi kamar (10–30 cm), jadi kalau ditaruh di jalan hasilnya mainan raksasa, bukan prop. Kalau mau, itu lebih tepat jadi **item di tas** atau dekorasi meja, bukan prop peta. Tiang listrik juga tidak dimasukkan karena peta sudah punya tiang + kabel yang dibangun sendiri.
+
 ## Memindah dan memutar
 - **Tap prop** (bukan tanah kosong) = memilihnya. Toast menyebut jenis dan sudutnya sekarang.
 - **Seret** prop yang sudah dipilih = memindah. Lepas jari/tombol → tersimpan.
