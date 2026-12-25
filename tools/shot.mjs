@@ -25,6 +25,9 @@ await new Promise(r => ws.addEventListener('open', r, { once: true }));
 
 await kirim('Runtime.enable');
 await kirim('Log.enable');
+await kirim('Network.enable');
+// service worker akan menyajikan main.html dari cache lama; lewati supaya yang dipotret kode terbaru
+await kirim('Network.setBypassServiceWorker', { bypass: true });
 await kirim('Page.enable');
 await kirim('Emulation.setDeviceMetricsOverride', { width: 414, height: 896, deviceScaleFactor: 1, mobile: true });
 await new Promise(r => setTimeout(r, Number(waitMs)));
