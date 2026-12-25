@@ -61,6 +61,8 @@ Centang hanya kalau semua baris acceptance terpenuhi.
   Accept: VERIFIED — `q.f()` dua kali → `ambil=true`, mesh hilang, botol dihitung 1; balon "Harga cabai naik lagi." terbaca jelas.
 - [x] **T2.13** **Editor peta**: mode dari layar judul atau tombol "Peta" saat bermain; 9 jenis dekorasi; tap untuk menaruh, mode Hapus, pan WASD, Ekspor JSON, simpan otomatis ke `hirup_peta`. Divalidasi `uraiPeta()` (jenis dikenal, koordinat wajar, maks 200).
   Accept: VERIFIED di render — editor terbuka dari tombol, 12 tombol panel tampil, tap menaruh prop (4→5), `hirup_peta` tersimpan, pan kamera bergerak, 45 tes lolos. Panduan: `Documentation/MAP_EDITOR.md`.
+- [x] **T2.14** URL produksi: `manifest.start_url` → `/main`, `sw.js` mem-precache `/main` (bukan `/main.html` yang 307), tautan halaman depan → `main`. Tes baru mengunci ketiganya (46 tes).
+  Accept: VERIFIED — `/`200, `/main`200, `/main.html`307→`/main`, sw live `hirup-v17`; halaman live dimuat di peramban: `landing=/main`, `THREE` termuat, 3 tombol judul, tanpa error.
 
 ## Sprint 3 — isi
 - [ ] **T3.1** Distrik kedua dari `.3mf` baru (Pasar Baru): data peta, builder, spot, transisi lewat halte.

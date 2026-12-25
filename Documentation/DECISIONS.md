@@ -10,6 +10,7 @@
 | W-06 | Tanpa IAP dan tanpa iklan di MVP | Decided |
 | W-07 | Halaman depan + devlog + kredit = HTML statis + `assets/site.css`, tanpa generator | Decided |
 | W-08 | Game di `main.html`; halaman depan di `index.html` dan tidak memuat canvas game | Decided |
+| W-18 | URL kanonik game: **`/main`**, bukan `/main.html`. Worker memakai `html_handling: auto-trailing-slash`, jadi `/main.html` selalu 307 → `/main`. Akibatnya `manifest.start_url` yang menunjuk `/main.html` membuat peluncuran PWA lewat redirect, dan `sw.js` yang mem-precache `/main.html` gagal diam-diam (`cache.add` menolak respons hasil redirect; ditelan `Promise.allSettled`). Jangan ubah `html_handling` jadi `none`: sudah dicoba, `/` dan `/devlog/` jadi 404. | Diputuskan |
 | W-17 | `.assetsignore` wajib: hanya halaman situs + `assets/` yang diunggah. Dokumen, `.3mf`, PNG sumber, `.git`, `.wrangler` tidak boleh tersaji publik | Decided |
 | W-09 | Data peta (`PAGARSIH`) tetap inline. Pindah ke `assets/*.js` hanya kalau editor mulai lambat | Decided |
 | W-10 | Data peta dari OpenStreetMap wajib mencantumkan "© OpenStreetMap contributors (ODbL), Map2Model" di layar judul dan halaman kredit | Decided |
