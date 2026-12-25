@@ -3,6 +3,9 @@
 
 Life sim 3D di browser: satu file HTML, three.js r128, tanpa build, tanpa framework, simpan di `localStorage`. Bukan aplikasi Android.
 
+**Live:** https://hirup-games.dwigunacandra7.workers.dev/
+(Cloudflare Worker `hirup-games`, deploy manual dari dashboard — `git push` tidak mengubah situs.)
+
 Pak dokumentasi Unity/Android lama (19 file) dipakai **hanya sebagai kerangka**; setiap bagian teknisnya diganti. Peta keputusan ada di `PLAN.md`.
 
 ## Jalankan di lokal

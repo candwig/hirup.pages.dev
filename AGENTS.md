@@ -35,6 +35,7 @@ Balas pemilik dalam bahasa Indonesia. Kode, identifier, dan pesan commit dalam b
 
 ## Larangan
 - Mengubah nama kunci `localStorage` atau bentuk save tanpa menaikkan `v` dan menulis migrasi + tes.
+- Menaruh kredensial, token, atau API key di folder ini. Seluruh isi folder diunggah ke Worker publik — `/PLAN.md` dan `/Documentation/*.md` sudah bisa dibuka siapa pun.
 - Menambah dependency, CDN baru, atau menaikkan three.
 - Menghapus atau menimpa save pemain, `.3mf`, `gerobak.zip`.
 - Menambah fitur yang tidak diminta, refactor besar, atau "persiapan untuk nanti".

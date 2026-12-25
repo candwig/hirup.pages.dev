@@ -28,8 +28,8 @@ Centang hanya kalau semua baris acceptance terpenuhi.
   Accept: [H] "Add to Home Screen" di Chrome HP; setelah mode pesawat, game tetap terbuka.
 - [x] **T1.6** Kredit peta tetap di layar judul game (`main.html`, fungsi `intro()`), dan ada di `kredit.html`.
   Accept: kredit terbaca sebelum pemain mulai; [H] terlihat di HP.
-- [ ] **T1.7 [H]** Deploy Cloudflare Pages → `hirup.pages.dev`.
-  Accept: URL tercatat di `PROJECT_STATUS.md`; game jalan di URL itu.
+- [x] **T1.7 [H]** Deploy → **https://hirup-games.dwigunacandra7.workers.dev/** (Worker `hirup-games`, static assets).
+  Accept: URL tercatat di `PROJECT_STATUS.md`; game jalan di URL itu. Terverifikasi 25 Des: `/` 200, `/main` 200 (193.505 byte), `manifest.json`/`sw.js`/`assets/*` 200 dengan MIME benar. Catatan: deploy manual, tidak terhubung ke Git.
 
 ## Sprint 2 — kualitas web
 - [ ] **T2.1** Profil kualitas Low/Medium/High: `devicePixelRatio` maks 1 / 1.5 / 2, refleksi (`renderPantul`), kabut (`KABUT_ON`), jumlah NPC, kepadatan lalu lintas. Pilihan di menu + diingat di `localStorage` (kunci terpisah dari save).

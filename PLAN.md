@@ -92,7 +92,7 @@ Jumlah: 20 dokumen.
 | W-02 | three r128 **tidak** di-upgrade sekarang: semua shader/geometri ditulis untuk r128, upgrade = kerja berisiko tanpa nilai pemain |
 | W-03 | Domain & aturan domain tetap di `main.html` (blok DOMAIN); tes mengekstrak blok itu, bukan menyalin kode |
 | W-04 | Save di localStorage; tidak ada backend, tidak ada cloud save |
-| W-05 | Distribusi: Cloudflare Pages di hirup.pages.dev; domain sendiri nanti, tanpa mengubah kode (hanya DNS + tautan absolut) |
+| W-05 | Distribusi: Cloudflare Worker `hirup-games` di `hirup-games.dwigunacandra7.workers.dev`; domain sendiri nanti lewat custom domain Worker |
 | W-06 | Tanpa IAP/ads di MVP |
 | W-07 | Halaman depan + devlog = HTML + satu CSS statis, tanpa framework, tanpa generator. Devlog = satu file HTML per tulisan |
 | W-08 | Game tetap di `main.html`; halaman depan tidak menampilkan canvas game, hanya tautan |

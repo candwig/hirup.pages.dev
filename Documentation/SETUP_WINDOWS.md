@@ -35,10 +35,16 @@ Kenapa lewat server, bukan dobel-klik file: service worker dan PWA hanya jalan d
 3. Chrome HP: `chrome://inspect` di PC untuk lihat console (perlu USB debugging) — atau `chrome://inspect/#devices` lewat USB.
 4. Catat model, RAM, versi Android/iOS, hasil FPS di `PROJECT_STATUS.md`.
 
-## 5. Deploy (Cloudflare Pages)
-1. Push folder ini ke repo GitHub.
-2. Cloudflare Dashboard → Pages → Connect to Git → repo → framework "None", build command kosong, output directory `/`.
-3. Hasil: `hirup.pages.dev`. Domain sendiri nanti: cukup tambah custom domain di Pages, tidak ada perubahan kode kecuali tautan absolut.
+## 5. Deploy (Cloudflare Worker, bukan Pages)
+Situs hidup di **https://hirup-games.dwigunacandra7.workers.dev/** — Worker `hirup-games` yang melayani berkas statis dari folder ini.
+
+Yang terukur:
+- Deploy dilakukan manual dari dashboard. **Tidak** ada integrasi Git: GitHub tidak punya deployment/check untuk repo ini, jadi `git push` tidak mengubah situs. Setiap rilis = unggah ulang dari dashboard.
+- Worker memakai `html_handling: auto-trailing-slash` (default), jadi `/main.html` dibalas `307` ke `/main`, dan `/devlog/index.html` ke `/devlog/`. Itu normal di sini; tautan `.html` sengaja dipertahankan supaya juga jalan saat dibuka lokal.
+- Kalau suatu saat pindah ke `wrangler`, setel: `[assets] directory = "."`, `html_handling = "none"` hanya kalau kamu juga memastikan `/` tetap menyajikan `index.html` (dengan `none`, folder index tidak lagi otomatis — jangan asal ganti).
+- Setelah setiap deploy: naikkan `CACHE` di `sw.js` (`hirup-v1` → `hirup-v2`), kalau tidak pengunjung lama tetap memakai berkas dari cache.
+
+Domain sendiri nanti: tambahkan custom domain di Worker, tanpa perubahan kode.
 
 ## Kebiasaan aman
 - Satu sesi = satu task.

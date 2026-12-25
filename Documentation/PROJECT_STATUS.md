@@ -11,7 +11,7 @@ Terakhir diperbarui: 2026-12-25. Hanya nilai yang diamati.
 - [x] Semua halaman dibalas 200 oleh `python -m http.server`
 - [ ] Dijalankan di browser pada sesi ini — **UNVERIFIED** (render WebGL belum terbukti)
 - [x] PWA: `manifest.json`, `sw.js`, ikon 192/512 + apple-touch, registrasi di `main.html` (acceptance `[H]` terbuka)
-- [ ] Deploy `hirup.pages.dev` — **404** per 25 Des; repo GitHub `candwig/hirup.pages.dev` masih kosong
+- [x] Deploy: **https://hirup-games.dwigunacandra7.workers.dev/** (Worker + static assets), terverifikasi 25 Des
 - [ ] Audio
 - [ ] Distrik kedua
 
@@ -36,7 +36,22 @@ Task sekarang: T1.1 — atau T0.1 untuk pemilik.
 - Python: 3.x dengan Pillow 13 (dipakai hanya untuk membuat ikon)
 - Browser uji PC: (belum dicatat)
 - Repo: `github.com/candwig/hirup.pages.dev` (publik), branch `main`
-- URL: `hirup.pages.dev` — dibuat, **belum melayani** (404 per 25 Des)
+- URL: **https://hirup-games.dwigunacandra7.workers.dev/** (Cloudflare Worker `hirup-games` + static assets, bukan Pages)
+- Deploy: manual/dashboard, **tidak** terhubung ke Git (GitHub deployments kosong). Push ke GitHub tidak mengubah situs.
+
+## Kenyataan hosting (diukur 25 Des 2026)
+| Hal | Hasil |
+|---|---|
+| `/` | 200, 1.573 byte HTML |
+| `/main.html` | **307** → `/main` → 200, 193.505 byte (71.827 byte terkompresi) |
+| `/kredit.html`, tulisan devlog | **307** ke versi tanpa `.html`, lalu 200 |
+| `/devlog` | 307 → `/devlog/` → 200 |
+| `/manifest.json`, `/sw.js`, semua `/assets/*` | 200, MIME benar (`application/json`, `text/javascript`, `image/png`, `text/css`) |
+| `/tidak-ada` | 404 |
+| `/.git/config` | 404 (tidak terunggah) |
+| `/PLAN.md`, `/Documentation/*.md` | **200 — dokumen internal ikut terbuka** (sama dengan repo publik, jadi tidak ada rahasia, tapi ketahuan) |
+
+Penyebab 307: Worker static assets memakai `html_handling: auto-trailing-slash` (default Cloudflare). Artinya URL kanonis tanpa `.html`. Jangan "memperbaiki" tautan menjadi tanpa `.html`: lokal (`python -m http.server`, `file://`) tidak bisa me-rewrite, jadi tautan `.html` yang sekarang adalah pilihan yang jalan di dua tempat.
 
 ## Perangkat uji
 | Perangkat | RAM | Browser | Profil | FPS rata-rata | Catatan |
@@ -64,3 +79,4 @@ Task sekarang: T1.1 — atau T0.1 untuk pemilik.
 - 2026-12-25: `git init` + commit awal; three r128 di-vendor; halaman depan, kredit, dan devlog dibuat. Tes 26. Render WebGL belum diuji di browser (headless Brave menggantung setelah memuat `main.html` dan `three.min.js`).
 - 2026-12-25: T1.1–T1.4 di-commit setelah pemilik menyetujui. Cek tampilan di browser masih terbuka.
 - 2026-12-25: PWA ditulis (manifest, sw v1, ikon 192/512 + apple-touch dari `icon hirup.png`, logo 880 px di halaman depan). Tes 30. Repo `candwig/hirup.pages.dev` (publik) di-push ke `main`. Situs masih 404: Cloudflare Pages belum melayani repo ini (wrangler tidak terautentikasi di sesi ini, jadi deploy harus dari dashboard atau `wrangler login`).
+- 2026-12-25: **situs hidup** di `https://hirup-games.dwigunacandra7.workers.dev/` (Worker, bukan Pages). Diukur: `/` 200, `/main` 200 (193.505 byte / 71.827 terkompresi), `manifest.json` + `sw.js` + semua `assets/*` 200 dengan MIME benar, `.git` tidak terunggah, `/PLAN.md` dan `Documentation/*.md` terbuka. `hirup.pages.dev` bukan milik proyek ini — diabaikan.

@@ -15,6 +15,17 @@ Situs ini bukan cuma game: ada halaman depan, devlog, dan halaman kredit. Semuan
 
 Aturan: halaman situs tidak memuat three.js dan tidak memuat canvas. Game tidak memuat `site.css`.
 
+**URL live.** Host = Cloudflare Worker `hirup-games`, sedang memakai `html_handling: auto-trailing-slash`, jadi URL kanonisnya tanpa `.html`:
+
+| Tautan di kode | URL yang dibuka pengunjung |
+|---|---|
+| `main.html` | `/main.html` → 307 → `/main` |
+| `kredit.html` | `/kredit.html` → 307 → `/kredit` |
+| `devlog/` | `/devlog/` (200 langsung) |
+| `devlog/<file>.html` | 307 → tanpa `.html` |
+
+Tautan di kode **tetap memakai `.html`** supaya juga benar saat dibuka lewat `python -m http.server` atau `file://`. Jangan diganti menjadi tanpa `.html`; lokal akan 404.
+
 ## 2. Teks halaman depan (draf, boleh dipakai apa adanya)
 
 > **Hirup**
