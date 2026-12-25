@@ -14,7 +14,7 @@ if (a < 0 || b < 0) {
 
 const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
   'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini',
-  'Q_PILIH', 'kualitas', 'profilAwal'];
+  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan'];
 
 let D;
 try {
@@ -29,7 +29,7 @@ if (missing.length) {
   process.exit(1);
 }
 
-const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini, Q_PILIH, kualitas, profilAwal } = D;
+const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini, Q_PILIH, kualitas, profilAwal, upahKirim, mulaiKirim, serahKirim, ambilBotol, jualBotol, HARGA_BOTOL, BOTOL_MAKS, mintaTitip, serahTitip, TITIP, hargaLapak, beliLapak, rapikan } = D;
 
 let pass = 0;
 const fails = [];
@@ -399,6 +399,82 @@ t('profil awal: HP kecil -> rendah, lainnya sedang', () => {
   eq(profilAwal(2, 810, true), 'sedang', 'tablet');
   eq(profilAwal(2, 1440, false), 'sedang', 'laptop DPR 2');
   eq(profilAwal(1, 390, true), 'sedang', 'HP DPR 1: tidak perlu turun');
+});
+
+// --- aktivitas: kurir, botol, titipan, lapak
+t('upah kurir naik dengan jarak, kelipatan 500, minimal 3000', () => {
+  ok(upahKirim(2) === 3000, 'jarak sangat dekat harus 3000, dapat ' + upahKirim(2));
+  ok(upahKirim(5) === 3500, 'jarak 5 harus 3500, dapat ' + upahKirim(5));
+  for (const j of [10, 25, 40, 80]) ok(upahKirim(j) % 500 === 0, 'bukan kelipatan 500: ' + upahKirim(j));
+  ok(upahKirim(80) > upahKirim(40) && upahKirim(40) > upahKirim(20), 'tidak naik monoton');
+});
+
+t('kurir: satu paket aktif, telat dibayar separuh', () => {
+  const s = fresh();
+  ok(mulaiKirim(s, 3, 40) === true, 'paket pertama ditolak');
+  ok(s.kirim && s.kirim.ke === 3, 'tujuan salah');
+  ok(mulaiKirim(s, 5, 10) === false, 'paket kedua seharusnya ditolak');
+  const uang = s.uang, bayar = s.kirim.bayar;
+  const upah = serahKirim(s);
+  eq(upah, bayar, 'upah tepat waktu salah');
+  eq(s.uang, uang + bayar, 'uang tidak bertambah');
+  eq(s.kirim, null, 'paket tidak dilepas');
+  eq(serahKirim(s), 0, 'serah tanpa paket harus 0');
+  // telat: majukan waktu melewati batas
+  ok(mulaiKirim(s, 3, 40), 'paket kedua ditolak');
+  maju(s, s.kirim.batas - (s.day * 1440 + s.min) + 30);
+  eq(serahKirim(s), Math.round(bayar * .5 / 500) * 500, 'denda telat salah');
+});
+
+t('botol: batas 20, tukar 1500 per botol', () => {
+  const s = fresh();
+  eq(s.botol, 0, 'awal botol');
+  for (let i = 0; i < BOTOL_MAKS; i++) eq(ambilBotol(s), '', 'botol ke-' + i + ' ditolak');
+  eq(s.botol, BOTOL_MAKS, 'jumlah botol');
+  ok(ambilBotol(s) !== '', 'melewati batas seharusnya ditolak');
+  const uang = s.uang;
+  eq(jualBotol(s), BOTOL_MAKS * HARGA_BOTOL, 'hasil tukar salah');
+  eq(s.uang, uang + BOTOL_MAKS * HARGA_BOTOL, 'uang tidak bertambah');
+  eq(s.botol, 0, 'botol tidak dikosongkan');
+  eq(jualBotol(s), 0, 'menukar tanpa botol harus 0');
+});
+
+t('titipan: hanya satu, serah butuh barang di tas', () => {
+  const s = fresh();
+  eq(mintaTitip(s, 1), '', 'titipan pertama ditolak');
+  ok(s.titip && s.titip.i === 1, 'indeks titipan salah');
+  ok(mintaTitip(s, 2) !== '', 'titipan kedua seharusnya ditolak');
+  eq(serahTitip(s), 0, 'serah tanpa barang harus 0');
+  ok(s.titip, 'titipan hilang padahal gagal');
+  const item = s.titip.item, upah = s.titip.upah, uang = s.uang;
+  s.tas[item] = 1;
+  eq(serahTitip(s), upah, 'upah titipan salah');
+  eq(s.uang, uang + upah, 'uang tidak bertambah');
+  ok(!s.tas[item], 'barang tidak diambil dari tas');
+  eq(s.titip, null, 'titipan tidak selesai');
+});
+
+t('lapak dadakan: harga 80%, beli lewat tx', () => {
+  eq(hargaLapak('snack_cimol'), 6500, 'harga cimol salah');
+  eq(hargaLapak('drink_es_teh'), 3000, 'harga es teh salah');
+  const s = fresh();
+  const uang = s.uang;
+  eq(beliLapak(s, 'snack_cimol'), '', 'beli ditolak');
+  eq(s.uang, uang - 6500, 'potongan harga salah');
+  eq(s.tas.snack_cimol, 1, 'barang tidak masuk tas');
+  s.tas = { snack_cimol: TAS_MAKS };
+  eq(beliLapak(s, 'drink_es_teh'), 'Tas penuh.', 'tas penuh tidak ditolak');
+});
+
+t('rapikan: save lama tetap sah setelah field baru', () => {
+  const lama = { v: 2, day: 4, min: 600, uang: 500000, hutang: 0, kenyang: 50, energi: 60, nid: 9, buku: [] };
+  ok(sah(lama), 'save v2 lama seharusnya sah');
+  rapikan(lama);
+  eq(lama.botol, 0, 'botol tidak diisi');
+  eq(lama.kirim, null, 'kirim tidak diisi');
+  eq(lama.titip, null, 'titip tidak diisi');
+  ok(sah(lama), 'setelah rapikan harus tetap sah');
+  ok(sah(fresh()), 'fresh() harus sah');
 });
 
 // --- hasil

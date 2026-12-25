@@ -47,6 +47,14 @@ Centang hanya kalau semua baris acceptance terpenuhi.
 - [ ] **T2.5** `gerobak.glb` masuk dunia lewat `GLTFLoader` r128, **atau** asetnya dihapus dari folder.
   Accept: salah satu — [H] gerobak terlihat di dekat warung; atau berkas tidak ada lagi dan `ASSET_LICENSES.md` diperbarui.
 
+## Sprint 2b — aktivitas jalanan (25 Des 2026)
+- [x] **T2.6** Kurir: antar paket ke spot terjauh, upah ikut jarak, telat dibayar separuh. Tes: 3 (upah, satu paket aktif, denda).
+- [x] **T2.7** Botol: 15 titik pungut, sekali per hari, tukar Rp1.500 di halte, maks 20.
+- [x] **T2.8** Titipan NPC: satu aktif, serah butuh barang di tas, dibayar di tempat.
+- [x] **T2.9** Lapak dadakan: 4 titik bergilir per hari, harga 80%.
+  Accept: `node tools/check.mjs` 43 tes lolos; terverifikasi di render: 12 botol dibuat, 1 lapak tampil, tombol aksi menampilkan "Botol" saat berdiri di dekatnya.
+- [ ] **T2.10** Ambience: balon percakapan NPC, pedagang keliling, keramaian berjadwal (belum).
+
 ## Sprint 3 — isi
 - [ ] **T3.1** Distrik kedua dari `.3mf` baru (Pasar Baru): data peta, builder, spot, transisi lewat halte.
   Accept: tes untuk validasi distrik tujuan; [H] bisa pergi-pulang tanpa kehilangan save.

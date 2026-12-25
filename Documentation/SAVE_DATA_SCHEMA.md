@@ -53,8 +53,13 @@ Kunci di luar save (pengaturan kualitas nanti) memakai kunci sendiri, jangan di 
 | `nid` | penghitung id transaksi |
 | `buku` | ledger, entri terbaru di depan, maksimal 100: `{id, day, min, masuk, kat, n, ket}` |
 | `x`, `z` | posisi pemain terakhir; `null` = belum pernah jalan |
+| `botol` | jumlah botol yang dibawa (0–20) |
+| `kirim` | paket kurir aktif: `{ke, batas, bayar}`; `null` = tidak ada |
+| `titip` | titipan aktif: `{i, item, upah}`; `null` = tidak ada |
 
-Tidak disimpan: kamera, NPC, lampu lalu lintas, status modal, `paused`. Semuanya dibangun ulang saat muat.
+Save lama (sebelum field di atas ada) tetap diterima: `rapikan()` mengisi `botol=0`, `kirim=null`, `titip=null` saat dibaca, jadi tidak perlu menaikkan `v` dan tidak ada progres yang hilang. Kalau nanti ada field yang **wajib** (bukan opsional), baru naikkan `v` + migrasi + tes.
+
+Tidak disimpan: kamera, NPC, lampu lalu lintas, status modal, `paused`, botol yang sudah dipungut hari ini (pulih saat halaman dimuat ulang — nilainya kecil, sengaja). Semuanya dibangun ulang saat muat.
 
 ## 3. Validasi (`sah()`)
 Save dipakai hanya kalau **semua** benar:

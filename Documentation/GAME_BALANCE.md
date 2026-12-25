@@ -61,6 +61,14 @@ Syarat: energi > 0 dan jatah hari itu belum habis. Kolom "total" = biaya eksplis
 - 5 ronde per shift/gig (`RONDE=5`); waktu game hanya maju saat satu ronde selesai.
 - Bonus: `floor(upah × 0.2 × benar / 5 / 500) × 500` → maksimal 20% upah, kelipatan Rp500.
 
+## Aktivitas jalanan (25 Des 2026)
+| Aktivitas | Aturan | Angka |
+|---|---|---|
+| **Kurir / antar paket** | Ambil di satu spot, antar ke spot **terjauh** (min. 12 m). Satu paket aktif pada satu waktu. Batas waktu = `jarak/3 × 2,2 + 40` menit game | Upah `max(3000, bulat500(jarak × 700))`; telat dibayar **separuh** (bulat 500) |
+| **Botol** | 12 titik di pinggir jalan + 3 di sekitar kontrakan; bisa dipungut sekali per hari (pulih saat ganti hari) | Rp1.500/botol, maksimal **20** botol dibawa; tukar di halte |
+| **Titipan NPC** | Satu titipan aktif. NPC minta 1 barang; bayaran saat barang diserahkan (diambil dari tas) | Bu Euis mie instan Rp6.000 · Teh Rina es teh Rp4.000 · Mang Ujang cimol Rp5.000 · Dinda es krim Rp6.000 |
+| **Lapak dadakan** | Muncul di 1 dari 4 titik, pindah tiap hari (`day % 4`); menjual 2 barang bergilir | Harga **80%** dari tabel `ITEM`, dibulatkan ke 500, minimal Rp500 |
+
 ## Sewa
 - Rp140.000 dipotong pada 00:00 hari **8**, lalu tiap 7 hari (15, 22, 29, …).
 - Saldo kurang: tidak ada potongan, `hutang += 140.000`, peringatan muncul.
