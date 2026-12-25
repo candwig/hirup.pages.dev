@@ -55,6 +55,10 @@ Centang hanya kalau semua baris acceptance terpenuhi.
   Accept: `node tools/check.mjs` 43 tes lolos; terverifikasi di render: 12 botol dibuat, 1 lapak tampil, tombol aksi menampilkan "Botol" saat berdiri di dekatnya.
 - [x] **T2.10** Ambience: balon percakapan warga (15 kalimat, 3,5 detik), pedagang bakso keliling (1,05 m/s di Pagarsih, teriak tiap 16 detik), 4 pengunjung pasar malam yang hanya muncul 17.00–22.00.
   Accept: terverifikasi di render — 4 pengunjung tampil pukul 18.01, balon "Harga cabai naik lagi." terbaca jelas, kereta keliling bergerak; 43 tes tetap lolos.
+- [x] **T2.11** Props dari lembar props masuk peta: **tong pilah** (3 bin + palang), **pos ronda** (pondok kayu + lampu + papan "POS RONDA · RW 05"), **bak sampah beton** (2 karung + papan larangan), **spanduk kos**. Ditempatkan `diTrotoar()` di depan spot-nya; `taruhProp()` menolak tempat <4,5 m dari prop lain atau <2,2 m dari titik interaksi.
+  Accept: VERIFIED di render — papan "POS RONDA / RW 05" terbaca, tong pilah berdiri di tanah, jarak terdekat antar-prop 10,6 m.
+- [x] **T2.12** Dua perbaikan: botol tidak hilang setelah dipungut (penanda `q.ambil`; `q.r=0` ternyata dibaca `cari()` sebagai nilai bawaan 3, jadi spot tetap bisa diambil berulang) dan balon percakapan diperbesar 1,75 → 2,9 unit dengan font 46 px.
+  Accept: VERIFIED — `q.f()` dua kali → `ambil=true`, mesh hilang, botol dihitung 1; balon "Harga cabai naik lagi." terbaca jelas.
 
 ## Sprint 3 — isi
 - [ ] **T3.1** Distrik kedua dari `.3mf` baru (Pasar Baru): data peta, builder, spot, transisi lewat halte.

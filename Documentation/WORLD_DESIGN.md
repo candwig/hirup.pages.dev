@@ -77,5 +77,15 @@ Semua ukuran di bawah ini nyata di kode. Kalau menambah model, cocokkan ke tabel
 
 Catatan: sebelum 25 Des, manusia 2,18 m sementara pintu 1,55–1,7 m — karakter lebih tinggi dari pintu. Itu sebabnya proporsi terasa aneh walau tiap objek "benar" sendiri-sendiri.
 
+## 7c. Props jalanan (25 Des 2026)
+| Prop | Ukuran | Tempat | Catatan |
+|---|---|---|---|
+| Tong pilah | 3 bin 0,44×0,66 m + palang 1,9 m | depan halte | `padat()` 1×0,3 |
+| Pos ronda | pondok 2,15×1,75 m, tiang 2,1 m | depan warung | papan "POS RONDA / RW 05" |
+| Bak sampah beton | 1,34×0,94 m + 2 karung | depan pasar malam | papan larangan |
+| Spanduk kos | kain 2,5×0,72 m di 2 tiang 2,2 m | depan halte terakhir | "TERIMA KOS PUTRA / HUB. IBU KOS" |
+
+Aturan penempatan: `diTrotoar(spotX,spotZ,geser)` menggeser prop ke arah jalan (maks 75% jarak ke tengah jalan) supaya terlihat dari jalan; `taruhProp()` menolak tempat <4,5 m dari prop lain atau <2,2 m dari titik interaksi. Teks pada props memakai `papanTeks()` — canvas di **plane**, bukan sprite, supaya tidak ikut berputar mengikuti kamera.
+
 ## 8. Aturan penambahan distrik
 Distrik baru = data + spot + NPC, bukan salinan sistem global. Angka khusus distrik (harga, jadwal, kepadatan) tinggal di data, bukan di fungsi.
