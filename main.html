@@ -1,4 +1,8 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f3438">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+</head><body>
 <title>Hirup</title>
 <meta name="claude:search" content="Hirup is a small 3D life sim game in a low-poly Bandung, in Indonesian. Start in a rented room, buy and eat food, apply for a job, earn salary and pay weekly rent. Works with keyboard or touch joystick.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -626,5 +630,7 @@ menu('Hirup',(rusak?'Save utama rusak. Salinannya disimpan.\n':'')+'Peta: © Ope
 /* intro tidak boleh menimpa save lama */
 sync();hud();intro();requestAnimationFrame(loop);
 </script>
+<script>/*PWA: file:// dan mode privat tidak punya serviceWorker */
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 
 </body></html>

@@ -1,0 +1,16 @@
+{
+  "name": "Hirup: A Bandung Life Sim",
+  "short_name": "Hirup",
+  "description": "Life sim 3D di browser: ngontrak kamar dekat Pagarsih, cari makan, ambil kerja, bayar sewa.",
+  "lang": "id",
+  "start_url": "/main.html",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#2f3438",
+  "theme_color": "#2f3438",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

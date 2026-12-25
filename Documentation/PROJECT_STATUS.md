@@ -10,8 +10,8 @@ Terakhir diperbarui: 2026-12-25. Hanya nilai yang diamati.
 - [x] Halaman depan `index.html`, `kredit.html`, `devlog/` + satu tulisan
 - [x] Semua halaman dibalas 200 oleh `python -m http.server`
 - [ ] Dijalankan di browser pada sesi ini — **UNVERIFIED** (render WebGL belum terbukti)
-- [ ] PWA / service worker / manifest
-- [ ] Deploy `hirup.pages.dev`
+- [x] PWA: `manifest.json`, `sw.js`, ikon 192/512 + apple-touch, registrasi di `main.html` (acceptance `[H]` terbuka)
+- [ ] Deploy `hirup.pages.dev` — **404** per 25 Des; repo GitHub `candwig/hirup.pages.dev` masih kosong
 - [ ] Audio
 - [ ] Distrik kedua
 

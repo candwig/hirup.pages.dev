@@ -1,0 +1,39 @@
+// Cache seluruh berkas game supaya bisa dibuka tanpa jaringan.
+// Naikkan CACHE setiap deploy, kalau tidak pemain akan terus memakai versi lama.
+const CACHE = 'hirup-v1';
+const ASSETS = [
+  '/', '/main.html', '/manifest.json',
+  '/assets/three.min.js', '/assets/site.css',
+  '/assets/icon-192.png', '/assets/icon-512.png', '/assets/apple-touch-icon.png',
+  '/kredit.html', '/devlog/', '/devlog/2026-12-kenapa-cuma-satu-file.html'
+];
+
+self.addEventListener('install', e => {
+  self.skipWaiting();
+  // satu berkas hilang tidak boleh membatalkan seluruh instalasi
+  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(ASSETS.map(a => c.add(a)))));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const sameOrigin = new URL(e.request.url).origin === location.origin;
+  if (!sameOrigin) return;
+  e.respondWith(
+    caches.match(e.request).then(hit =>
+      hit || fetch(e.request).then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+        return res;
+      }).catch(() =>
+        e.request.mode === 'navigate' ? caches.match('/main.html') : Response.error()
+      )
+    )
+  );
+});

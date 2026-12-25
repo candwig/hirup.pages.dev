@@ -9,8 +9,9 @@ body{margin:0;background:var(--paper);color:var(--ink);
 .wrap{max-width:36rem;margin:0 auto;padding:clamp(24px,6vw,56px) clamp(18px,5vw,24px) 72px}
 a{color:var(--leaf);text-decoration-thickness:1px;text-underline-offset:2px}
 h1{font-size:clamp(38px,11vw,64px);line-height:.95;letter-spacing:-.02em;margin:0}
+h1.logo{margin:0 0 1.4rem;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:10px;line-height:0}
+h1.logo img{display:block;width:100%;height:auto;border-radius:8px}
 h2{font-size:20px;margin:2rem 0 .5rem}
-.tag{font-size:clamp(17px,4.6vw,21px);color:var(--warn);font-weight:600;margin:.4rem 0 0}
 p{margin:1em 0}
 hr{border:0;border-top:1px solid var(--rule);margin:1.75rem 0}
 .main{display:inline-block;margin:.6rem 0 .2rem;background:var(--sun);color:var(--ink);

@@ -15,18 +15,18 @@ Centang hanya kalau semua baris acceptance terpenuhi.
   Accept: tes untuk — `tx()` tolak 0/negatif/bukan-integer/saldo kurang; beli gagal tidak mengubah apa pun; `pakai()` clamp 100; sewa hari 8 dipotong sekali; saldo kurang jadi hutang; `selesaiGig()` hormati jatah harian; `sah()` tolak data rusak; `migrasi()` v1 → v2. Exit 0.
 
 ## Sprint 1 — bisa dibuka orang
-**Status 25 Des 2026:** T1.1–T1.4 ditulis dan lolos tes otomatis (`node tools/check.mjs`, 26 tes). Semua acceptance `[H]` masih **terbuka** — belum ada yang membuka game atau halaman ini di browser pada sesi itu. T1.5 dan T1.7 belum disentuh.
-- [ ] **T1.1** Vendor three r128: unduh `three.min.js` ke `assets/`, ganti `<script src=cdnjs…>`.
+**Status 25 Des 2026:** T1.1–T1.4 dan T1.6 selesai dan dikonfirmasi pemilik tampil di browser. T1.5 (PWA) sudah ditulis, acceptance `[H]` masih terbuka. T1.7 deploy: repo GitHub `candwig/hirup.pages.dev` masih kosong — `hirup.pages.dev` membalas 404.
+- [x] **T1.1** Vendor three r128: unduh `three.min.js` ke `assets/`, ganti `<script src=cdnjs…>`.
   Accept: `grep -c cdnjs main.html` = 0; game tetap tampil [H].
-- [ ] **T1.2** `index.html` halaman depan: judul, tagline, satu tombol "Main" ke `main.html`, kredit peta, tautan devlog + kredit.
+- [x] **T1.2** `index.html` halaman depan: judul, tagline, satu tombol "Main" ke `main.html`, kredit peta, tautan devlog + kredit.
   Accept: [H] terbuka di HP, tombol bekerja, ukuran teks terbaca tanpa zoom.
-- [ ] **T1.3** Devlog: `devlog/index.html` (daftar) + satu tulisan pembuka `devlog/2026-12-hirup-dibuat.html`.
+- [x] **T1.3** Devlog: `devlog/index.html` (daftar) + satu tulisan pembuka `devlog/2026-12-kenapa-cuma-satu-file.html`.
   Accept: [H] dua halaman saling tertaut; tanpa JavaScript.
-- [ ] **T1.4** Halaman `kredit.html`: lisensi ODbL peta, three.js MIT, sumber `gerobak.glb`, pernyataan privasi (tanpa analytics, tanpa cookie, save hanya di perangkat).
+- [x] **T1.4** Halaman `kredit.html`: lisensi ODbL peta, three.js MIT, sumber `gerobak.glb`, pernyataan privasi (tanpa analytics, tanpa cookie, save hanya di perangkat).
   Accept: [H] semua klaim di halaman itu benar dibanding kode.
 - [ ] **T1.5** PWA: `manifest.json` (`start_url: /main.html`), ikon 192/512, service worker cache `main.html`, `assets/three.min.js`, ikon.
   Accept: [H] "Add to Home Screen" di Chrome HP; setelah mode pesawat, game tetap terbuka.
-- [ ] **T1.6** Kredit peta tetap di layar judul game (`main.html`, fungsi `intro()`), dan ada di `kredit.html`.
+- [x] **T1.6** Kredit peta tetap di layar judul game (`main.html`, fungsi `intro()`), dan ada di `kredit.html`.
   Accept: kredit terbaca sebelum pemain mulai; [H] terlihat di HP.
 - [ ] **T1.7 [H]** Deploy Cloudflare Pages → `hirup.pages.dev`.
   Accept: URL tercatat di `PROJECT_STATUS.md`; game jalan di URL itu.

@@ -298,6 +298,50 @@ t('halaman situs tidak memuat three atau canvas', () => {
   }
 });
 
+// --- PWA
+const pngSize = rel => {
+  const b = readFileSync(new URL(rel, ROOT));
+  ok(b.subarray(1, 4).toString() === 'PNG', rel + ' bukan PNG');
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+};
+
+t('manifest.json sah dan ukuran ikonnya benar', () => {
+  const m = JSON.parse(readFileSync(new URL('manifest.json', ROOT), 'utf8'));
+  eq(m.start_url, '/main.html', 'start_url');
+  ok(m.name && m.short_name, 'name/short_name kosong');
+  ok(Array.isArray(m.icons) && m.icons.length >= 2, 'ikon kurang dari 2');
+  for (const ic of m.icons) {
+    const [w, h] = ic.sizes.split('x').map(Number);
+    const real = pngSize('.' + ic.src);
+    eq(real.w, w, ic.src + ' lebar');
+    eq(real.h, h, ic.src + ' tinggi');
+  }
+});
+
+t('semua berkas yang di-cache service worker ada', () => {
+  const sw = readFileSync(new URL('sw.js', ROOT), 'utf8');
+  const list = [...sw.matchAll(/'(\/[^']*)'/g)].map(m => m[1]);
+  ok(list.length >= 8, 'daftar cache terlalu pendek: ' + list.length);
+  const bad = list.filter(p => {
+    const rel = p === '/' ? 'index.html' : (p.endsWith('/') ? p.slice(1) + 'index.html' : p.slice(1));
+    return !existsSync(fileURLToPath(new URL(rel, ROOT)));
+  });
+  ok(bad.length === 0, 'hilang: ' + bad.join(', '));
+});
+
+t('main.html mendaftarkan service worker dan manifest', () => {
+  const html = readFileSync(new URL('main.html', ROOT), 'utf8');
+  ok(html.includes('rel="manifest"'), 'tanpa manifest');
+  ok(html.includes('serviceWorker.register'), 'tanpa registrasi service worker');
+});
+
+t('setiap halaman punya favicon', () => {
+  for (const page of PAGES) {
+    const html = readFileSync(new URL(page, ROOT), 'utf8');
+    ok(/rel="icon"/.test(html), page + ' tanpa favicon');
+  }
+});
+
 // --- hasil
 if (fails.length) {
   console.error('GAGAL ' + fails.length + '/' + (pass + fails.length));
