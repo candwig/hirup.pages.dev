@@ -69,7 +69,11 @@ Centang hanya kalau semua baris acceptance terpenuhi.
   Accept: VERIFIED — seret 60 px → prop bergeser 1,9 m; putar → 15°; prop dunia `gerobak@20.5,6.9` dipindah ke z 10,1 + 30°, dan setelah halaman dimuat ulang posisi serta sudutnya **tetap**. 48 tes lolos.
 - [x] **T2.17** Palet editor dari 9 → **35 jenis**: 24 prop baru diporting dari `assets/hirup-props.html` ke primitif r128 (polisi tidur, drum, ban, bata, tembok, pagar, got, lampu, rambu, kerucut, pohon, pohon pisang, meja, etalase, galon, ember, jemuran, kompor, tumpukan sampah, gerobak sampah, sampah serakan, kantong sampah, mobil, angkot, motor). Tombol memakai nama Indonesia, panel bisa digulir.
   Accept: VERIFIED — 35/35 jenis terbangun tanpa error dan tanpa mesh kosong; ukuran semua prop wajar (tinggi 0,15–6 m, tapak ≤7 m, alas di tanah |y|≤0,35); live `hirup-v20` menampilkan 41 tombol / 35 jenis.
-  Catatan: prop sekarang **tidak menambah tabrakan** (`padat` dimatikan selama pembuatan prop) supaya menghapus prop tidak meninggalkan penghalang tak terlihat.
+  Catatan: tabrakan prop dicabut otomatis saat prop dihapus (T2.18).
+- [x] **T2.18** Prop **memblokir lagi**: tiap prop mencatat kotak tabrakannya (`e.sol`), dan `buangProp()` mematikan kotak itu (`q[2]=q[3]=-9`) sehingga menghapus prop tidak meninggalkan penghalang tak terlihat.
+  Accept: VERIFIED — `kamarKos` membuat `bebas()` = false di titiknya; setelah dihapus `bebas()` = true.
+- [x] **T2.19** 15 barang kecil masuk ke **adegan berkonteks**: dagangan gorengan (gerobak+nampan+5 gorengan), meja warteg (piring nasi, mi instan, es teh, nampan, etalase), ojol ngetem (motor+helm+tas ojol), kamar kos (kasur, lemari, kipas, rice cooker), meja tagihan (laptop, HP retak, amplop, celengan). Perabot jalan yang dulu acak diganti penempatan menurut konteks (`sebar()` dengan jarak minimum 2,6 m).
+  Accept: VERIFIED — 54 jenis terbangun tanpa error; 21 prop dunia, jarak terdekat 2,3 m; kamar kos 2,34 m × 3,2 m berdiri di tanah dan memblokir.
 
 ## Sprint 3 — isi
 - [ ] **T3.1** Distrik kedua dari `.3mf` baru (Pasar Baru): data peta, builder, spot, transisi lewat halte.

@@ -112,7 +112,9 @@ function uraiHapus(t){if(!t)return[];let a;try{a=JSON.parse(t)}catch(e){return[]
 /* peta dekorasi: dibaca dari localStorage, divalidasi ketat */
 const JENIS_EDIT=['gerobak','tenda','sampah','bangku','kursi','tong','ronda','bak','spanduk',
  'pot','motor','mobil','angkot','tidur','plastik','serak','tumpuk','gerobaks','drum','ban','bata',
- 'got','pagar','tembok','lampu','rambu','kerucut','pohon','pisang','meja','etalase','galon','ember','jemuran','kompor'];
+ 'got','pagar','tembok','lampu','rambu','kerucut','pohon','pisang','meja','etalase','galon','ember','jemuran','kompor',
+ 'gorengan','warteg','ojol','kos','tagihan','lemari','kasur','kipas','rice','laptop','hp','amplop','celengan',
+ 'nampan','nasi','mi','teh','helm','tas'];
 function uraiPeta(t){if(!t)return null;let a;try{a=JSON.parse(t)}catch(e){return null}
  if(!Array.isArray(a))return null;
  const sah=p=>p&&JENIS_EDIT.includes(p.j)&&isFinite(p.x)&&isFinite(p.z)&&Math.abs(p.x)<200&&Math.abs(p.z)<200;
@@ -533,6 +535,55 @@ function angkotParkir(x,z){const g=new THREE.Group();rodaEmpat(g,0x2f9e5f,0xf2b1
  g.traverse(o=>o.isMesh&&(o.castShadow=true));scene.add(g)}
 function mobilParkir(x,z){const g=new THREE.Group();rodaEmpat(g,[0xe9ebec,0x9aa1a8,0x2b2f36,0xc8332b][Math.abs(Math.round(x))%4]);
  g.position.set(x,0,z);g.traverse(o=>o.isMesh&&(o.castShadow=true));scene.add(g)}
+/* --- barang kecil: selalu dipakai di dalam sebuah adegan, bukan berdiri sendiri --- */
+function lemari(x,z,y=0){box(.9,1.7,.5,0x8a5a3a,x,y+.9,z,scene,.04);
+ for(const k of[-.2,.2]){box(.34,1.3,.02,0x6b4a2f,x+k,y+1.05,z+.26,scene,0);box(.03,.12,.03,0x8a9094,x+k*.35,y+1.05,z+.28,scene,0)}}
+function kasurKos(x,z,y=0){box(.9,.16,1.9,0xf4f1e6,x,y+.12,z,scene,.07);
+ box(.9,.06,1.1,0xd9c79a,x,y+.22,z+.36,scene,.02);box(.6,.12,.3,0x3b6fb6,x,y+.25,z-.7,scene,.05)}
+function kipasAngin(x,z,y=0){silinder(.19,.19,.05,0x3b6fb6,x,y+.03,z,scene,16);
+ box(.05,.85,.05,0x8a9094,x,y+.46,z,scene,0);
+ const c=torus(.22,.018,0x8a9094);c.position.set(x,y+.92,z+.07);scene.add(c);
+ for(let i=0;i<3;i++){const b=box(.15,.03,.07,0x9fd3d8,x,y+.92,z+.06,scene,.01);b.rotation.z=i*2.09}}
+function riceCooker(x,z,y=0){silinder(.19,.17,.22,0xf4f1e6,x,y+.14,z,scene,14);
+ silinder(.18,.18,.04,0x8a9094,x,y+.27,z,scene,14);box(.04,.06,.04,0x1d2023,x+.18,y+.18,z,scene,0)}
+function laptop(x,z,y=0){box(.34,.02,.24,0x3a4046,x,y+.02,z,scene,.01);
+ const l=box(.32,.015,.22,0x2b3138,x,y+.16,z-.14,scene,.01);l.rotation.x=-.4;
+ box(.3,.19,.01,0x9fd3d8,x,y+.15,z-.13,scene,0)}
+function hpRetak(x,z,y=0){box(.08,.012,.16,0x14181a,x,y+.02,z,scene,.005);
+ box(.06,.004,.12,0x9fd3d8,x,y+.03,z,scene,0)}
+function amplop(x,z,y=0){box(.16,.012,.11,0xf4f1e6,x,y+.02,z,scene,.005);
+ box(.16,.03,.01,0xd9c79a,x,y+.03,z-.05,scene,0)}
+function celengan(x,z,y=0){bola(.11,0xd9a441,x,y+.11,z,scene,.9);box(.04,.02,.03,0xc8362d,x+.1,y+.13,z,scene,0)}
+function nampan(x,z,y=0){box(.5,.02,.34,0x8a9094,x,y+.02,z,scene,.02)}
+function piringNasi(x,z,y=0){silinder(.15,.12,.03,0xf4f1e6,x,y+.02,z,scene,14);bola(.09,0xf8f6ee,x,y+.06,z,scene,.55)}
+function miInstan(x,z,y=0){box(.15,.09,.12,0xc8362d,x,y+.05,z,scene,.02);box(.11,.02,.08,0xf2b134,x,y+.1,z,scene,0)}
+function esTeh(x,z,y=0){silinder(.055,.05,.13,0xc9a06a,x,y+.07,z,scene,10);
+ silinder(.048,.044,.09,0x7a4a14,x,y+.07,z,scene,10)}
+function gorengan(x,z,y=0){[[0,0xd9a441],[.13,0xb8862f],[.26,0xe0b45a],[.39,0xa8702a]]
+ .forEach(([a,c])=>bola(.065,c,x+Math.cos(a)*.1,y+.07,z+Math.sin(a)*.1,scene,.85))}
+function helm(x,z,y=0){bola(.12,0x1d2023,x,y+.13,z,scene,.85);
+ box(.19,.05,.12,0x3a4a60,x,y+.15,z+.08,scene,.03)}
+function tasOjol(x,z,y=0){box(.32,.36,.22,0x2f9e5f,x,y+.2,z,scene,.05);
+ box(.05,.46,.03,0x1d2023,x,y+.44,z,scene,0)}
+/* --- adegan: barang kecil ditempatkan pada tempat yang masuk akal --- */
+function daganganGorengan(x,z){gerobak(x,z,0);
+ box(.66,.04,.42,0xf4f1e6,x,yAtasGerobak(x,z),z,scene,.01);
+ for(const [dx,dz] of[[-.2,-.1],[0,-.12],[.18,-.06],[-.1,.1],[.12,.12]])
+  gorengan(x+dx,z+dz,yAtasGerobak(x,z));
+ box(.3,.06,.22,0xd9534f,x+.36,yAtasGerobak(x,z)+.03,z,scene,.02)}
+function yAtasGerobak(){return 1.0}
+function mejaWarteg(x,z){mejaWarung(x,z);
+ piringNasi(x-.3,z-.1,.78);miInstan(x+.06,z-.12,.78);esTeh(x+.32,z-.08,.78);
+ nampan(x,z+.12,.78);etalase(x-1.5,z+.2)}
+function ojolNunggu(x,z){motor(x,z,0x14181a);
+ tasOjol(x+.1,z-.1,.72);helm(x+.34,z+.05,.95)}
+function kamarKos(x,z){box(3,.06,2.6,0xd9c79a,x,.03,z,scene,.02);
+ box(3,2.2,.1,0xe8e0d2,x,1.1,z-1.28,scene,.02);
+ box(.1,2.2,2.6,0xe8e0d2,x-1.45,1.1,z,scene,.02);
+ box(3.2,.12,2.8,0x8a5a3a,x,2.28,z,scene,.03);
+ kasurKos(x-1,z+.35);lemari(x+1.1,z-1);kipasAngin(x+.95,z+.9);riceCooker(x-.2,z-1);padat(x,z,1.5,1.3,0)}
+function mejaTagihan(x,z){mejaWarung(x,z);
+ laptop(x-.25,z,.78);hpRetak(x+.18,z-.1,.78);amplop(x+.3,z+.1,.78);celengan(x+.02,z+.16,.78)}
 function tenda(x,z,w=2.4,c=0xc8332b){for(const k of[-1,1]){pb(.07,2.1,.07,0x8a9094,x+k*w/2,1.05,z+.85,0);pb(.06,1.7,.06,0x8a9094,x+k*w/2,.85,z-.65,0)}
  for(let j=0;j<4;j++){const m=pb((w+.5)/4,.06,1.9,j%2?0xf4f1e6:c,x-w/2-.25+(w+.5)/4*(j+.5),1.98,z,.02);m.rotation.x=.16}
  bangku(x-.15,z+.55,0);kursi(x+.75,z+.6,0x3f8a4f);silinder(.15,.15,.3,0x9aa1a3,x+.5,1.12,z-.2,scene,8)}
@@ -544,30 +595,33 @@ function grupProp(jenis,x,z,fn){
  const g=new THREE.Group(),id=jenis+'@'+x.toFixed(1)+','+z.toFixed(1);
  g.userData.propId=id;scene.add(g);
  const add=scene.add;scene.add=(...o)=>{o.forEach(m=>g.add(m));return scene};
- INDUK=g;const lamaPadat=TANPA_PADAT;TANPA_PADAT=true;
- try{fn()}finally{scene.add=add;INDUK=null;TANPA_PADAT=lamaPadat}
+ INDUK=g;
+ const s0=solids.length;
+ try{fn()}finally{scene.add=add;INDUK=null}
  /* pusatkan: anak digeser ke sekitar 0 supaya putar/mindah berputar di tempatnya */
  const c=new THREE.Box3().setFromObject(g).getCenter(new THREE.Vector3());
  g.children.forEach(o=>o.position.sub(c));g.position.copy(c);
- const e={j:jenis,x:c.x,z:c.z,r:0,g,asal:'dunia'};PROP.push(e);return e}
+ const e={j:jenis,x:c.x,z:c.z,r:0,g,sol:solids.slice(s0),asal:'dunia'};PROP.push(e);return e}
 const tag=(f,n)=>(...a)=>grupProp(n,a[0],a[1],()=>f(...a));
 sampah=tag(sampah,'sampah');bangku=tag(bangku,'bangku');kursi=tag(kursi,'kursi');
 gerobak=tag(gerobak,'gerobak');tenda=tag(tenda,'tenda');
 const acakP=i=>{const v=Math.sin(i*12.9898)*43758.5453;return v-Math.floor(v)};
-for(let i=0;i<26;i++){const t=-98+i*7.9,r=acakP(i),z=zPG(t)+(i%2?4.7:-4.7);
- if(Math.abs(t-jx0(0))<15)continue;
- if(r<.2)sampah(t,z);
- else if(r<.38)bangku(t,z,i%2?.2:3.3);
- else if(r<.52)gerobak(t,z,i%2?0:3.14);
- else if(r<.68)tenda(t,z,2.1+r);
- else if(r<.8)kursi(t,z,[0xd9534f,0x2c5d9c,0x3f8a4f][i%3]);
- else if(r<.9)sampah(t,z,0xb4533b)}
-for(let i=0;i<20;i++){const t=-90+i*8.3,r=acakP(i+40),x=jx0(t)+(i%2?4.9:-4.9);
- if(r<.24)sampah(x,t);
- else if(r<.44)gerobak(x,t,i%2?0:3.14);
- else if(r<.6)tenda(x,t,2+r);
- else if(r<.74)bangku(x,t,i%2?.1:3.2);
- else if(r<.88)kursi(x,t,0xf2b134)}
+/* perabot jalan ditempatkan menurut konteksnya, bukan disebar acak:
+   warung dapat gerobak dan kursi, halte dapat bangku, pasar malam dapat tenda. */
+function sebar(ax,az,daftar,jarak){
+ daftar.forEach(([jenis,sudut],i)=>{
+  const a=sudut*Math.PI/180,d=jarak+(i%2)*.8;
+  const x=ax+Math.cos(a)*d,z=az+Math.sin(a)*d;
+  if(PROP.some(q=>Math.hypot(q.x-x,q.z-z)<2.6))return;
+  grupProp(jenis,x,z,()=>{if(jenis==='gerobak')gerobak(x,z,a+Math.PI/2);
+   else if(jenis==='tenda')tenda(x,z,2.6);
+   else if(jenis==='kursi')kursi(x,z,[0xd9534f,0x2c5d9c,0x3f8a4f][i%3]);
+   else if(jenis==='sampah')sampah(x,z);
+   else bangku(x,z,a+Math.PI/2)})})}
+sebar(WT[0],WT[1],[['gerobak',-120],['kursi',-60],['kursi',-95],['sampah',150]],4.2);
+sebar(PM[0],PM[1],[['tenda',-40],['tenda',40],['gerobak',-110],['kursi',90],['sampah',180]],3.8);
+sebar(HALTE[0][0],HALTE[0][1],[['bangku',60],['sampah',-60]],3.4);
+sebar(HALTE[1][0],HALTE[1][1],[['bangku',120],['gerobak',-120]],3.4);
 function motor(x,z,c){/* motor parkir 1,95 m */
  roda(.3,.16,x-.65,.3,z,'z');roda(.3,.16,x+.65,.3,z,'z');
  box(.6,.1,.18,0x2b2f36,x-.05,.55,z,scene,.03);
@@ -1097,10 +1151,17 @@ const NAMA_EDIT={gerobak:'Gerobak',tenda:'Tenda',sampah:'Tong sampah',bangku:'Ba
  tumpuk:'Tumpukan sampah',gerobaks:'Gerobak sampah',drum:'Drum bekas',ban:'Ban bekas',bata:'Tumpukan bata',
  got:'Got selokan',pagar:'Pagar besi',tembok:'Tembok bata',lampu:'Lampu jalan',rambu:'Rambu jalan',
  kerucut:'Kerucut jalan',pohon:'Pohon peneduh',pisang:'Pohon pisang',meja:'Meja warung',etalase:'Etalase',
- galon:'Galon air',ember:'Ember',jemuran:'Jemuran',kompor:'Kompor gas'};
+ galon:'Galon air',ember:'Ember',jemuran:'Jemuran',kompor:'Kompor gas',
+ gorengan:'Dagangan gorengan',warteg:'Meja warteg',ojol:'Ojol ngetem',kos:'Kamar kos',
+ tagihan:'Meja tagihan',lemari:'Lemari',kasur:'Kasur kos',kipas:'Kipas angin',rice:'Rice cooker',
+ laptop:'Laptop',hp:'HP retak',amplop:'Amplop tagihan',celengan:'Celengan ayam',nampan:'Nampan',
+ nasi:'Piring nasi',mi:'Mi instan',teh:'Es teh',helm:'Helm',tas:'Tas ojol'};
 const SKEMA={gerobak:(x,z)=>gerobak(x,z,0),tenda:(x,z)=>tenda(x,z),sampah:(x,z)=>sampah(x,z),
  pot:(x,z)=>pot(x,z,0),motor:(x,z)=>motor(x,z,0xd9534f),mobil:mobilParkir,angkot:angkotParkir,
  tidur:polisiTidur,plastik:kantongSampah,serak:sampahSerak,tumpuk:tumpukanSampah,
+ gorengan:(x,z)=>daganganGorengan(x,z),warteg:mejaWarteg,ojol:ojolNunggu,kos:kamarKos,tagihan:mejaTagihan,
+ lemari:lemari,kasur:kasurKos,kipas:kipasAngin,rice:riceCooker,laptop:laptop,hp:hpRetak,
+ amplop:amplop,celengan:celengan,nampan:nampan,nasi:piringNasi,mi:miInstan,teh:esTeh,helm:helm,tas:tasOjol,
  gerobaks:gerobakSampah,drum:drumBekas,ban:banBekas,bata:tumpukanBata,got:gotSelokan,
  pagar:pagarBesi,tembok:tembokBata,lampu:lampuJalan,rambu:rambuJalan,kerucut:kerucutJalan,
  pohon:pohonPeneduh,pisang:pohonPisang,meja:mejaWarung,etalase:etalase,galon:galonAir,
@@ -1125,6 +1186,7 @@ function simpanUbah(e){if(!e)return;
 function putarSel(a){const e=EDIT.sel;if(!e)return toast('Tap propnya dulu, baru diputar.');
  e.r=(e.r||0)+a;e.g.rotation.y=e.r;simpanUbah(e);toast('Diputar '+Math.round(e.r*180/Math.PI)+'°')}
 function buangProp(e){if(!e)return;
+ if(e.sol)e.sol.forEach(q=>{q[2]=-9;q[3]=-9});
  scene.remove(e.g);const i=PROP.indexOf(e);if(i>=0)PROP.splice(i,1);
  if(e.asal==='editor')simpanPeta();
  else{if(!HAPUS.includes(e.g.userData.propId))HAPUS.push(e.g.userData.propId);simpanHapus()}}
@@ -1189,7 +1251,19 @@ const petaTersimpan=uraiPeta(ambil('hirup_peta'));
 if(!petaTersimpan)simpanPeta();
 /* buang prop yang sudah dihapus pemilik (id stabil: jenis@x,z) */
 if(HAPUS.length){const buang=PROP.filter(e=>HAPUS.includes(e.g.userData.propId));
- buang.forEach(e=>{scene.remove(e.g);PROP.splice(PROP.indexOf(e),1)})}
+ buang.forEach(e=>{if(e.sol)e.sol.forEach(q=>{q[2]=-9;q[3]=-9});scene.remove(e.g);PROP.splice(PROP.indexOf(e),1)})}
+/* adegan ditempatkan pada konteksnya: dagangan di depan warung, ojol di halte, kos di kontrakan */
+function tempatAdegan(jenis,ax,az,fn){
+ for(const g of[2.4,3.2,4,2,4.8])for(const lat of[0,3.6,-3.6,7,-7]){
+  const[x,z]=diTrotoar(ax,az,g),X=x+lat;
+  if(PROP.some(p=>Math.hypot(p.x-X,p.z-z)<3.6))continue;
+  return grupProp(jenis,X,z,()=>fn(X,z))}
+ toast('Tempat untuk '+jenis+' tidak ketemu')}
+tempatAdegan('gorengan',WT[0],WT[1],daganganGorengan);
+tempatAdegan('warteg',WT[0]-6,WT[1],mejaWarteg);
+tempatAdegan('tagihan',WT[0]+7,WT[1],mejaTagihan);
+tempatAdegan('ojol',HALTE[0][0],HALTE[0][1],ojolNunggu);
+tempatAdegan('kos',K[0],K[1],kamarKos);
 /* terapkan pindah/putar yang sudah disimpan pemilik */
 for(const [id,u] of Object.entries(UBAH)){const e=PROP.find(p=>p.g.userData.propId===id);if(!e)continue;
  if(u.x!=null){e.g.position.x=u.x;e.x=u.x}if(u.z!=null){e.g.position.z=u.z;e.z=u.z}

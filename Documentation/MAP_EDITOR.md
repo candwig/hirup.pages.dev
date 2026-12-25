@@ -40,7 +40,21 @@ Palet di panel editor memakai nama Indonesia; kunci internal ada di `title` tomb
 
 Semua dibangun dengan primitif r128 yang sama (`box` tumpul, `silinder`, `bola`, `roda`), tanpa tekstur dan tanpa geometri impor.
 
-**Yang belum dimasukkan** (15 jenis dari lembar props): Lemari, Kasur Kos, Kipas Angin, Rice Cooker, Amplop Tagihan, Celengan Ayam, Piring Nasi, Mi Instan, Es Teh, Gorengan, Tas Ojol, Helm, Laptop, HP Retak, Nampan. Semuanya barang seukuran tangan atau isi kamar (10–30 cm), jadi kalau ditaruh di jalan hasilnya mainan raksasa, bukan prop. Kalau mau, itu lebih tepat jadi **item di tas** atau dekorasi meja, bukan prop peta. Tiang listrik juga tidak dimasukkan karena peta sudah punya tiang + kabel yang dibangun sendiri.
+## Adegan (barang kecil di tempat yang masuk akal)
+Sejak v21, 15 jenis barang kecil **tidak lagi hilang** dan **tidak ditaruh acak**. Masing-masing masuk ke adegan yang punya konteks:
+
+| Adegan | Isi | Ditempatkan di |
+|---|---|---|
+| **Dagangan gorengan** | gerobak + nampan + 5 gorengan + mangkuk sambal | depan warung |
+| **Meja warteg** | meja + etalase + piring nasi + mi instan + es teh + nampan | depan warung (sisi lain) |
+| **Ojol ngetem** | motor + helm + tas ojol | halte |
+| **Kamar kos** | lantai + 2 dinding + atap + kasur + lemari + kipas angin + rice cooker | dekat kontrakan |
+| **Meja tagihan** | meja + laptop + HP retak + amplop tagihan + celengan ayam | dekat warung |
+
+Adegan juga ada di palet (54 jenis), jadi bisa kamu taruh ulang di mana pun. Barang kecilnya sendiri juga bisa ditaruh lepas (Lemari, Kasur, Kipas, Rice cooker, Laptop, HP, Amplop, Celengan, Nampan, Nasi, Mi, Teh, Helm, Tas) — kalau ditaruh di tanah hasilnya memang kecil, karena ukurannya sebenarnya.
+
+## Perabot jalan sekarang menurut konteks
+Dulu 46 perabot disebar dengan rumus `i × 7,9` di sepanjang Pagarsih dan Jamika, sehingga ada yang bertumpuk atau menembus halaman orang. Sekarang perabot ditempatkan menurut fungsinya: warung dapat gerobak + kursi + sampah, pasar malam dapat 2 tenda + gerobak + kursi, halte dapat bangku + gerobak, dengan jarak minimum antar-perabot 2,6 m. Hasilnya 10 perabot yang benar-benar di tempatnya, bukan 46 yang acak.
 
 ## Memindah dan memutar
 - **Tap prop** (bukan tanah kosong) = memilihnya. Toast menyebut jenis dan sudutnya sekarang.
@@ -68,7 +82,7 @@ Sejak versi ini **semua prop yang saya/dunia bangun bisa dihapus**, bukan hanya 
 
 ## Batasan yang disengaja
 - **Tidak ada rotasi** dan tidak ada tarik-drag. Tambah/hapus saja.
-- Prop dekorasi hasil editor **tidak menambah tabrakan**; prop dunia yang kamu hapus tetap menghilang dari daftar `PROP` sehingga tidak ada penghalang sisa.
+- Setiap prop **menambah tabrakan** (`padat`), dan tabrakan itu dicabut saat prop dihapus (`q[2]=q[3]=-9`), jadi tidak ada penghalang tak terlihat yang tertinggal. Catatan: kotak tabrakan tidak ikut berputar saat prop diputar — hanya posisinya yang bergeser.
 - Prop dekorasi **tidak menambah tabrakan** (`padat()` dimatikan untuk prop editor) supaya menghapusnya bersih tanpa meninggalkan penghalang tak terlihat.
 - Kalau `hirup_peta` kosong, dipakai susunan bawaan (`PETA_BAWAAN`) di depan halte, warung, pasar malam, dan halte terakhir.
 - Peta disimpan per perangkat/per peramban. Membagikan hasil editan ke perangkat lain lewat **Ekspor** (JSON) lalu tempel di sana.
