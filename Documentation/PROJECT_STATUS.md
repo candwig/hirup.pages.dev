@@ -33,10 +33,10 @@ Task sekarang: T1.1 — atau T0.1 untuk pemilik.
 ## Lingkungan
 - OS kerja: Windows 10
 - Node: v24.15.0
-- Python: (belum dicatat)
+- Python: 3.x dengan Pillow 13 (dipakai hanya untuk membuat ikon)
 - Browser uji PC: (belum dicatat)
-- Repo: belum ada
-- URL: belum ada (`hirup.pages.dev` rencana)
+- Repo: `github.com/candwig/hirup.pages.dev` (publik), branch `main`
+- URL: `hirup.pages.dev` — dibuat, **belum melayani** (404 per 25 Des)
 
 ## Perangkat uji
 | Perangkat | RAM | Browser | Profil | FPS rata-rata | Catatan |
@@ -63,3 +63,4 @@ Task sekarang: T1.1 — atau T0.1 untuk pemilik.
 - 2026-12-25: pak dokumen web ditulis; `Hirup.html` → `main.html`; tes domain dibuat (23 tes).
 - 2026-12-25: `git init` + commit awal; three r128 di-vendor; halaman depan, kredit, dan devlog dibuat. Tes 26. Render WebGL belum diuji di browser (headless Brave menggantung setelah memuat `main.html` dan `three.min.js`).
 - 2026-12-25: T1.1–T1.4 di-commit setelah pemilik menyetujui. Cek tampilan di browser masih terbuka.
+- 2026-12-25: PWA ditulis (manifest, sw v1, ikon 192/512 + apple-touch dari `icon hirup.png`, logo 880 px di halaman depan). Tes 30. Repo `candwig/hirup.pages.dev` (publik) di-push ke `main`. Situs masih 404: Cloudflare Pages belum melayani repo ini (wrangler tidak terautentikasi di sesi ini, jadi deploy harus dari dashboard atau `wrangler login`).
