@@ -618,6 +618,8 @@ addEventListener('resize',resize);resize();
 function setKualitas(n){QN=kualitas(n);Q=Q_PILIH[QN];taruh('hirup_kualitas',QN);
  R.setPixelRatio(Math.min(devicePixelRatio,Q[0]));resize();
  R.shadowMap.enabled=!!Q[1];sun.castShadow=!!Q[1];
+ /* shader di-cache per define: tanpa needsUpdate, mematikan bayangan tidak berefek sampai reload */
+ scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});
  GENANG.forEach(g=>g.visible=!!Q[2]);hud()}
 const bebas=(x,z)=>x>-110&&x<113&&z>-119&&z<113&&!(petak8.get(Math.floor(x/8)+','+Math.floor(z/8))||[]).some(s=>{const dx=x-s[0],dz=z-s[1],c=Math.cos(s[4]),q=Math.sin(s[4]);return Math.abs(dx*c-dz*q)<s[2]&&Math.abs(dx*q+dz*c)<s[3]});
 let last=0,t=0,hudT=0,acc=0;const langit=new THREE.Color();
