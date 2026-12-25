@@ -146,7 +146,15 @@ const pelana=new THREE.BufferGeometry();{const A=[-.5,0,.5],Bk=[.5,0,.5],C=[.5,0
 pelana.setAttribute('position',new THREE.Float32BufferAttribute([A,Bk,F,A,F,E,C,D,E,C,E,F,D,A,E,Bk,C,F].flat(),3));pelana.computeVertexNormals()}
 function putar(n,x,z,a){const c=Math.cos(a),q=Math.sin(a);for(const m of scene.children.slice(n)){const {x:mx,z:mz}=m.position;m.position.x=x+mx*c+mz*q;m.position.z=z-mx*q+mz*c;m.rotation.order='YXZ';m.rotation.y=a}}
 function genteng(y,w,h,d,c){const m=new THREE.Mesh(pelana,mat(c));m.scale.set(w,h,d);m.position.set(0,y,0);scene.add(m);silinder(.11,.11,w+.14,0x6e2f22,0,y+h,0,scene,8).rotation.z=Math.PI/2}
-function jendela(x,y,z,l){box(l+.18,1.05,.08,0xf4f1e6,x,y,z);box(l,.88,.12,0x3d5f70,x,y,z);box(.07,.88,.15,0xf4f1e6,x,y,z);box(l,.07,.15,0xf4f1e6,x,y+.2,z)}
+function jendela(x,y,z,l){const w=l+.26;
+ box(w,1.16,.1,0xf4f1e6,x,y,z);                   /* kusen */
+ box(l+.04,.94,.05,0x33525f,x,y,z+.055);          /* kaca masuk, lebih gelap */
+ box(.07,.94,.07,0xf4f1e6,x,y,z+.085);            /* tiang tengah */
+ box(l,.07,.07,0xf4f1e6,x,y+.24,z+.085);          /* palang atas */
+ box(l,.06,.07,0xf4f1e6,x,y-.24,z+.085);          /* palang bawah */
+ box(l+.02,.05,.02,0x6f8a94,x,y+.08,z+.095);      /* garis pantul kaca */
+ box(w+.14,.1,.3,0xe6e2d8,x,y-.63,z+.09);         /* ambang menjorok */
+ box(w+.1,.09,.2,0xdcd7c9,x,y+.62,z+.04)}         /* lintel */
 /* rumah gang (acuan foto Gg. H. Satibi): genteng tua, pagar besi, tembok berpilar, lantai dua pink, seng */
 function atapTua(y,w,H,d,c){genteng(y,w,H,d,c);for(const t of[.08,.36,.64])for(const k of[-1,1])silinder(.055,.055,w+.05,0x6e3a2a,0,y+H*t+.02,k*d/2*(1-t),scene,6).rotation.z=Math.PI/2}
 function pot(x,z,i){silinder(.2,.14,.36,i%2?0xb4533b:0x2f6b52,x,.18,z);bola(.25,0x3f8a4f,x,.55,z);bola(.17,0x55a061,x+.1,.76,z)}
@@ -154,7 +162,26 @@ const limas=new THREE.BufferGeometry();{const A=[-.5,0,.5],Bk=[.5,0,.5],C=[.5,0,
 limas.setAttribute('position',new THREE.Float32BufferAttribute([A,Bk,F,A,F,E,C,D,E,C,E,F,D,A,E,Bk,C,F].flat(),3));limas.computeVertexNormals()}
 function atapLimas(y,w,h,d,c){const m=new THREE.Mesh(limas,mat(c));m.scale.set(w,h,d);m.position.set(0,y,0);scene.add(m);silinder(.11,.11,w*.36+.14,0x6e2f22,0,y+h,0,scene,8).rotation.z=Math.PI/2}
 /* jendela dinding samping dan belakang: kamera sering melihat sisi ini */
-function jendelaBlk(x,y,z,s,l){const q=(w,h,t,c,o)=>s==='x'?box(t,h,w,c,x+o*Math.sign(x),y,z):box(w,h,t,c,x,y,z+o*Math.sign(z));q(l+.14,.74,.06,0xf4f1e6,0);q(l,.6,.1,0x3d5f70,0);q(.06,.6,.13,0xf4f1e6,0)}
+function jendelaBlk(x,y,z,s,l){const q=(w,h,t,c,o)=>s==='x'?box(t,h,w,c,x+o*Math.sign(x),y,z):box(w,h,t,c,x,y,z+o*Math.sign(z));
+ q(l+.2,.84,.05,0xf4f1e6,0);                      /* kusen */
+ q(l,.7,.045,0x33525f,.03);                       /* kaca masuk */
+ q(.05,.7,.05,0xf4f1e6,.06);
+ q(l,.05,.05,0xf4f1e6,.06);
+ q(l+.24,.08,.15,0xe6e2d8,-.02);                  /* ambang */
+ q(l+.16,.07,.1,0xdcd7c9,.05)}                    /* lintel */
+/* detail tambahan: talang atap, AC dinding, pintu berkusen */
+function talang(w,y,z){const t=silinder(.075,.075,w+.2,0x9aa1a8,0,y,z,scene,8);t.rotation.z=Math.PI/2;
+ silinder(.055,.055,y-.1,0x8f9497,-w/2+.14,(y-.1)/2,z,scene,8)}
+function ac(x,y,z){box(.52,.42,.32,0xe4e2da,x,y,z);box(.46,.05,.02,0xcfcbc2,x,y+.08,z+.17);
+ for(const k of[-.2,.2])box(.06,.06,.28,0x8d867a,x+k,y-.24,z);
+ silinder(.028,.028,Math.max(.4,y-.5),0x9aa1a8,x+.22,(y-.5)/2+.22,z,scene,6)}
+function pintu(x,y,z,w,h,c){box(w+.18,.09,.16,0xf4f1e6,x,y+h/2+.045,z+.05);
+ for(const k of[-1,1])box(.09,h,.16,0xf4f1e6,x+k*(w/2+.045),y,z+.05);
+ box(w,h,.06,c,x,y,z-.01);
+ box(w*.82,.025,.02,0x2b2723,x,y+h*.2,z+.03);
+ box(.05,.05,.09,0xd9d6cc,x+w*.32,y,z+.045);
+ box(w+.3,.07,.36,0xd8d4c8,x,y-h/2-.035,z+.08);
+ box(w+.4,.08,.56,0x8b8780,x,y+h/2+.26,z+.2)}
 function sisi(w,d,zt,y,i){const k=i%3;for(const sx of[-1,1]){if(k===0)for(const o of[-d/5,d/5])jendelaBlk(sx*w/2,y,zt+o,'x',.55);else if(k===1)jendelaBlk(sx*w/2,y,zt-sx*d/7,'x',.9);else{box(.06,.5,.8,0x6f6a62,sx*(w/2+.02),y,zt);box(.1,.07,.9,0xd9d6cc,sx*(w/2+.04),y+.3,zt)}}
  if(i%2)jendelaBlk(0,y,zt-d/2,'z',w*.3);else for(const o of[-w/4,w/4])jendelaBlk(o,y,zt-d/2,'z',w/6)}
 /* cermin kiri-kanan agar tata letak tidak kembar */
@@ -196,6 +223,7 @@ function bangunan(x,z,a,w,h,d,dinding){const n=scene.children.length,i=noRumah++
   for(let j=0;j<7;j++){const q=w*.7/7;box(q,.07,.8,j%2?0xf4f1e6:0xc8332b,-w*.14-w*.35+q*(j+.5),2.1,f+.36)}
   box(.6,1.6,.1,0x5a3a26,w*.33,.8,f+.02);box(w*.45,.1,.3,0x6b4a2f,-w*.14,.4,f+.55);atapLimas(T,w+.35,1.05,d+.5,g)}
  sisi(w,d,0,1.45,i);if(T>3.8)sisi(w,d,0,3.2,i+1);
+ if(v!==0)talang(w,T+.1,f+.15);
  box(.09,T,.09,[0x8a9094,0xe8e6e0,0x5f666a][i%3],-w/2-.05,T/2,-f+.25);
  if(v!==0&&v!==7){pot(w/2-.45,f+.22,i);if(v===3||v===6)pot(-w/2+.3,f+.22,0)}
  if(Math.floor(i/8)%2)cermin(n);
@@ -231,6 +259,8 @@ function toko(x,z,a,w,h,warna,nama,d=3.6){const n=scene.children.length,f=d/2,me
  else if(kanopi===1){const c=[0xc8332b,0x2c5d9c,0x2f7d5b,0xc8502f][i%4];for(let j=0;j<8;j++){const q=w/8;miring.push(box(q,.07,1.05,j%2?0xf4f1e6:c,-w/2+q*(j+.5),2.22,f+.48))}}
  else{box(w,.18,.95,trim,0,2.3,f+.4);box(w,.1,.06,warna,0,2.3,f+.89)}
  if(kanopi!==2)silinder(.055,.055,w,0xd9d6cc,0,2.09,f+1.03,scene,8).rotation.z=Math.PI/2;
+ talang(w,T+.02,f-.45);
+ if(atas!==2)ac((i%2?1:-1)*w/3,T-1.15,zA+.18);
  /* papan nama */
  {const q=box(w*[.82,.95,.62][i%3],.6,.1,warna,0,2.95,atas===2?f+.1:f-.15);if(i%3!==1)q.userData.nyala=1}
  for(const[l,y]of[[.6,3.04],[.4,2.84]])box(w*l*.9,l>.5?.1:.08,.12,0xf4f1e6,0,y,atas===2?f+.12:f-.13);
@@ -253,9 +283,14 @@ function kubus(w,h,d,c,x,y,z){const m=taruhMesh(KUBUS,c,x,y,z);m.scale.set(w,h,d
 function ringkas(x,z,a,w,d,i){const n=scene.children.length,h=[2.5,2.8,3.2,2.6,4.4][(i*7)%5],f=d/2,
  cat=[0xf2e3c6,0xd8d2c4,0xe7b9a0,0xbcd4e0,0xc7d9b7,0xd9d6cc,0xd99a9c,0xaeb6bd,0x8fb8b0,0xe0c36a,0xc9ced2][(i*5)%11],g=GENTENG[(i*3)%5],atap=(i*11)%7;
  kubus(w,h,d,cat,0,h/2,0);
- kubus(.7,1.55,.08,[0x5a3a26,0x2f5f5a,0x3b6fb6,0x202325][i%4],i%2?w/5:-w/5,.78,f);
- kubus(w*.3,.7,.08,0x3d5f70,i%2?-w/5:w/5,1.35,f);if(h>3.5)for(const u of[-w/4,w/4])kubus(w*.22,.65,.08,0x3d5f70,u,3.2,f);
- for(const k of[-1,1])kubus(.08,.6,Math.min(.9,d*.3),0x3d5f70,k*w/2,1.45,k*d*.12);
+ kubus(w+.14,.3,d+.14,0x7d766a,0,.15,0);
+ kubus(w+.5,.12,d+.5,0x8b8780,0,h+.05,0);
+ pintu(i%2?w/5:-w/5,.78,f,w*.16,1.55,[0x5a3a26,0x2f5f5a,0x3b6fb6,0x202325][i%4]);
+ jendela(i%2?-w/5:w/5,1.35,f,w*.3);
+ if(h>3.5)for(const u of[-w/4,w/4])jendela(u,3.2,f,w*.22);
+ for(const k of[-1,1])jendelaBlk(k*w/2,1.45,k*d*.12,'x',.55);
+ talang(w,h+.12,f+.2);
+ ac((i%2?1:-1)*w/3,Math.min(h-.6,2.1),f+.2);
  if(i%3===0)kubus(w+.15,.08,.55,[0x7d8487,0x8a4a32,0x2f7d5b][i%2+(i%5===0?1:0)],0,2.05,f+.22);
  if(atap<4)genteng(h,w+.15,Math.min(1.2,d*.32),d+.2,g);else if(atap<6)atapLimas(h,w+.2,Math.min(1.3,d*.34),d+.25,g);
  else{kubus(w+.1,.3,d+.1,0x8b8780,0,h+.1,0);if(i%2)silinder(.35,.35,.7,0xe8742c,w/5,h+.6,-d/5,scene,10);else kubus(w*.4,.6,d*.4,0x9aa1a3,-w/6,h+.5,0)}
