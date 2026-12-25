@@ -13,7 +13,8 @@ if (a < 0 || b < 0) {
 }
 
 const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
-  'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini'];
+  'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini',
+  'Q_PILIH', 'kualitas'];
 
 let D;
 try {
@@ -28,7 +29,7 @@ if (missing.length) {
   process.exit(1);
 }
 
-const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini } = D;
+const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini, Q_PILIH, kualitas } = D;
 
 let pass = 0;
 const fails = [];
@@ -375,6 +376,21 @@ t('semua <script> inline di main.html bisa diparse', () => {
   blocks.forEach((code, i) => {
     try { new Function(code); } catch (e) { throw new Error('blok #' + (i + 1) + ': ' + e.message); }
   });
+});
+
+// --- kualitas
+t('profil kualitas: nama dikenal, fallback sedang', () => {
+  eq(kualitas('rendah'), 'rendah', 'rendah ditolak');
+  eq(kualitas('tinggi'), 'tinggi', 'tinggi ditolak');
+  eq(kualitas('ngawur'), 'sedang', 'nama tak dikenal tidak jatuh ke sedang');
+  eq(kualitas(undefined), 'sedang', 'undefined tidak jatuh ke sedang');
+  for (const [n, q] of Object.entries(Q_PILIH)) {
+    eq(q.length, 3, n + ': jumlah knob');
+    ok(q[0] > 0.5 && q[0] <= 2, n + ': dpr di luar 0.5–2');
+    ok(q[1] === 0 || q[1] === 1, n + ': bayangan bukan 0/1');
+    ok(q[2] === 0 || q[2] === 1, n + ': genangan bukan 0/1');
+  }
+  ok(Q_PILIH.rendah[0] < Q_PILIH.sedang[0] && Q_PILIH.sedang[0] <= Q_PILIH.tinggi[0], 'dpr tidak naik dari rendah ke tinggi');
 });
 
 // --- hasil

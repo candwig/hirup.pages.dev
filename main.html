@@ -75,6 +75,9 @@ const sah=d=>d&&d.v===2&&['day','min','uang','hutang','kenyang','energi','nid'].
 function migrasi(o){if(!o||!Number.isFinite(o.uang)||!Number.isFinite(o.day))return null;const n=v=>Math.max(0,Math.round(v)||0);return Object.assign(fresh(),{day:n(o.day),min:n(o.min)%1440,uang:n(o.uang),hutang:n(o.hutang),kenyang:Math.min(100,n(o.kenyang)),energi:Math.min(100,n(o.energi)),kerja:!!o.kerja,barista:!!o.kerja,x:o.x,z:o.z})}
 /* bonus mini game: maks 20% upah, kelipatan Rp500 */
 const bonusMini=(upah,benar,total)=>Math.floor(upah*.2*benar/total/500)*500;
+/* profil kualitas: [devicePixelRatio maks, bayangan, genangan+pantulan] */
+const Q_PILIH={rendah:[1,0,0],sedang:[1.5,1,1],tinggi:[2,1,1]};
+const kualitas=n=>Q_PILIH[n]?n:'sedang';
 /*END*/
 let S=fresh(),paused=true,sibuk=false,rusak=false;
 /* pengukur fps untuk uji HP: buka main?fps=1 */
@@ -83,18 +86,20 @@ const rp=n=>'Rp'+n.toLocaleString('id-ID');
 const jamTeks=m=>String(Math.floor(m/60)).padStart(2,'0')+'.'+String(m%60).padStart(2,'0');
 const ambil=k=>{try{return localStorage.getItem(k)}catch(e){return null}},taruh=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const urai=t=>{try{return JSON.parse(t)}catch(e){return null}};
+/* kualitas tersimpan di kunci sendiri, bukan di dalam save */
+let QN=kualitas(ambil('hirup_kualitas')),Q=Q_PILIH[QN];
 const save=()=>{if(sibuk)return;const lama=ambil('hirup_save');if(sah(urai(lama)))taruh('hirup_save_bak',lama);taruh('hirup_save',JSON.stringify(S))};
 function load(){const a=ambil('hirup_save'),d=urai(a);if(sah(d))return d;const b=urai(ambil('hirup_save_bak'));if(a){rusak=true;taruh('hirup_save_rusak',a)}if(sah(b))return b;return migrasi(urai(ambil('hirup2')))}
 
 /* dunia */
 const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'low-power'});
-R.setPixelRatio(Math.min(devicePixelRatio,1.5));$('game').prepend(R.domElement);
+R.setPixelRatio(Math.min(devicePixelRatio,Q[0]));$('game').prepend(R.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.3,160);
 scene.background=new THREE.Color(0x9fd3e0);scene.fog=new THREE.Fog(0x9fd3e0,45,115);
 /* kapur (langit), sore (horizon), aspal (pantulan) */
 const hemi=new THREE.HemisphereLight(0xf2eee3,0x2f3438,.7),horizon=new THREE.AmbientLight(0xf2a03d,.18),sun=new THREE.DirectionalLight(0xffe2b8,.85);sun.position.set(14,22,6);scene.add(hemi,horizon,sun,sun.target);
-R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.95;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
-sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.035;sun.shadow.radius=3.2;Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:80});
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.95;R.shadowMap.enabled=!!Q[1];R.shadowMap.type=THREE.PCFShadowMap;
+sun.castShadow=!!Q[1];sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.035;sun.shadow.radius=3.2;Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:80});
 const M={},mat=c=>M[c]||(M[c]=new THREE.MeshLambertMaterial({color:c}));
 /* geometri halus: kotak bersudut tumpul (44 segitiga, normal menyatu), silinder, bola. Di-cache per ukuran. */
 const G={},geo=(k,f)=>G[k]||(G[k]=f());
@@ -551,7 +556,7 @@ const matAir=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniform
   c+=vec3(.85,.95,1.)*k*siang*.26*tepi;gl_FragColor=vec4(c,tepi*.93);}`});
 const GENANG=[[-14,1.5,1.5],[12,-1.6,1.3],[34,1,1.6],[-36,.8,1.4],[58,-1,1.5],[jx0(24)-3,24,1.3],[jx0(-18)+4,-18,1.7],[jx0(48)+3,48,1.2]].map(([x,o,r],i)=>i<5?[x,zPG(x)+o,r]:[x,o,r]).map(([x,z,r],i)=>{
  const g=new THREE.CircleGeometry(r,28),p=g.attributes.position,u=g.attributes.uv;for(let k=1;k<p.count;k++){const a=Math.atan2(p.getY(k),p.getX(k)),f=1+.18*Math.sin(a*3+i)+.1*Math.sin(a*5+i*2);p.setXY(k,p.getX(k)*f,p.getY(k)*f*.7)}
- const m=new THREE.Mesh(g,matAir);m.rotation.set(-Math.PI/2,0,i*1.3);m.position.set(x,GENANG_Y,z);m.renderOrder=3;scene.add(m);return m});
+ const m=new THREE.Mesh(g,matAir);m.visible=!!Q[2];m.rotation.set(-Math.PI/2,0,i*1.3);m.position.set(x,GENANG_Y,z);m.renderOrder=3;scene.add(m);return m});
 const sprit=[];scene.traverse(o=>o.isSprite&&sprit.push(o));
 /* [11] emissive bloom: hanya lampu dan plang yang berpendar, tertutup benda tetap terhalang */
 const NYALA=(()=>{const src=new THREE.Scene(),mat={},hitam=new THREE.MeshBasicMaterial({color:0,fog:false}),
@@ -571,7 +576,7 @@ const NYALA=(()=>{const src=new THREE.Scene(),mat={},hitam=new THREE.MeshBasicMa
   scene.background=bg;sprit.forEach(o=>o.visible=true);HANTU_AKU.visible=HANTU_NPC.visible=matSorot.visible=true;R.shadowMap.autoUpdate=true;
   blur(A,B,1,0);blur(B,C,0,1);blur(C,D,1,0);blur(D,E,0,1);
   gabung.uniforms.s.value=kuat;R.autoClear=false;lewat(gabung,null);R.autoClear=true}})();
-function renderPantul(){if(!GENANG.some(g=>Math.hypot(g.position.x-me.position.x,g.position.z-me.position.z)<17))return;
+function renderPantul(){if(!Q[2])return;if(!GENANG.some(g=>Math.hypot(g.position.x-me.position.x,g.position.z-me.position.z)<17))return;
  const w=$('game').clientWidth,h=$('game').clientHeight,tw=Math.round(w*.6),th=Math.round(h*.6);if(PANTUL.width!==tw||PANTUL.height!==th)PANTUL.setSize(tw,th);
  camP.copy(cam);camP.position.y=2*GENANG_Y-cam.position.y;camP.lookAt(fokus.x,2*GENANG_Y-fokus.y,fokus.z);camP.updateMatrixWorld();
  matP.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(camP.projectionMatrix).multiply(camP.matrixWorldInverse);
@@ -582,7 +587,7 @@ const use=()=>{if(!paused&&dekat){dekat.f();hud();save()}};
 $('act').onclick=use;$('hp').onclick=()=>{if(!paused)hp()};
 
 function hud(){const c=(t,low)=>'<span class="chip'+(low?' low':'')+'">'+t+'</span>';const sisa=8-S.day>0?8-S.day:7-((S.day-1)%7);
-$('hud').innerHTML=c('Hari '+S.day+' · '+jamTeks(S.min))+c(rp(S.uang))+c('Kenyang '+S.kenyang,S.kenyang<=20)+c('Energi '+S.energi,S.energi<=20)+(S.hutang?c('Hutang '+rp(S.hutang),true):'')+'<span id="goal">'+c('Sewa '+rp(B.sewa)+' · '+sisa+' hari lagi',sisa<=2&&S.uang<B.sewa)+'</span>'+(FPS?c(fpsV+' fps · '+Math.min(devicePixelRatio,1.5)+'x'):'')}
+$('hud').innerHTML=c('Hari '+S.day+' · '+jamTeks(S.min))+c(rp(S.uang))+c('Kenyang '+S.kenyang,S.kenyang<=20)+c('Energi '+S.energi,S.energi<=20)+(S.hutang?c('Hutang '+rp(S.hutang),true):'')+'<span id="goal">'+c('Sewa '+rp(B.sewa)+' · '+sisa+' hari lagi',sisa<=2&&S.uang<B.sewa)+'</span>'+(FPS?c(fpsV+' fps · '+QN+' · '+Math.min(devicePixelRatio,Q[0])+'x'):'')}
 
 /* input */
 let keys={},jx=0,jy=0,jid=null;
@@ -610,6 +615,10 @@ function kamera(dt){if(!paused){yaw+=(((keys.KeyQ?1:0)-(keys.KeyE?1:0))-rx)*2*dt
 const vSp=new THREE.Vector3();
 function resize(){const w=$('game').clientWidth,h=$('game').clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?66:52;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
+function setKualitas(n){QN=kualitas(n);Q=Q_PILIH[QN];taruh('hirup_kualitas',QN);
+ R.setPixelRatio(Math.min(devicePixelRatio,Q[0]));resize();
+ R.shadowMap.enabled=!!Q[1];sun.castShadow=!!Q[1];
+ GENANG.forEach(g=>g.visible=!!Q[2]);hud()}
 const bebas=(x,z)=>x>-110&&x<113&&z>-119&&z<113&&!(petak8.get(Math.floor(x/8)+','+Math.floor(z/8))||[]).some(s=>{const dx=x-s[0],dz=z-s[1],c=Math.cos(s[4]),q=Math.sin(s[4]);return Math.abs(dx*c-dz*q)<s[2]&&Math.abs(dx*q+dz*c)<s[3]});
 let last=0,t=0,hudT=0,acc=0;const langit=new THREE.Color();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;
@@ -629,7 +638,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  {const h=S.min/60,pagi=Math.max(0,1-Math.abs(h-6.5)/2.5),malam=h>=18.5||h<5?1:h>17?(h-17)/1.5:0;KABUT.tebal.value=KABUT_ON?Math.max(.04,pagi*.6,malam*.28):0;KABUT.sorot.value=malam}matAir.uniforms.siang.value=Math.max(.15,Math.min(1,(terang-.45)/.55));cam.updateMatrixWorld();renderPantul();R.render(scene,cam);NYALA(Math.max(0,Math.min(1,(.75-terang)/.3)))}
 NPC.forEach(p=>{const a=p.cur();p.g.position.set(a[1],0,a[2])});
 function intro(){const d=load();const mulai=()=>{if(S.x==null||!bebas(S.x,S.z)){S.x=K[0]-1.5;S.z=K[1]-1}sync();NPC.forEach(p=>{const a=p.cur();p.g.position.set(a[1],0,a[2])})};
-menu('Hirup',(rusak?'Save utama rusak. Salinannya disimpan.\n':'')+'Peta: © OpenStreetMap contributors (ODbL), Map2Model.\nBesok masih ada. Kamu ngontrak dekat perempatan Pagarsih-Jamika. Lamar kerja di warung, makan, bayar sewa '+rp(B.sewa)+' tiap 7 hari.\nGerak: joystick/WASD. Kamera: joystick kanan atau Q/E. Aksi: tombol oranye/F.',[...(d?[['Lanjut hari '+d.day,()=>{S=Object.assign(fresh(),d);mulai()}]]:[]),['Mulai baru',()=>{S=fresh();mulai()}]])}
+menu('Hirup',(rusak?'Save utama rusak. Salinannya disimpan.\n':'')+'Peta: © OpenStreetMap contributors (ODbL), Map2Model.\nBesok masih ada. Kamu ngontrak dekat perempatan Pagarsih-Jamika. Lamar kerja di warung, makan, bayar sewa '+rp(B.sewa)+' tiap 7 hari.\nGerak: joystick/WASD. Kamera: joystick kanan atau Q/E. Aksi: tombol oranye/F.',[...(d?[['Lanjut hari '+d.day,()=>{S=Object.assign(fresh(),d);mulai()}]]:[]),['Mulai baru',()=>{S=fresh();mulai()}],['Kualitas: '+QN+' (tap untuk ganti)',()=>{setKualitas({rendah:'sedang',sedang:'tinggi',tinggi:'rendah'}[QN]);intro()}]])}
 /* intro tidak boleh menimpa save lama */
 sync();hud();intro();requestAnimationFrame(loop);
 </script>

@@ -24,17 +24,18 @@ Tidak ada angka "RAM aman" universal. Batas memori tab berbeda per browser; Safa
 | LOD | tidak ada; jarak pandang kamera 160 unit, fog 45–115 |
 | NPC | 4 berjadwal + pejalan ambien yang didaur ulang lewat `lahir()` |
 
-Yang **belum** ada: profil kualitas, deteksi perangkat, tombol mematikan efek, pengukuran FPS di layar.
+Yang **belum** ada: deteksi perangkat otomatis (profil dipilih manual), knob jumlah NPC dan kepadatan kendaraan.
 
-## 3. Profil yang harus dibuat (T2.1)
-| Knob | Low | Medium | High |
+## 3. Profil kualitas (T2.1, sudah ada di kode)
+| Profil | DPR maks | Bayangan | Genangan + pantulan |
 |---|---|---|---|
-| DPR maks | 1.0 | 1.5 | 2.0 |
-| Pantulan genangan | mati | 1 pass / 2 frame | tiap frame |
-| Kabut volumetrik | mati | mati | nyala |
-| Bayangan | mati | PCF | PCF + radius |
-| NPC ambien | 0–4 | 8 | 16 |
-| Kendaraan | 0.4× | 1× | 1.2× |
+| `rendah` | 1.0 | mati | mati (genangan disembunyikan, bukan dibiarkan hitam) |
+| `sedang` (default) | 1.5 | PCF | nyala |
+| `tinggi` | 2.0 | PCF | nyala |
+
+Cara ganti: layar judul → tombol "Kualitas: sedang (tap untuk ganti)". Tersimpan di `localStorage` kunci `hirup_kualitas` (terpisah dari save). Dengan `?fps=1`, chip HUD menampilkan `NN fps · sedang · 1.5x`.
+
+Belum masuk profil (knob masih perlu dibuktikan tidak merusak tampilan): jumlah NPC ambien, kepadatan kendaraan, kabut volumetrik (`KABUT_ON` sudah mati permanen). Angka di tabel "rencana" sebelumnya tidak dipakai — jangan ditulis seolah sudah ada.
 
 Aturan: mengurangi kepadatan tampilan boleh, mengubah aturan main (uang, waktu, peluang) tidak boleh.
 
