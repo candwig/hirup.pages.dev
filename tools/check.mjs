@@ -14,7 +14,7 @@ if (a < 0 || b < 0) {
 
 const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
   'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini',
-  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT'];
+  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus'];
 
 let D;
 try {
@@ -29,7 +29,7 @@ if (missing.length) {
   process.exit(1);
 }
 
-const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini, Q_PILIH, kualitas, profilAwal, upahKirim, mulaiKirim, serahKirim, ambilBotol, jualBotol, HARGA_BOTOL, BOTOL_MAKS, mintaTitip, serahTitip, TITIP, hargaLapak, beliLapak, rapikan, uraiPeta, petaTeks, JENIS_EDIT } = D;
+const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini, Q_PILIH, kualitas, profilAwal, upahKirim, mulaiKirim, serahKirim, ambilBotol, jualBotol, HARGA_BOTOL, BOTOL_MAKS, mintaTitip, serahTitip, TITIP, hargaLapak, beliLapak, rapikan, uraiPeta, petaTeks, JENIS_EDIT, uraiHapus } = D;
 
 let pass = 0;
 const fails = [];
@@ -487,6 +487,14 @@ t('start_url dan precache memakai /main, bukan /main.html yang di-redirect', () 
   ok(sw.includes("'/main'"), "sw.js harus mem-precache '/main'");
   const idx = readFileSync(new URL('index.html', ROOT), 'utf8');
   ok(!idx.includes('href="main.html"'), 'tautan halaman depan masih ke main.html');
+});
+
+t('uraiHapus hanya menerima id prop yang wajar', () => {
+  eq(uraiHapus(null).length, 0, 'null harus kosong');
+  eq(uraiHapus('bukan json').length, 0, 'json rusak harus kosong');
+  eq(uraiHapus('{"a":1}').length, 0, 'bukan array harus kosong');
+  eq(uraiHapus('[1,"gerobak@1,2",null,"x","bangku@-3.5,4"]').length, 2, 'penyaringan salah');
+  eq(uraiHapus(JSON.stringify(Array(900).fill('kursi@1,1'))).length, 500, 'harus dipotong 500');
 });
 
 // --- editor peta

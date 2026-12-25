@@ -26,8 +26,18 @@ localStorage.hirup_peta = '[{"j":"tong","x":-8,"z":16.5}]'; location.reload();
 ```
 Data divalidasi saat dibaca: entri dengan jenis tak dikenal, koordinat bukan angka, atau di luar ±200 m akan dibuang. Maksimal 200 prop.
 
+## Menghapus prop yang sudah ada di peta
+Sejak versi ini **semua prop yang saya/dunia bangun bisa dihapus**, bukan hanya yang kamu taruh sendiri. Urutannya: mode **Hapus** → tap propnya → hilang.
+
+- Prop dunia (gerobak, tenda, sampah, bangku, kursi, tong pilah, pos ronda, bak sampah, spanduk) punya id stabil **`jenis@x,z`** — contoh `gerobak@-58.5,2.5`. Id itu disimpan di `localStorage` kunci **`hirup_peta_hapus`** dan diterapkan ulang tiap halaman dimuat.
+- Prop yang kamu taruh sendiri dihapus dari daftar `hirup_peta` (bukan dari daftar hapus), karena prop itu memang tidak akan dibangun lagi.
+- Tombol **Pulihkan** mengosongkan daftar hapus dan memuat ulang halaman — semua prop dunia kembali. Ini jalan keluar kalau kamu salah hapus.
+- Kalau sebuah prop dihapus lalu **koordinatnya di kode berubah**, id lamanya tidak cocok lagi sehingga prop itu muncul kembali. Itu disengaja: id yang tidak cocok lebih aman daripada menghapus prop yang salah.
+- Bangunan, jalan, pohon, tiang, dan kabel **bukan prop** — tidak bisa dihapus dari editor.
+
 ## Batasan yang disengaja
 - **Tidak ada rotasi** dan tidak ada tarik-drag. Tambah/hapus saja.
+- Prop dekorasi hasil editor **tidak menambah tabrakan**; prop dunia yang kamu hapus tetap menghilang dari daftar `PROP` sehingga tidak ada penghalang sisa.
 - Prop dekorasi **tidak menambah tabrakan** (`padat()` dimatikan untuk prop editor) supaya menghapusnya bersih tanpa meninggalkan penghalang tak terlihat.
 - Kalau `hirup_peta` kosong, dipakai susunan bawaan (`PETA_BAWAAN`) di depan halte, warung, pasar malam, dan halte terakhir.
 - Peta disimpan per perangkat/per peramban. Membagikan hasil editan ke perangkat lain lewat **Ekspor** (JSON) lalu tempel di sana.

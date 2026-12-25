@@ -63,6 +63,8 @@ Centang hanya kalau semua baris acceptance terpenuhi.
   Accept: VERIFIED di render — editor terbuka dari tombol, 12 tombol panel tampil, tap menaruh prop (4→5), `hirup_peta` tersimpan, pan kamera bergerak, 45 tes lolos. Panduan: `Documentation/MAP_EDITOR.md`.
 - [x] **T2.14** URL produksi: `manifest.start_url` → `/main`, `sw.js` mem-precache `/main` (bukan `/main.html` yang 307), tautan halaman depan → `main`. Tes baru mengunci ketiganya (46 tes).
   Accept: VERIFIED — `/`200, `/main`200, `/main.html`307→`/main`, sw live `hirup-v17`; halaman live dimuat di peramban: `landing=/main`, `THREE` termuat, 3 tombol judul, tanpa error.
+- [x] **T2.15** Editor bisa menghapus **semua** prop dunia, bukan hanya yang ditaruh sendiri. Registri `PROP` mencatat tiap prop yang dibangun (`grupProp` membelokkan `scene.add` selama pembuatan), id stabil `jenis@x,z`, daftar hapus disimpan di `hirup_peta_hapus`, tombol **Pulihkan** mengembalikan semuanya, hapus memakai raycast ke objek.
+  Accept: VERIFIED — 44 prop → 43 setelah hapus, id `gerobak@-58.5,2.5` tersimpan, dan setelah halaman dimuat ulang prop itu **tetap hilang** (`masih ada: false`). 47 tes lolos.
 
 ## Sprint 3 — isi
 - [ ] **T3.1** Distrik kedua dari `.3mf` baru (Pasar Baru): data peta, builder, spot, transisi lewat halte.
