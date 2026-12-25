@@ -39,10 +39,11 @@ Yang **belum** ada: profil kualitas, deteksi perangkat, tombol mematikan efek, p
 Aturan: mengurangi kepadatan tampilan boleh, mengubah aturan main (uang, waktu, peluang) tidak boleh.
 
 ## 4. Cara mengukur
-1. Chrome DevTools → Performance → rekam 20 detik bermain (jalan, buka warung, mini-game).
-2. Catat: FPS rata-rata, frame time p95, memori (Performance monitor), jumlah draw call (kolom `calls` di `renderer.info`).
-3. HP: Chrome remote debugging (`chrome://inspect`), atau `chrome://gpu` untuk memastikan WebGL dipercepat, bukan SwiftShader.
-4. Safari iOS: `Develop → [perangkat]` dari Mac kalau ada; kalau tidak, ukur kasar lewat FPS meter dan perhatikan tab reload sendiri (= memori).
+1. **Di HP, tanpa DevTools:** buka `https://hirup-games.dwigunacandra7.workers.dev/main?fps=1`. Muncul chip tambahan di HUD: `NN fps · 1.5x` (fps rata-rata 0.5 detik terakhir, dan DPR yang benar-benar dipakai). Main 2–3 menit: jalan, buka warung, satu mini-game, lalu baca angka paling sering muncul, bukan angka paling bagus.
+2. Di desktop: Chrome DevTools → Performance → rekam 20 detik bermain.
+3. Catat: FPS rata-rata, frame time p95, memori (Performance monitor), jumlah draw call (`renderer.info.render.calls`).
+4. HP Android: Chrome remote debugging (`chrome://inspect`), atau `chrome://gpu` untuk memastikan WebGL dipercepat, bukan SwiftShader.
+5. iPhone: tidak ada DevTools tanpa Mac. Pakai chip `?fps=1` + perhatikan apakah Safari memuat ulang halaman sendiri (tanda memori habis).
 
 ## 5. Kriteria diterima
 ### Minimum (Android 2 GB, Chrome)

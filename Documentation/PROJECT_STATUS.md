@@ -58,7 +58,7 @@ Penyebab 307: Worker static assets memakai `html_handling: auto-trailing-slash` 
 ## Perangkat uji
 | Perangkat | RAM | Browser | Profil | FPS rata-rata | Catatan |
 |---|---|---|---|---|---|
-| | | | | not measured | |
+| iPhone 11 | 4 GB | Safari iOS (versi belum dicatat) | belum ada (masih satu profil) | **belum diukur** | pengukur `?fps=1` ditambahkan 25 Des; angka belum diisi pemilik |
 | | | | | not measured | |
 
 ## Hasil tes

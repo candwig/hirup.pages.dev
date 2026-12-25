@@ -77,6 +77,8 @@ function migrasi(o){if(!o||!Number.isFinite(o.uang)||!Number.isFinite(o.day))ret
 const bonusMini=(upah,benar,total)=>Math.floor(upah*.2*benar/total/500)*500;
 /*END*/
 let S=fresh(),paused=true,sibuk=false,rusak=false;
+/* pengukur fps untuk uji HP: buka main?fps=1 */
+const FPS=/[?&]fps=1/.test(location.search);let fpsV=0,fpsN=0,fpsT=0;
 const rp=n=>'Rp'+n.toLocaleString('id-ID');
 const jamTeks=m=>String(Math.floor(m/60)).padStart(2,'0')+'.'+String(m%60).padStart(2,'0');
 const ambil=k=>{try{return localStorage.getItem(k)}catch(e){return null}},taruh=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -580,7 +582,7 @@ const use=()=>{if(!paused&&dekat){dekat.f();hud();save()}};
 $('act').onclick=use;$('hp').onclick=()=>{if(!paused)hp()};
 
 function hud(){const c=(t,low)=>'<span class="chip'+(low?' low':'')+'">'+t+'</span>';const sisa=8-S.day>0?8-S.day:7-((S.day-1)%7);
-$('hud').innerHTML=c('Hari '+S.day+' · '+jamTeks(S.min))+c(rp(S.uang))+c('Kenyang '+S.kenyang,S.kenyang<=20)+c('Energi '+S.energi,S.energi<=20)+(S.hutang?c('Hutang '+rp(S.hutang),true):'')+'<span id="goal">'+c('Sewa '+rp(B.sewa)+' · '+sisa+' hari lagi',sisa<=2&&S.uang<B.sewa)+'</span>'}
+$('hud').innerHTML=c('Hari '+S.day+' · '+jamTeks(S.min))+c(rp(S.uang))+c('Kenyang '+S.kenyang,S.kenyang<=20)+c('Energi '+S.energi,S.energi<=20)+(S.hutang?c('Hutang '+rp(S.hutang),true):'')+'<span id="goal">'+c('Sewa '+rp(B.sewa)+' · '+sisa+' hari lagi',sisa<=2&&S.uang<B.sewa)+'</span>'+(FPS?c(fpsV+' fps · '+Math.min(devicePixelRatio,1.5)+'x'):'')}
 
 /* input */
 let keys={},jx=0,jy=0,jid=null;
@@ -611,6 +613,7 @@ addEventListener('resize',resize);resize();
 const bebas=(x,z)=>x>-110&&x<113&&z>-119&&z<113&&!(petak8.get(Math.floor(x/8)+','+Math.floor(z/8))||[]).some(s=>{const dx=x-s[0],dz=z-s[1],c=Math.cos(s[4]),q=Math.sin(s[4]);return Math.abs(dx*c-dz*q)<s[2]&&Math.abs(dx*q+dz*c)<s[3]});
 let last=0,t=0,hudT=0,acc=0;const langit=new THREE.Color();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;
+  if(FPS){fpsN++;fpsT+=dt;if(fpsT>=.5){fpsV=Math.round(fpsN/fpsT);fpsN=0;fpsT=0}}
   if(!paused){t+=dt;acc+=dt;if(acc>=1){acc-=1;const k=maju(S,1);if(k.length)kabari(k);if(S.kenyang===20&&S.hAcc<2)toast('Mulai lapar.');if(S.energi===20&&S.eAcc<1)toast('Mulai capek.')}
   warga(dt);
   let x=jx+((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0),z=jy+((keys.KeyS||keys.ArrowDown)?1:0)-((keys.KeyW||keys.ArrowUp)?1:0),l=Math.hypot(x,z);

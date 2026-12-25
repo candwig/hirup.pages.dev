@@ -37,8 +37,9 @@ Centang hanya kalau semua baris acceptance terpenuhi.
 ## Sprint 2 — kualitas web
 - [ ] **T2.1** Profil kualitas Low/Medium/High: `devicePixelRatio` maks 1 / 1.5 / 2, refleksi (`renderPantul`), kabut (`KABUT_ON`), jumlah NPC, kepadatan lalu lintas. Pilihan di menu + diingat di `localStorage` (kunci terpisah dari save).
   Accept: tes untuk fungsi pemilihan profil; [H] tiap profil mengubah tampilan dan FPS.
-- [ ] **T2.2 [H]** Ukur FPS di 2 HP + 1 laptop (Chrome DevTools / FPS meter).
-  Accept: baris tabel di `PROJECT_STATUS.md` berisi model, RAM, browser, profil, FPS rata-rata.
+- [ ] **T2.2 [H]** Ukur FPS di iPhone 11 (Safari) + 1 laptop.
+  Cara: buka `https://hirup-games.dwigunacandra7.workers.dev/main?fps=1`, main 2–3 menit (jalan, warung, satu mini-game), baca angka yang paling sering muncul.
+  Accept: baris tabel di `PROJECT_STATUS.md` berisi model, RAM, browser, profil, FPS rata-rata, catatan.
 - [ ] **T2.3** iOS Safari: `100dvh` (bukan `100vh`), safe-area sudah dipakai — cek joystick tidak ketutup home bar; cegah zoom/gesture saat menyentuh joystick (`touch-action`).
   Accept: [H] di iPhone/iPad: joystick dan tombol aksi bisa dipakai, halaman tidak ikut scroll.
 - [ ] **T2.4** Audio minimal (ambience + klik tombol), dibuat dengan WebAudio, di-unlock saat sentuhan pertama.

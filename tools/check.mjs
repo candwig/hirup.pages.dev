@@ -357,6 +357,17 @@ t('.assetsignore menutup dokumen, .git, dan .wrangler', () => {
   }
 });
 
+t('main.html punya pengukur fps untuk uji HP', () => {
+  const html = readFileSync(new URL('main.html', ROOT), 'utf8');
+  ok(/fps=1/.test(html), 'penanda ?fps=1 hilang');
+  ok(html.includes("fpsV+' fps"), 'chip fps tidak ada di hud()');
+});
+
+t('sw.js punya versi cache', () => {
+  const sw = readFileSync(new URL('sw.js', ROOT), 'utf8');
+  ok(/hirup-v\d+/.test(sw), 'const CACHE tanpa versi');
+});
+
 // --- hasil
 if (fails.length) {
   console.error('GAGAL ' + fails.length + '/' + (pass + fails.length));
