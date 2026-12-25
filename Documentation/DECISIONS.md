@@ -1,0 +1,22 @@
+# Decisions
+
+| ID | Keputusan | Status |
+|---|---|---|
+| W-01 | Satu file `main.html`, tanpa build, tanpa framework, tanpa dependency npm | Decided |
+| W-02 | three.js tetap r128 (2021). Tidak di-upgrade selama dokumentasi dan MVP; upgrade = task sendiri dengan uji ulang seluruh shader | Decided |
+| W-03 | Aturan domain tinggal di blok `/*DOMAIN*/` dalam `main.html`; tes memotong blok itu, tidak menyalin kode | Decided |
+| W-04 | Save di `localStorage`. Tanpa backend, tanpa cloud save, tanpa akun | Decided |
+| W-05 | Distribusi Cloudflare Pages di `hirup.pages.dev`; domain sendiri nanti (DNS saja) | Decided |
+| W-06 | Tanpa IAP dan tanpa iklan di MVP | Decided |
+| W-07 | Halaman depan + devlog + kredit = HTML statis + `assets/site.css`, tanpa generator | Decided |
+| W-08 | Game di `main.html`; halaman depan di `index.html` dan tidak memuat canvas game | Decided |
+| W-09 | Data peta (`PAGARSIH`) tetap inline. Pindah ke `assets/*.js` hanya kalau editor mulai lambat | Decided |
+| W-10 | Data peta dari OpenStreetMap wajib mencantumkan "© OpenStreetMap contributors (ODbL), Map2Model" di layar judul dan halaman kredit | Decided |
+| W-11 | Tidak ada death, tidak ada game over. Kesalahan finansial selalu punya jalan pulih (gig, hutang sewa) | Decided |
+| W-12 | Audio: belum ada, menunggu keputusan pemilik (T2.4) | PENDING |
+| W-13 | Ikon PWA, logo, dan font final | PENDING |
+| W-14 | Model bisnis (premium/iklan) | PENDING |
+| W-15 | Nama domain sendiri | PENDING |
+| W-16 | Distrik kedua: Pasar Baru, Dipati Ukur, Braga, atau Gedebage | PENDING |
+
+Agent: item PENDING bukan milikmu untuk diputuskan. Item Decided hanya berubah kalau pemilik memintanya, dan perubahannya dicatat di sini.

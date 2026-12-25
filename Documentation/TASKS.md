@@ -1,0 +1,57 @@
+# Tasks
+
+Aturan: urut dari atas, satu task per sesi. `[H]` = dikerjakan pemilik sendiri.
+Centang hanya kalau semua baris acceptance terpenuhi.
+"Tes" = `node tools/check.mjs` exit 0.
+
+## Sprint 0 — pondasi
+- [ ] **T0.1 [H]** `git init`, `.gitignore` (abaikan `node_modules`, `.DS_Store`, `Thumbs.db`), commit awal.
+  Accept: `git log --oneline` ada 1 commit; `git status` bersih.
+- [x] **T0.2** Tulis pak dokumen (21 file) sesuai `PLAN.md`.
+  Accept: semua file di peta dokumen ada; `README.md` menyebut cara jalan dan cara tes.
+- [x] **T0.3** `Hirup.html` → `main.html` (menyiapkan `index.html` untuk halaman depan).
+  Accept: `main.html` ada, 630 baris, judul layar tetap "Hirup".
+- [x] **T0.4** `tools/check.mjs`: potong blok `/*DOMAIN*/ … /*END*/` dari `main.html`, uji tanpa menyalin kode.
+  Accept: tes untuk — `tx()` tolak 0/negatif/bukan-integer/saldo kurang; beli gagal tidak mengubah apa pun; `pakai()` clamp 100; sewa hari 8 dipotong sekali; saldo kurang jadi hutang; `selesaiGig()` hormati jatah harian; `sah()` tolak data rusak; `migrasi()` v1 → v2. Exit 0.
+
+## Sprint 1 — bisa dibuka orang
+- [ ] **T1.1** Vendor three r128: unduh `three.min.js` ke `assets/`, ganti `<script src=cdnjs…>`.
+  Accept: `grep -c cdnjs main.html` = 0; game tetap tampil [H].
+- [ ] **T1.2** `index.html` halaman depan: judul, tagline, satu tombol "Main" ke `main.html`, kredit peta, tautan devlog + kredit.
+  Accept: [H] terbuka di HP, tombol bekerja, ukuran teks terbaca tanpa zoom.
+- [ ] **T1.3** Devlog: `devlog/index.html` (daftar) + satu tulisan pembuka `devlog/2026-12-hirup-dibuat.html`.
+  Accept: [H] dua halaman saling tertaut; tanpa JavaScript.
+- [ ] **T1.4** Halaman `kredit.html`: lisensi ODbL peta, three.js MIT, sumber `gerobak.glb`, pernyataan privasi (tanpa analytics, tanpa cookie, save hanya di perangkat).
+  Accept: [H] semua klaim di halaman itu benar dibanding kode.
+- [ ] **T1.5** PWA: `manifest.json` (`start_url: /main.html`), ikon 192/512, service worker cache `main.html`, `assets/three.min.js`, ikon.
+  Accept: [H] "Add to Home Screen" di Chrome HP; setelah mode pesawat, game tetap terbuka.
+- [ ] **T1.6** Kredit peta tetap di layar judul game (`main.html`, fungsi `intro()`), dan ada di `kredit.html`.
+  Accept: kredit terbaca sebelum pemain mulai; [H] terlihat di HP.
+- [ ] **T1.7 [H]** Deploy Cloudflare Pages → `hirup.pages.dev`.
+  Accept: URL tercatat di `PROJECT_STATUS.md`; game jalan di URL itu.
+
+## Sprint 2 — kualitas web
+- [ ] **T2.1** Profil kualitas Low/Medium/High: `devicePixelRatio` maks 1 / 1.5 / 2, refleksi (`renderPantul`), kabut (`KABUT_ON`), jumlah NPC, kepadatan lalu lintas. Pilihan di menu + diingat di `localStorage` (kunci terpisah dari save).
+  Accept: tes untuk fungsi pemilihan profil; [H] tiap profil mengubah tampilan dan FPS.
+- [ ] **T2.2 [H]** Ukur FPS di 2 HP + 1 laptop (Chrome DevTools / FPS meter).
+  Accept: baris tabel di `PROJECT_STATUS.md` berisi model, RAM, browser, profil, FPS rata-rata.
+- [ ] **T2.3** iOS Safari: `100dvh` (bukan `100vh`), safe-area sudah dipakai — cek joystick tidak ketutup home bar; cegah zoom/gesture saat menyentuh joystick (`touch-action`).
+  Accept: [H] di iPhone/iPad: joystick dan tombol aksi bisa dipakai, halaman tidak ikut scroll.
+- [ ] **T2.4** Audio minimal (ambience + klik tombol), dibuat dengan WebAudio, di-unlock saat sentuhan pertama.
+  Accept: [H] suara muncul setelah tap pertama di iOS; tombol mute tersimpan.
+- [ ] **T2.5** `gerobak.glb` masuk dunia lewat `GLTFLoader` r128, **atau** asetnya dihapus dari folder.
+  Accept: salah satu — [H] gerobak terlihat di dekat warung; atau berkas tidak ada lagi dan `ASSET_LICENSES.md` diperbarui.
+
+## Sprint 3 — isi
+- [ ] **T3.1** Distrik kedua dari `.3mf` baru (Pasar Baru): data peta, builder, spot, transisi lewat halte.
+  Accept: tes untuk validasi distrik tujuan; [H] bisa pergi-pulang tanpa kehilangan save.
+- [ ] **T3.2** Tombol reset save di menu (konfirmasi 2 langkah).
+  Accept: [H] setelah reset, "Lanjut" hilang dan mulai dari hari 1.
+
+## Sesudah MVP (jangan disiapkan kodenya)
+- Bank/hutang berbunga, usaha (gerobak pertama), properti, inflasi.
+- Distrik 3–4, transportasi umum, cuaca hujan.
+- Iklan/premium.
+
+## Kerangka task baru
+ID, tujuan, Read, file, yang tidak termasuk, acceptance terukur, cek manual.

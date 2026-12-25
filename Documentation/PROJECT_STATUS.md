@@ -1,0 +1,61 @@
+# Project status
+Terakhir diperbarui: 2026-12-25. Hanya nilai yang diamati.
+
+## Keadaan
+- [x] Dokumen web ditulis (21 file)
+- [x] `main.html` ada (pindahan dari `Hirup.html`)
+- [x] Tes domain `tools/check.mjs` lolos
+- [ ] Git repo dibuat (T0.1)
+- [ ] Dijalankan di browser pada sesi ini — **UNVERIFIED**
+- [ ] three r128 di-vendor (T1.1) — sekarang masih `cdnjs`
+- [ ] PWA / service worker / manifest
+- [ ] Deploy `hirup.pages.dev`
+- [ ] Audio
+- [ ] Distrik kedua
+
+Task sekarang: T1.1 — atau T0.1 untuk pemilik.
+
+## Diukur (2026-12-25)
+| Hal | Nilai | Cara |
+|---|---|---|
+| `main.html` | 193.106 byte, 630 baris | `wc -l`, `du -b` |
+| Gzip | 68.719 byte | `gzip -c main.html \| wc -c` |
+| three.js | r128 dari `cdnjs.cloudflare.com` | `grep -o 'https\?://…'` |
+| Node | v24.15.0 | `node -v` |
+| `devicePixelRatio` | dibatasi 1.5 | baris 85 |
+| Kabut volumetrik | `KABUT_ON=false` (kode ada, mati) | baris ~349 |
+| Bayangan | `PCFShadowMap`, `sun.castShadow=true`, `autoUpdate` dimatikan saat dunia statis | baris ~290 |
+| Ronde mini-game | 5 | `const RONDE=5` |
+| FOV | 55; 66 potret / 52 lanskap saat resize | baris 86, 605 |
+
+## Lingkungan
+- OS kerja: Windows 10
+- Node: v24.15.0
+- Python: (belum dicatat)
+- Browser uji PC: (belum dicatat)
+- Repo: belum ada
+- URL: belum ada (`hirup.pages.dev` rencana)
+
+## Perangkat uji
+| Perangkat | RAM | Browser | Profil | FPS rata-rata | Catatan |
+|---|---|---|---|---|---|
+| | | | | not measured | |
+| | | | | not measured | |
+
+## Hasil tes
+| Tanggal | Yang diuji | Hasil |
+|---|---|---|
+| 2026-12-25 | `node tools/check.mjs` | **LOLOS 23 tes**, exit 0 |
+| 2026-12-25 | muat di browser | belum dijalankan pada sesi ini (UNVERIFIED) |
+
+## Masalah yang diketahui
+1. three dimuat dari CDN → tidak offline, dan cdnjs bisa berubah. T1.1.
+2. Data peta = turunan OSM (ODbL). Kredit wajib tetap tampil; share-alike berlaku untuk basis data turunan (W-10).
+3. `sah()` memeriksa integer ≥ 0 tetapi tidak membatasi `kenyang`/`energi` ≤ 100. Save yang disunting tangan bisa bernilai 999. Risiko rendah (bukan kehilangan data).
+4. `save()` menulis kunci utama langsung tanpa berkas sementara. `localStorage.setItem` atomik per kunci, jadi aman untuk sekarang; dicatat di `SAVE_DATA_SCHEMA.md`.
+5. Belum ada audio sama sekali.
+6. `gerobak.glb` belum dipakai dan sumbernya belum tercatat.
+7. Hanya 1 distrik; 3 nama distrik lain hanya ada di array `DISTRIK.terhubung`.
+
+## Log
+- 2026-12-25: pak dokumen web ditulis; `Hirup.html` → `main.html`; tes domain dibuat. Game belum dijalankan di browser pada sesi ini.

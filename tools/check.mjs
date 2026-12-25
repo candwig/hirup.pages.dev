@@ -1,0 +1,273 @@
+// Tes domain Hirup. Memotong blok /*DOMAIN*/ dari main.html, tidak menyalin kode.
+// Jalankan: node tools/check.mjs
+import { readFileSync } from 'node:fs';
+
+const FILE = new URL('../main.html', import.meta.url);
+const src = readFileSync(FILE, 'utf8');
+const a = src.indexOf('/*DOMAIN*/');
+const b = src.indexOf('/*END*/', a);
+if (a < 0 || b < 0) {
+  console.error('GAGAL: penanda /*DOMAIN*/ atau /*END*/ tidak ditemukan di main.html');
+  process.exit(1);
+}
+
+const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
+  'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini'];
+
+let D;
+try {
+  D = new Function(src.slice(a, b) + '\nreturn {' + NAMES.join(',') + '};')();
+} catch (e) {
+  console.error('GAGAL: blok DOMAIN tidak bisa dieksekusi:', e.message);
+  process.exit(1);
+}
+const missing = NAMES.filter(n => D[n] === undefined);
+if (missing.length) {
+  console.error('GAGAL: simbol hilang di DOMAIN:', missing.join(', '));
+  process.exit(1);
+}
+
+const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini } = D;
+
+let pass = 0;
+const fails = [];
+const t = (name, fn) => {
+  try { fn(); pass++; } catch (e) { fails.push(name + ' → ' + e.message); }
+};
+const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+const eq = (got, want, msg) => { if (got !== want) throw new Error(msg + ' (dapat ' + JSON.stringify(got) + ', harus ' + JSON.stringify(want) + ')'); };
+
+// --- uang: satu pintu, menolak yang tidak sah
+t('tx menolak 0, negatif, pecahan, string', () => {
+  const s = fresh();
+  for (const n of [0, -1, -500, 1.5, NaN, '1000']) {
+    ok(tx(s, true, 'GigIncome', n, 'x') === false, 'menerima ' + JSON.stringify(n));
+    ok(tx(s, false, 'Food', n, 'x') === false, 'pengeluaran menerima ' + JSON.stringify(n));
+  }
+  eq(s.uang, B.awal, 'saldo berubah saat ditolak');
+  eq(s.buku.length, 0, 'ledger terisi saat ditolak');
+});
+
+t('tx menolak pengeluaran melebihi saldo', () => {
+  const s = fresh();
+  ok(tx(s, false, 'Food', B.awal + 1, 'x') === false, 'overdraft lolos');
+  eq(s.uang, B.awal, 'saldo berubah');
+  eq(s.buku.length, 0, 'ledger terisi');
+});
+
+t('tx berhasil: saldo dan tepat satu entri', () => {
+  const s = fresh();
+  ok(tx(s, true, 'Salary', 60000, 'Gaji'), 'transaksi ditolak');
+  eq(s.uang, B.awal + 60000, 'saldo salah');
+  eq(s.buku.length, 1, 'entri ledger bukan 1');
+  eq(s.buku[0].n, 60000, 'jumlah entri salah');
+  eq(s.buku[0].masuk, true, 'arah entri salah');
+  ok(tx(s, false, 'Food', 15000, 'Nasi'), 'transaksi ditolak');
+  eq(s.uang, B.awal + 45000, 'saldo setelah keluar salah');
+  eq(s.buku.length, 2, 'entri ledger bukan 2');
+  eq(s.buku[0].id, 2, 'id entri tidak naik');
+});
+
+t('ledger dibatasi 100 entri', () => {
+  const s = fresh();
+  for (let i = 0; i < 150; i++) ok(tx(s, true, 'GigIncome', 1000, 'x'), 'transaksi ke-' + i + ' ditolak');
+  eq(s.buku.length, 100, 'panjang ledger');
+});
+
+// --- tas dan makan
+t('beli gagal tidak mengubah apa pun', () => {
+  const s = fresh();
+  s.uang = 5000;
+  const before = JSON.stringify(s);
+  eq(beliItem(s, 'food_nasi_warteg'), 'Uang kurang.', 'pesan salah');
+  eq(JSON.stringify(s), before, 'state berubah saat beli gagal');
+});
+
+t('tas penuh ditolak sebelum uang keluar', () => {
+  const s = fresh();
+  s.tas = { snack_cimol: TAS_MAKS };
+  eq(isiTas(s), TAS_MAKS, 'isi tas awal');
+  const before = s.uang;
+  eq(beliItem(s, 'food_nasi_warteg'), 'Tas penuh.', 'pesan salah');
+  eq(s.uang, before, 'uang keluar padahal tas penuh');
+});
+
+t('beli lalu makan: kenyang naik, tas berkurang', () => {
+  const s = fresh();
+  s.kenyang = 10;
+  eq(beliItem(s, 'food_nasi_warteg'), '', 'beli ditolak');
+  eq(s.uang, B.awal - ITEM.food_nasi_warteg[1], 'harga salah');
+  ok(pakai(s, 'food_nasi_warteg'), 'pakai ditolak');
+  eq(s.kenyang, 50, 'kenyang salah');
+  ok(!s.tas.food_nasi_warteg, 'item tidak hilang dari tas');
+});
+
+t('makan tidak melewati 100', () => {
+  const s = fresh();
+  s.kenyang = 90; s.energi = 98;
+  s.tas = { snack_martabak: 1, drink_boba: 1 };
+  pakai(s, 'snack_martabak');
+  eq(s.kenyang, 100, 'kenyang melewati 100');
+  pakai(s, 'drink_boba');
+  eq(s.energi, 100, 'energi melewati 100');
+});
+
+// --- waktu dan decay
+t('maju: 1 jam = energi −5, kenyang −4', () => {
+  const s = fresh();
+  maju(s, 60);
+  eq(s.min, 480, 'menit salah');
+  eq(s.kenyang, B.lapar - 4, 'kenyang setelah 60 menit');
+  eq(s.energi, 95, 'energi setelah 60 menit');
+});
+
+t('maju: tidur memulihkan energi, kenyang turun lebih lambat', () => {
+  const s = fresh();
+  s.energi = 10;
+  maju(s, 480, true);
+  eq(s.energi, 100, 'energi setelah tidur 8 jam');
+  eq(s.kenyang, B.lapar - 16, 'kenyang setelah tidur 8 jam');
+});
+
+t('maju: rollover hari dan nilai tetap integer', () => {
+  const s = fresh();
+  maju(s, 1440 - 420);
+  eq(s.day, 2, 'hari tidak naik');
+  eq(s.min, 0, 'menit tidak kembali 0');
+  ok(Number.isInteger(s.kenyang) && Number.isInteger(s.energi), 'nilai need bukan integer');
+});
+
+t('maju: kenyang tidak pernah negatif', () => {
+  const s = fresh();
+  maju(s, 1440 * 10);
+  ok(s.kenyang >= 0, 'kenyang negatif: ' + s.kenyang);
+});
+
+const near = (got, want, msg) => { if (Math.abs(got - want) > 1e-9) throw new Error(msg + ' (dapat ' + got + ', harus ' + want + ')'); };
+
+t('laju sesuai ambang', () => {
+  const s = fresh();
+  eq(laju(s), B.jalan, 'kecepatan normal');
+  s.kenyang = 20; near(laju(s), 2.4, 'kenyang 20');
+  s.kenyang = 0; near(laju(s), 1.8, 'kenyang 0');
+  s.kenyang = 80; s.energi = 0; near(laju(s), 1.8, 'energi 0');
+});
+
+// --- sewa
+const toDay = (s, day) => maju(s, (day - 1) * 1440 - (s.min + (s.day - 1) * 1440) + (s.day - 1) * 1440 * 0);
+
+t('sewa dipotong sekali pada hari 8', () => {
+  const s = fresh();
+  const kabar = maju(s, 7 * 1440 - 420);
+  eq(s.day, 8, 'belum hari 8');
+  eq(s.uang, B.awal - B.sewa, 'sewa tidak dipotong tepat sekali');
+  eq(s.hutang, 0, 'hutang muncul padahal saldo cukup');
+  ok(kabar.includes('Sewa dibayar.'), 'tidak ada kabar sewa');
+});
+
+t('sewa berikutnya hari 15 dan 22', () => {
+  const s = fresh();
+  maju(s, 7 * 1440 - 420);
+  maju(s, 7 * 1440);
+  eq(s.day, 15, 'belum hari 15');
+  eq(s.uang, B.awal - B.sewa * 2, 'potongan sewa hari 15 salah');
+  maju(s, 7 * 1440);
+  eq(s.day, 22, 'belum hari 22');
+  eq(s.uang, B.awal - B.sewa * 3, 'potongan sewa hari 22 salah');
+});
+
+t('saldo kurang: tidak dipotong, jadi hutang', () => {
+  const s = fresh();
+  s.uang = 100000;
+  const kabar = maju(s, 7 * 1440 - 420);
+  eq(s.uang, 100000, 'saldo terpotong padahal kurang');
+  eq(s.hutang, B.sewa, 'hutang tidak naik');
+  ok(kabar.includes('Saldo kurang. Sewa jadi hutang.'), 'tidak ada kabar hutang');
+});
+
+t('pemulihan dari nol: tidur lalu gig masih mungkin', () => {
+  const s = fresh();
+  s.uang = 0; s.kenyang = 0; s.energi = 0;
+  maju(s, 480, true);
+  ok(s.energi > 0, 'tidur tidak memulihkan energi');
+  ok(sisaGig(s, 'galon') > 0, 'gig tidak tersedia');
+  ok(selesaiGig(s, 'galon') !== false, 'gig ditolak saat bangun dari nol');
+  ok(s.uang > 0, 'gig tidak menghasilkan uang');
+});
+
+// --- pekerjaan dan gig
+t('alasanShift: jam, energi, kenyang, sekali sehari', () => {
+  const s = fresh();
+  eq(alasanShift(s), 'Mulai antara 08.00 sampai 16.00.', 'di luar jam');
+  s.min = 480;
+  eq(alasanShift(s), '', 'jam 08.00 seharusnya boleh');
+  s.min = 960; eq(alasanShift(s), '', 'jam 16.00 seharusnya boleh');
+  s.min = 961; ok(alasanShift(s) !== '', 'jam 16.01 seharusnya ditolak');
+  s.min = 600; s.energi = 19; ok(alasanShift(s).includes('Energi'), 'energi 19 seharusnya ditolak');
+  s.energi = 100; s.kenyang = 0; ok(alasanShift(s).includes('Lapar'), 'kenyang 0 seharusnya ditolak');
+  s.kenyang = 50; s.shift = s.day; ok(alasanShift(s).includes('Shift hari ini beres'), 'shift kedua seharusnya ditolak');
+});
+
+t('gig: jatah harian dan biaya energi', () => {
+  const s = fresh();
+  eq(sisaGig(s, 'galon'), GIG.galon[4], 'jatah awal salah');
+  const uang = s.uang, energi = s.energi;
+  ok(selesaiGig(s, 'galon') !== false, 'gig pertama ditolak');
+  eq(s.uang, uang + GIG.galon[1], 'upah gig salah');
+  // biaya eksplisit gig + decay 60 menit bangun (60/12 = 5)
+  eq(s.energi, energi - GIG.galon[3] - GIG.galon[2] / 12, 'biaya energi gig salah');
+  eq(sisaGig(s, 'galon'), GIG.galon[4] - 1, 'jatah tidak berkurang');
+  ok(selesaiGig(s, 'galon') !== false, 'gig kedua ditolak');
+  ok(selesaiGig(s, 'galon') !== false, 'gig ketiga ditolak');
+  eq(selesaiGig(s, 'galon'), false, 'gig keempat seharusnya ditolak');
+});
+
+t('shift tidak bisa dibayar dua kali dalam sehari', () => {
+  const s = fresh();
+  s.min = 480;
+  ok(alasanShift(s) === '', 'shift pertama seharusnya boleh');
+  s.shift = s.day;
+  ok(alasanShift(s) !== '', 'shift kedua seharusnya ditolak');
+});
+
+// --- bonus mini-game
+t('bonus maksimal 20% dan kelipatan 500', () => {
+  eq(bonusMini(60000, 5, 5), 12000, 'bonus sempurna');
+  eq(bonusMini(60000, 3, 5), 7000, 'pembulatan 500');
+  eq(bonusMini(60000, 0, 5), 0, 'bonus nol');
+  ok(bonusMini(65000, 5, 5) <= 13000, 'bonus melebihi 20%');
+});
+
+// --- save
+t('sah: menerima v2, menolak yang rusak', () => {
+  ok(sah(fresh()), 'fresh() ditolak');
+  ok(!sah({ ...fresh(), v: 1 }), 'v1 diterima');
+  ok(!sah({ ...fresh(), uang: -1 }), 'uang negatif diterima');
+  ok(!sah({ ...fresh(), min: 1.5 }), 'min pecahan diterima');
+  ok(!sah({ ...fresh(), buku: 'x' }), 'buku bukan array diterima');
+  ok(!sah(null), 'null diterima');
+});
+
+t('migrasi v1 → v2 tanpa kehilangan uang dan hari', () => {
+  const v1 = { day: 3, min: 2000, uang: 1234567, kenyang: 150, energi: -5, kerja: true, x: 5, z: 7 };
+  const m = migrasi(v1);
+  ok(m && m.v === 2, 'hasil migrasi bukan v2');
+  eq(m.uang, 1234567, 'uang berubah');
+  eq(m.day, 3, 'hari berubah');
+  eq(m.min, 2000 % 1440, 'menit tidak dinormalkan');
+  eq(m.kenyang, 100, 'kenyang tidak dipotong ke 100');
+  eq(m.energi, 0, 'energi tidak dinaikkan ke 0');
+  eq(m.kerja, true, 'kerja hilang');
+  eq(m.barista, true, 'barista tidak mewarisi kerja');
+  ok(sah(m), 'hasil migrasi tidak lolos sah()');
+  eq(migrasi({}), null, 'objek kosong seharusnya null');
+  eq(migrasi({ uang: NaN, day: 1 }), null, 'uang NaN seharusnya null');
+});
+
+// --- hasil
+if (fails.length) {
+  console.error('GAGAL ' + fails.length + '/' + (pass + fails.length));
+  for (const f of fails) console.error(' - ' + f);
+  process.exit(1);
+}
+console.log('LOLOS ' + pass + ' tes domain');

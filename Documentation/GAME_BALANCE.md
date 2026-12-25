@@ -1,0 +1,89 @@
+# Game balance
+
+Satu-satunya sumber angka gameplay. Semua nilai di bawah **disalin dari `main.html`** (blok `/*DOMAIN*/` baris 45–73 dan fungsi terkait), bukan dari pak Unity lama. Kalau kode berubah, dokumen ini yang menyesuaikan diri, bukan sebaliknya.
+
+## Waktu
+- 1 detik nyata = 1 menit game. Game baru: hari 1, 07.00 (`min=420`).
+- Waktu berhenti saat modal/menu terbuka (`paused`). Tidak ada progres saat tab ditutup.
+- Rollover hari pada `min >= 1440`.
+
+## Kenyang dan energi (0–100; 100 = penuh)
+| Aturan | Nilai |
+|---|---|
+| Awal | kenyang 80, energi 100 |
+| Kenyang saat bangun | −1 per 15 menit game |
+| Kenyang saat tidur | −1 per 30 menit game |
+| Energi saat bangun | −1 per 12 menit game |
+| Energi saat tidur | +1 per 4.8 menit game (8 jam ≈ +100) |
+| Peringatan | kenyang ≤ 20, energi ≤ 20 (chip HUD merah + toast sekali) |
+| Kecepatan jalan | 3.0 m/s |
+| Kenyang ≤ 20 | kecepatan ×0.8 |
+| Kenyang 0 atau energi 0 | kecepatan ×0.6 |
+| Energi ≤ 20 | **tidak** memperlambat; hanya peringatan + syarat shift |
+
+Decay memakai akumulator integer (`hAcc`, `eAcc`, `sAcc`) di `maju()`; tidak bergantung frame rate. Tidur dipilih 1–10 jam.
+
+## Uang
+- Saldo awal: **Rp2.000.000**.
+- Semua nilai integer rupiah. Tidak ada pecahan, tidak ada float untuk uang.
+
+| id | Nama | Harga | Kenyang | Energi |
+|---|---|---|---|---|
+| food_nasi_warteg | Nasi warteg | 15.000 | +40 | 0 |
+| food_mie_instan | Mie rebus | 8.000 | +20 | 0 |
+| drink_es_teh | Es teh | 4.000 | +5 | 0 |
+| snack_es_krim | Es krim | 8.000 | +8 | +5 |
+| drink_boba | Boba | 16.000 | +15 | +10 |
+| snack_cimol | Cimol | 8.000 | +18 | 0 |
+| snack_martabak | Martabak | 25.000 | +55 | 0 |
+
+Tas maksimal **10 item** (semua jenis dijumlah). Beli = bayar dulu, lalu pilih makan sekarang atau simpan di tas. Makan dari tas lewat HP.
+
+## Pekerjaan (shift, maksimal 1 per hari)
+| id | Nama | Upah | Lama | Syarat |
+|---|---|---|---|---|
+| warung | Jaga warung | 60.000 | 240 menit | sudah melamar, mulai 08.00–16.00, energi ≥ 20, kenyang > 0 |
+| barista | Barista | 65.000 | 240 menit | sama |
+
+Selesai: upah masuk, energi −10 **ditambah** decay selama shift (240 menit = −20) → total −30. Berhenti di tengah: tanpa upah, waktu yang sudah lewat tetap lewat, energi yang sudah terpakai tetap hilang.
+
+## Gig harian (bisa berkali-kali, ada jatah)
+| id | Nama | Upah | Lama | Energi eksplisit | Total energi (dengan decay) | Jatah/hari |
+|---|---|---|---|---|---|---|
+| galon | Angkat galon | 10.000 | 60 menit | −10 | −15 | 3 |
+| cuci | Cuci piring | 12.000 | 60 menit | −10 | −15 | 2 |
+| cetak | Lipat brosur | 25.000 | 120 menit | −20 | −30 | 1 |
+| lapak | Jaga lapak | 30.000 | 120 menit | −25 | −35 | 1 (pasar malam, ≥ 17.00) |
+
+Syarat: energi > 0 dan jatah hari itu belum habis. Kolom "total" = biaya eksplisit + decay 1 per 12 menit; itu yang dirasakan pemain.
+
+## Mini-game
+- 5 ronde per shift/gig (`RONDE=5`); waktu game hanya maju saat satu ronde selesai.
+- Bonus: `floor(upah × 0.2 × benar / 5 / 500) × 500` → maksimal 20% upah, kelipatan Rp500.
+
+## Sewa
+- Rp140.000 dipotong pada 00:00 hari **8**, lalu tiap 7 hari (15, 22, 29, …).
+- Saldo kurang: tidak ada potongan, `hutang += 140.000`, peringatan muncul.
+- Hutang dilunasi penuh di kontrakan kalau saldo cukup. Tidak ada pengusiran.
+
+## Pergerakan & dunia
+- Jalan 3.0 m/s. Tanpa sprint.
+- Batas peta: x −110…113, z −119…113.
+- NPC berjalan 1.2 m/s, teleport ke titik jadwal kalau terpisah > 14 m.
+- Lampu lalu lintas: siklus 18 detik (utara hijau 0–8, timur hijau 9–17).
+
+## Cek kewajaran
+Makan ±Rp30.000/hari, sewa ±Rp20.000/hari, satu shift Rp60.000. Surplus tipis: melewatkan kerja dua hari sudah terasa. Gig menutup kebutuhan mendesak, bukan membuat kaya: keempat gig masing-masing sekali = Rp77.000 untuk 360 menit game dan ±95 energi (65 eksplisit + 30 decay) — seharian penuh, dan besok jatahnya baru pulih.
+
+Catatan angka: kolom "total energi" di tabel gig dan shift adalah yang diuji di `tools/check.mjs` (tes "biaya energi gig salah" memakai `GIG[id][3] + GIG[id][2]/12`). Kalau salah satu durasi berubah, total itu ikut berubah — jangan menulis ulang tabel tanpa mengubah kode.
+
+## Selisih dengan pak Unity lama (jangan disalin balik)
+| Hal | Pak lama | Kode sekarang |
+|---|---|---|
+| Item | 3 | 7 |
+| Pekerjaan | 1 | 2 |
+| Gig | 1 | 4 |
+| Tas | tidak ada | 10 item |
+| Mini-game | tidak ada | 5 ronde, bonus ≤ 20% |
+| Tidur | 1–10 jam | 1–10 jam (sama) |
+| Sewa | hari 8, tiap 7 hari | sama |
