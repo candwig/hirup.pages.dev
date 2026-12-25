@@ -62,3 +62,10 @@ Aturan proyek yang sudah berjalan: semua geometri bikinan sendiri lewat helper (
 - Menambah CDN, font eksternal, atau analytics.
 - Menambah framework, bundler, atau `npm install`.
 - Memakai `eval`, `new Function`, atau `innerHTML` dengan data yang berasal dari save tanpa sanitasi (`hud()` menyusun HTML dari angka, bukan dari teks bebas — jaga tetap begitu).
+
+## 8. Jebakan helper geometri proyek ini
+`box(w,h,d,c,x,y,z,p,r)` — argumen ke-8 adalah **parent**, ke-9 radius bevel. Menulis `box(w,h,d,c,x,y,z,.04)` (lupa `scene`) mengirim `.04` sebagai parent dan meledak dengan `TypeError: p.add is not a function` **saat runtime, di tengah pembangunan dunia** — sisa skrip setelah baris itu tidak pernah jalan, jadi yang terlihat bisa jadi versi cache lama dan bug-nya tidak kelihatan.
+
+- Kalau parent-nya `scene`, pakai pembungkus: `const pb=(w,h,d,c,x,y,z,r)=>box(w,h,d,c,x,y,z,scene,r)`.
+- Helper lain: `silinder(ra,rb,h,c,x,y,z,p,seg)`, `bola(r,c,x,y,z,p,sy)`, `roda(r,l,x,y,z,poros,p)`, `kubus(w,h,d,c,x,y,z)` (sudah pakai scene).
+- Geometry yang ditambahkan sebelum `putar(n,x,z,a)` ikut dirotasi ke arah bangunan — koordinat lokal, bukan dunia.
