@@ -269,6 +269,9 @@ t('migrasi v1 → v2 tanpa kehilangan uang dan hari', () => {
 // --- situs: berkas yang dirujuk harus ada, game tidak boleh lagi memakai CDN
 const PAGES = ['index.html', 'kredit.html', 'main.html', 'devlog/index.html', 'devlog/2026-12-kenapa-cuma-satu-file.html'];
 const ROOT = new URL('../', import.meta.url);
+/* Workers menyajikan /main dari main.html; tes harus tahu padanannya */
+const berkasDari = p => p === '/' ? 'index.html' : (p.endsWith('/') ? p.slice(1) + 'index.html'
+  : existsSync(fileURLToPath(new URL(p.slice(1), ROOT))) ? p.slice(1) : p.slice(1) + '.html');
 
 t('semua href/src lokal menunjuk berkas yang ada', () => {
   const bad = [];
@@ -280,7 +283,7 @@ t('semua href/src lokal menunjuk berkas yang ada', () => {
       const v = m[1];
       if (/^(https?:|mailto:|data:|#)/.test(v)) continue;
       const target = new URL(v.endsWith('/') ? v + 'index.html' : v, new URL(page, ROOT));
-      if (!existsSync(fileURLToPath(target))) bad.push(page + ' → ' + v);
+      if (!existsSync(fileURLToPath(target)) && !existsSync(fileURLToPath(new URL(berkasDari(new URL(v, 'https://x/').pathname), ROOT)))) bad.push(page + ' → ' + v);
     }
   }
   ok(bad.length === 0, bad.join(' | '));
@@ -308,7 +311,7 @@ const pngSize = rel => {
 
 t('manifest.json sah dan ukuran ikonnya benar', () => {
   const m = JSON.parse(readFileSync(new URL('manifest.json', ROOT), 'utf8'));
-  eq(m.start_url, '/main.html', 'start_url');
+  eq(m.start_url, '/main', 'start_url (tanpa .html supaya tidak lewat redirect 307)');
   ok(m.name && m.short_name, 'name/short_name kosong');
   ok(Array.isArray(m.icons) && m.icons.length >= 2, 'ikon kurang dari 2');
   for (const ic of m.icons) {
@@ -323,10 +326,7 @@ t('semua berkas yang di-cache service worker ada', () => {
   const sw = readFileSync(new URL('sw.js', ROOT), 'utf8');
   const list = [...sw.matchAll(/'(\/[^']*)'/g)].map(m => m[1]);
   ok(list.length >= 8, 'daftar cache terlalu pendek: ' + list.length);
-  const bad = list.filter(p => {
-    const rel = p === '/' ? 'index.html' : (p.endsWith('/') ? p.slice(1) + 'index.html' : p.slice(1));
-    return !existsSync(fileURLToPath(new URL(rel, ROOT)));
-  });
+  const bad = list.filter(p => !existsSync(fileURLToPath(new URL(berkasDari(p), ROOT))));
   ok(bad.length === 0, 'hilang: ' + bad.join(', '));
 });
 
@@ -475,6 +475,18 @@ t('rapikan: save lama tetap sah setelah field baru', () => {
   eq(lama.titip, null, 'titip tidak diisi');
   ok(sah(lama), 'setelah rapikan harus tetap sah');
   ok(sah(fresh()), 'fresh() harus sah');
+});
+
+// --- URL produksi: jangan bergantung pada redirect 307
+t('start_url dan precache memakai /main, bukan /main.html yang di-redirect', () => {
+  const m = JSON.parse(readFileSync(new URL('manifest.json', ROOT), 'utf8'));
+  eq(m.start_url, '/main', 'start_url harus /main');
+  eq(m.scope, '/', 'scope harus /');
+  const sw = readFileSync(new URL('sw.js', ROOT), 'utf8');
+  ok(!sw.includes("'/main.html'"), "sw.js masih mem-precache '/main.html' (respons redirect, gagal di-cache)");
+  ok(sw.includes("'/main'"), "sw.js harus mem-precache '/main'");
+  const idx = readFileSync(new URL('index.html', ROOT), 'utf8');
+  ok(!idx.includes('href="main.html"'), 'tautan halaman depan masih ke main.html');
 });
 
 // --- editor peta

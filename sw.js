@@ -1,8 +1,8 @@
 // Cache seluruh berkas game supaya bisa dibuka tanpa jaringan.
 // Naikkan CACHE setiap deploy, kalau tidak pemain akan terus memakai versi lama.
-const CACHE = 'hirup-v16';
+const CACHE = 'hirup-v17';
 const ASSETS = [
-  '/', '/main.html', '/manifest.json',
+  '/', '/main', '/manifest.json',
   '/assets/three.min.js', '/assets/site.css',
   '/assets/icon-192.png', '/assets/icon-512.png', '/assets/apple-touch-icon.png',
   '/kredit.html', '/devlog/', '/devlog/2026-12-kenapa-cuma-satu-file.html'
@@ -32,7 +32,7 @@ self.addEventListener('fetch', e => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
         return res;
       }).catch(() =>
-        e.request.mode === 'navigate' ? caches.match('/main.html') : Response.error()
+        e.request.mode === 'navigate' ? caches.match('/main') : Response.error()
       )
     )
   );

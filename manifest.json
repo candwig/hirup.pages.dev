@@ -3,7 +3,7 @@
   "short_name": "Hirup",
   "description": "Life sim 3D di browser: ngontrak kamar dekat Pagarsih, cari makan, ambil kerja, bayar sewa.",
   "lang": "id",
-  "start_url": "/main.html",
+  "start_url": "/main",
   "scope": "/",
   "display": "fullscreen",
   "orientation": "any",
