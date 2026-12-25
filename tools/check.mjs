@@ -368,6 +368,15 @@ t('sw.js punya versi cache', () => {
   ok(/hirup-v\d+/.test(sw), 'const CACHE tanpa versi');
 });
 
+t('semua <script> inline di main.html bisa diparse', () => {
+  const html = readFileSync(new URL('main.html', ROOT), 'utf8');
+  const blocks = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  ok(blocks.length >= 2, 'blok script inline tidak ditemukan: ' + blocks.length);
+  blocks.forEach((code, i) => {
+    try { new Function(code); } catch (e) { throw new Error('blok #' + (i + 1) + ': ' + e.message); }
+  });
+});
+
 // --- hasil
 if (fails.length) {
   console.error('GAGAL ' + fails.length + '/' + (pass + fails.length));
