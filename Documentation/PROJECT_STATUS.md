@@ -5,9 +5,11 @@ Terakhir diperbarui: 2026-12-25. Hanya nilai yang diamati.
 - [x] Dokumen web ditulis (21 file)
 - [x] `main.html` ada (pindahan dari `Hirup.html`)
 - [x] Tes domain `tools/check.mjs` lolos
-- [ ] Git repo dibuat (T0.1)
-- [ ] Dijalankan di browser pada sesi ini — **UNVERIFIED**
-- [ ] three r128 di-vendor (T1.1) — sekarang masih `cdnjs`
+- [x] Git repo dibuat (T0.1, 1 commit `62d3649`)
+- [x] three r128 di-vendor ke `assets/three.min.js` (603.445 byte, `node --check` lolos)
+- [x] Halaman depan `index.html`, `kredit.html`, `devlog/` + satu tulisan
+- [x] Semua halaman dibalas 200 oleh `python -m http.server`
+- [ ] Dijalankan di browser pada sesi ini — **UNVERIFIED** (render WebGL belum terbukti)
 - [ ] PWA / service worker / manifest
 - [ ] Deploy `hirup.pages.dev`
 - [ ] Audio
@@ -20,7 +22,7 @@ Task sekarang: T1.1 — atau T0.1 untuk pemilik.
 |---|---|---|
 | `main.html` | 193.106 byte, 630 baris | `wc -l`, `du -b` |
 | Gzip | 68.719 byte | `gzip -c main.html \| wc -c` |
-| three.js | r128 dari `cdnjs.cloudflare.com` | `grep -o 'https\?://…'` |
+| three.js | r128 lokal, `assets/three.min.js` 603.445 byte | `node --check`, `curl` 200 |
 | Node | v24.15.0 | `node -v` |
 | `devicePixelRatio` | dibatasi 1.5 | baris 85 |
 | Kabut volumetrik | `KABUT_ON=false` (kode ada, mati) | baris ~349 |
@@ -58,4 +60,6 @@ Task sekarang: T1.1 — atau T0.1 untuk pemilik.
 7. Hanya 1 distrik; 3 nama distrik lain hanya ada di array `DISTRIK.terhubung`.
 
 ## Log
-- 2026-12-25: pak dokumen web ditulis; `Hirup.html` → `main.html`; tes domain dibuat. Game belum dijalankan di browser pada sesi ini.
+- 2026-12-25: pak dokumen web ditulis; `Hirup.html` → `main.html`; tes domain dibuat (23 tes).
+- 2026-12-25: `git init` + commit awal; three r128 di-vendor; halaman depan, kredit, dan devlog dibuat. Tes 26. Render WebGL belum diuji di browser (headless Brave menggantung setelah memuat `main.html` dan `three.min.js`).
+- 2026-12-25: T1.1–T1.4 di-commit setelah pemilik menyetujui. Cek tampilan di browser masih terbuka.

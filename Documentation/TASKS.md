@@ -15,6 +15,7 @@ Centang hanya kalau semua baris acceptance terpenuhi.
   Accept: tes untuk — `tx()` tolak 0/negatif/bukan-integer/saldo kurang; beli gagal tidak mengubah apa pun; `pakai()` clamp 100; sewa hari 8 dipotong sekali; saldo kurang jadi hutang; `selesaiGig()` hormati jatah harian; `sah()` tolak data rusak; `migrasi()` v1 → v2. Exit 0.
 
 ## Sprint 1 — bisa dibuka orang
+**Status 25 Des 2026:** T1.1–T1.4 ditulis dan lolos tes otomatis (`node tools/check.mjs`, 26 tes). Semua acceptance `[H]` masih **terbuka** — belum ada yang membuka game atau halaman ini di browser pada sesi itu. T1.5 dan T1.7 belum disentuh.
 - [ ] **T1.1** Vendor three r128: unduh `three.min.js` ke `assets/`, ganti `<script src=cdnjs…>`.
   Accept: `grep -c cdnjs main.html` = 0; game tetap tampil [H].
 - [ ] **T1.2** `index.html` halaman depan: judul, tagline, satu tombol "Main" ke `main.html`, kredit peta, tautan devlog + kredit.

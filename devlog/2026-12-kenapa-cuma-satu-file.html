@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kenapa Hirup cuma satu file — Hirup</title>
+<meta name="description" content="Prototipe duluan, dokumentasi belakangan. Dan kenapa three.js-nya ketinggalan empat tahun.">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="./">← Devlog</a>
+  <time class="small">25 Desember 2026</time>
+  <h1 style="font-size:clamp(28px,7.5vw,42px)">Kenapa Hirup cuma satu file</h1>
+
+  <p>Game ini mulai sebagai percobaan: satu berkas HTML, dibuka di browser, langsung jalan. Tidak ada <code>npm install</code>, tidak ada folder <code>dist</code>, tidak ada langkah build yang bisa rusak. Sampai sekarang bentuknya masih begitu — 630 baris, 192 KB, dan 68 KB setelah di-gzip.</p>
+
+  <p>Alasannya bukan ideologi. Saya ingin tahu dulu apakah rasanya enak dimainkan sebelum menambah pekerjaan yang tidak ada hubungannya dengan rasa itu. Ternyata cukup enak, jadi alat-alatnya belum perlu diganti.</p>
+
+  <h2>three.js yang ketinggalan empat tahun</h2>
+  <p>Game ini memakai three.js r128, rilis 2021. Itu bukan kelalaian: seluruh shader, peta normal, bayangan, dan cara geometri digabung ditulis untuk versi itu. Menaikkan versi berarti menyentuh semua bagian yang paling sulit diuji ulang, dan tidak ada pemain yang mendapat apa pun dari situ. Jadi versi itu dikunci, dan setiap potongan kode dari internet harus dicocokkan dulu ke berkas yang benar-benar dipakai.</p>
+
+  <h2>Petanya bukan gambar</h2>
+  <p>Jalan dan bangunan diambil dari OpenStreetMap di sekitar Pagarsih–Jamika, diekspor lewat Map2Model, lalu dijadikan data di dalam file. Artinya bentuk kotanya nyata, tapi detailnya karangan: genteng, rolling door, kabel semrawut, jorok di gang, itu semua geometri yang disusun di kode.</p>
+
+  <p>Karena datanya dari OpenStreetMap, ada satu hal yang tidak boleh hilang: kreditnya. Lisensi ODbL mewajibkan atribusi yang terlihat, bukan sekadar catatan di komentar. Karena itu kredit peta muncul di layar judul, bukan cuma di halaman kredit situs ini.</p>
+
+  <h2>Yang belum ada</h2>
+  <p>Suara belum ada sama sekali. Belum bisa dipasang sebagai aplikasi. Baru satu distrik, dan tiga nama distrik lain di halte bus itu janji, bukan fitur. Semuanya tercatat di dokumen proyek, jadi tidak ada yang bisa mengaku-ngaku sudah jadi.</p>
+
+  <nav>
+    <a href="../index.html">Main</a>
+    <a href="../kredit.html">Kredit</a>
+  </nav>
+</main>
+</body>
+</html>

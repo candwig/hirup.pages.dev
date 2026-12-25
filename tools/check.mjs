@@ -1,6 +1,7 @@
 // Tes domain Hirup. Memotong blok /*DOMAIN*/ dari main.html, tidak menyalin kode.
 // Jalankan: node tools/check.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const FILE = new URL('../main.html', import.meta.url);
 const src = readFileSync(FILE, 'utf8');
@@ -262,6 +263,39 @@ t('migrasi v1 → v2 tanpa kehilangan uang dan hari', () => {
   ok(sah(m), 'hasil migrasi tidak lolos sah()');
   eq(migrasi({}), null, 'objek kosong seharusnya null');
   eq(migrasi({ uang: NaN, day: 1 }), null, 'uang NaN seharusnya null');
+});
+
+// --- situs: berkas yang dirujuk harus ada, game tidak boleh lagi memakai CDN
+const PAGES = ['index.html', 'kredit.html', 'main.html', 'devlog/index.html', 'devlog/2026-12-kenapa-cuma-satu-file.html'];
+const ROOT = new URL('../', import.meta.url);
+
+t('semua href/src lokal menunjuk berkas yang ada', () => {
+  const bad = [];
+  for (const page of PAGES) {
+    let html;
+    try { html = readFileSync(new URL(page, ROOT), 'utf8'); }
+    catch { bad.push(page + ' (halaman tidak ada)'); continue; }
+    for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      const v = m[1];
+      if (/^(https?:|mailto:|data:|#)/.test(v)) continue;
+      const target = new URL(v.endsWith('/') ? v + 'index.html' : v, new URL(page, ROOT));
+      if (!existsSync(fileURLToPath(target))) bad.push(page + ' → ' + v);
+    }
+  }
+  ok(bad.length === 0, bad.join(' | '));
+});
+
+t('main.html tidak memuat CDN dan memakai three lokal', () => {
+  const html = readFileSync(new URL('main.html', ROOT), 'utf8');
+  ok(!/cdnjs|unpkg|jsdelivr/.test(html), 'masih ada URL CDN');
+  ok(html.includes('src="assets/three.min.js"'), 'script three lokal tidak ditemukan');
+});
+
+t('halaman situs tidak memuat three atau canvas', () => {
+  for (const page of ['index.html', 'kredit.html', 'devlog/index.html']) {
+    const html = readFileSync(new URL(page, ROOT), 'utf8');
+    ok(!html.includes('three.min.js') && !html.includes('<canvas'), page + ' memuat three/canvas');
+  }
 });
 
 // --- hasil
