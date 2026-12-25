@@ -58,5 +58,24 @@ Kendaraan 2 dan 4 roda berjalan di ruas jalan dari data peta. Lampu lalu lintas 
 ## 7. Transisi distrik
 Belum ada. Kalau distrik kedua dibuat (T3.1), urutannya: validasi tujuan → simpan state → hentikan simulasi → muat data distrik → tempatkan pemain di spawn → lanjutkan. Gagal memuat tidak boleh merusak save.
 
+## 7b. Skala acuan (diukur 25 Des 2026)
+Semua ukuran di bawah ini nyata di kode. Kalau menambah model, cocokkan ke tabel ini — bukan ke perasaan.
+
+| Objek | Ukuran |
+|---|---|
+| Manusia (pemain & NPC) | **1,72 m** tinggi (grup orang diskalakan 0,79 dari geometri 2,18 m) |
+| Pintu rumah | 1,78 m |
+| Tinggi satu lantai | 2,5–2,8 m; ruko 2 lantai 4,5–6,7 m |
+| Ambang jendela | 0,7 m dari tanah; jendela 1,16 m + ambang/lintel |
+| Mobil | panjang **4,27 m**, tinggi **1,54 m**, lebar 1,6 m |
+| Angkot | panjang 5,4 m, tinggi 2,06 m |
+| Motor | panjang 1,95 m, roda r 0,30 m |
+| Bangku | dudukan 0,47 m |
+| Tempat sampah | 0,64 m |
+| Gerobak dorong | 1,66 m termasuk kanopi |
+| Tenda warung | tinggi tiang 2,1 m |
+
+Catatan: sebelum 25 Des, manusia 2,18 m sementara pintu 1,55–1,7 m — karakter lebih tinggi dari pintu. Itu sebabnya proporsi terasa aneh walau tiap objek "benar" sendiri-sendiri.
+
 ## 8. Aturan penambahan distrik
 Distrik baru = data + spot + NPC, bukan salinan sistem global. Angka khusus distrik (harga, jadwal, kepadatan) tinggal di data, bukan di fungsi.

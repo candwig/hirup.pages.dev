@@ -294,7 +294,7 @@ function ringkas(x,z,a,w,d,i){const n=scene.children.length,h=[2.5,2.8,3.2,2.6,4
  kubus(w,h,d,cat,0,h/2,0);
  kubus(w+.14,.3,d+.14,0x7d766a,0,.15,0);
  kubus(w+.5,.12,d+.5,0x8b8780,0,h+.05,0);
- pintu(i%2?w/5:-w/5,.78,f,w*.16,1.55,[0x5a3a26,0x2f5f5a,0x3b6fb6,0x202325][i%4]);
+ pintu(i%2?w/5:-w/5,.9,f,w*.16,1.78,[0x5a3a26,0x2f5f5a,0x3b6fb6,0x202325][i%4]);
  jendela(i%2?-w/5:w/5,1.35,f,w*.3);
  if(h>3.5)for(const u of[-w/4,w/4])jendela(u,3.2,f,w*.22);
  for(const k of[-1,1])jendelaBlk(k*w/2,1.45,k*d*.12,'x',.55);
@@ -509,7 +509,7 @@ function orang(baju,celana){const g=new THREE.Group(),kaki=[],kulit=0xd9a066;
  for(const x of[.4,-.4]){const q=sendi(x,1.42);bola(.11,baju,0,0,0,q);silinder(.09,.08,.3,baju,0,-.15,0,q);silinder(.07,.06,.3,kulit,0,-.43,0,q);bola(.08,kulit,0,-.6,0,q)}
  silinder(.27,.3,.62,baju,0,1.06,0,g,16);bola(.27,baju,0,1.36,0,g,.6);silinder(.29,.29,.12,celana,0,.76,0,g,16);silinder(.09,.09,.14,kulit,0,1.52,0,g);
  bola(.3,kulit,0,1.82,0,g,1.04);bola(.32,0x222222,0,1.9,-.05,g,.86);for(const x of[-.1,.1])bola(.035,0x222222,x,1.82,.29,g);bola(.04,0xc88a55,0,1.74,.3,g);for(const x of[-.3,.3])bola(.06,kulit,x,1.8,0,g);
- g.userData={kaki};const kontak=new THREE.Mesh(geoKontak,matKontak);kontak.rotation.x=-Math.PI/2;kontak.position.y=.13;kaki.forEach(lebur);lebur(g);g.traverse(o=>o.isMesh&&(o.castShadow=true));g.add(kontak);scene.add(g);return g}
+ g.userData={kaki};const kontak=new THREE.Mesh(geoKontak,matKontak);kontak.rotation.x=-Math.PI/2;kontak.position.y=.13;kaki.forEach(lebur);lebur(g);g.traverse(o=>o.isMesh&&(o.castShadow=true));g.add(kontak);g.scale.setScalar(.79);scene.add(g);return g}
 const me=orang(0x3b6fb6,0x2b2b33);siluet(me,HANTU_AKU);
 
 /* NPC: jadwal [jam mulai, x, z, kegiatan] */
@@ -617,7 +617,7 @@ function bodi(kunci,titik,lebar,c,induk){
   e.translate(0,0,-lebar/2);e.computeVertexNormals();return e})());
  return taruhMesh(geo,c,0,0,0,induk||scene);
 }
-const SIL_MOBIL=[[-2.02,.34],[-2.08,.62],[-1.94,.98],[-1.32,1.03],['q',-1.18,1.44,-1.0,1.46],[.3,1.49],['q',.62,1.47,.74,1.02],[1.66,.97],[2.02,.88],[2.09,.56],[2.0,.34],
+const SIL_MOBIL=[[-2.02,.34],[-2.08,.62],[-1.94,.98],[-1.32,1.03],['q',-1.2,1.4,-1.02,1.42],[.28,1.5],['q',.62,1.47,.74,1.02],[1.66,.97],[2.02,.88],[2.09,.56],[2.0,.34],
  [1.6,.34],['q',1.56,.62,1.26,.72],['q',.96,.62,.92,.34],[.88,.34],[-.88,.34],['q',-.92,.62,-1.26,.72],['q',-1.56,.62,-1.6,.34],[-1.62,.34]];
 const SIL_ANGKOT=[[-2.62,.44],[-2.68,.74],['q',-2.6,1.9,-2.4,2.04],[2.3,2.04],['q',2.56,2.02,2.6,1.4],[2.62,.74],[2.56,.44],
  [1.92,.44],['q',1.88,.7,1.6,.78],['q',1.32,.7,1.28,.44],[-1.28,.44],['q',-1.32,.7,-1.6,.78],['q',-1.88,.7,-1.92,.44]];
@@ -641,13 +641,15 @@ function rodaEmpat(g,cat,atap){const angkot=atap!==undefined;
   for(const u of[-1.6,1.6])pb(1.2,.52,1.5,0x141414,u,.48,0,.04);
  }else{
   bodi('mobil',SIL_MOBIL,1.6,cat,g);
-  for(const k of[-.82,.82]){pb(1.4,.3,.04,0x2b414c,-.3,1.16,k,0);
+  for(const k of[-.87,.87]){pb(1.4,.3,.05,0x24363f,-.3,1.16,k,0);
    for(const x of[-1.05,.34])pb(.1,.32,.05,cat,x,1.16,k*1.0,0)}
-  const kd=pb(.06,.52,1.42,0x2b414c,.5,1.25,0,0);kd.rotation.z=.75;
-  const kb=pb(.06,.44,1.34,0x2b414c,-1.14,1.25,0,0);kb.rotation.z=-.62;
-  for(const k of[-.88,.88]){pb(.06,.06,.16,cat,.4,1.06,k,0);pb(.17,.09,.13,cat,.48,1.1,k,.02)}
+  const kd=pb(.09,.54,1.42,0x24363f,.54,1.29,0,0);kd.rotation.z=.78;
+  const kb=pb(.09,.46,1.34,0x24363f,-1.12,1.27,0,0);kb.rotation.z=-.66;
+  for(const k of[-.87,.87]){pb(.03,.56,.03,0x6f6a62,-.06,.68,k,0);pb(1.3,.03,.03,0x8f9497,-.25,.94,k,0);
+   pb(.14,.05,.05,0xd9d6cc,-.44,.88,k,0);pb(.05,.5,.02,0x8f9497,-1.04,.7,k,0)}
+  for(const k of[-.92,.92]){pb(.07,.07,.2,cat,.42,1.04,k,0);pb(.22,.1,.18,cat,.5,1.09,k,.02)}
   pb(.06,.2,.74,0x2c2f33,2.06,.74,0,.03);
-  for(const k of[-.5,.5]){pb(.06,.16,.38,0xfff1a8,2.05,.84,k,.03);pb(.06,.14,.34,0xc8332b,-2.04,.84,k,.03)}
+  for(const k of[-.52,.52]){pb(.1,.2,.46,0xfff1a8,2.04,.86,k,.04);pb(.08,.18,.4,0xc8332b,-2.03,.86,k,.03)}
   pb(.05,.14,.44,0xf4f1e6,2.08,.58,0,0);
   pb(.18,.22,1.68,0x2c2f33,2.02,.5,0,.06);pb(.18,.22,1.68,0x2c2f33,-2.0,.5,0,.06);
   for(const u of[-1.26,1.26])for(const k of[-.82,.82])roda(.32,.22,u,.32,k,'z',g);
@@ -765,7 +767,7 @@ function kamera(dt){if(!paused){yaw+=(((keys.KeyQ?1:0)-(keys.KeyE?1:0))-rx)*2*dt
  /* di gang sempit kamera naik dulu sebelum merapat */
  let p=pitch,j=bebasPandang(p,8);while(j<5.5&&p<1.3){p+=.1;j=bebasPandang(p,8)}j=Math.max(5.5,j);
  const h=Math.min(1,dt*(j<jarakK?14:4));jarakK+=(j-jarakK)*h;pitchK+=(p-pitchK)*Math.min(1,dt*6);
- fokus.set(me.position.x,1.6,me.position.z);const d=jarakK*Math.cos(pitchK);
+ fokus.set(me.position.x,1.45,me.position.z);const d=jarakK*Math.cos(pitchK);
  cam.position.set(fokus.x+Math.sin(yaw)*d,fokus.y+jarakK*Math.sin(pitchK),fokus.z+Math.cos(yaw)*d);cam.lookAt(fokus)
  /* papan nama yang terlalu dekat kamera dipudarkan */
  for(const o of sprit){o.getWorldPosition(vSp);o.material.opacity=Math.max(0,Math.min(1,(vSp.distanceTo(cam.position)-6)/4))}}
