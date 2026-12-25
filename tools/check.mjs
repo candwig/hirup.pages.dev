@@ -14,7 +14,7 @@ if (a < 0 || b < 0) {
 
 const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
   'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini',
-  'Q_PILIH', 'kualitas'];
+  'Q_PILIH', 'kualitas', 'profilAwal'];
 
 let D;
 try {
@@ -29,7 +29,7 @@ if (missing.length) {
   process.exit(1);
 }
 
-const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini, Q_PILIH, kualitas } = D;
+const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini, Q_PILIH, kualitas, profilAwal } = D;
 
 let pass = 0;
 const fails = [];
@@ -391,6 +391,14 @@ t('profil kualitas: nama dikenal, fallback sedang', () => {
     ok(q[2] === 0 || q[2] === 1, n + ': genangan bukan 0/1');
   }
   ok(Q_PILIH.rendah[0] < Q_PILIH.sedang[0] && Q_PILIH.sedang[0] <= Q_PILIH.tinggi[0], 'dpr tidak naik dari rendah ke tinggi');
+});
+
+t('profil awal: HP kecil -> rendah, lainnya sedang', () => {
+  eq(profilAwal(3, 390, true), 'rendah', 'iPhone 11');
+  eq(profilAwal(2.75, 412, true), 'rendah', 'Android kecil');
+  eq(profilAwal(2, 810, true), 'sedang', 'tablet');
+  eq(profilAwal(2, 1440, false), 'sedang', 'laptop DPR 2');
+  eq(profilAwal(1, 390, true), 'sedang', 'HP DPR 1: tidak perlu turun');
 });
 
 // --- hasil

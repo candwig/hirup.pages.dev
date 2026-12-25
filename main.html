@@ -78,6 +78,8 @@ const bonusMini=(upah,benar,total)=>Math.floor(upah*.2*benar/total/500)*500;
 /* profil kualitas: [devicePixelRatio maks, bayangan, genangan+pantulan] */
 const Q_PILIH={rendah:[1,0,0],sedang:[1.5,1,1],tinggi:[2,1,1]};
 const kualitas=n=>Q_PILIH[n]?n:'sedang';
+/* profil pertama: HP layar kecil ber-DPR tinggi tidak sanggup 1.5x (iPhone 11: 1.0→60fps, 1.5→41) */
+const profilAwal=(dpr,lebar,sentuh)=>dpr>=2&&lebar<=560&&sentuh?'rendah':'sedang';
 /*END*/
 let S=fresh(),paused=true,sibuk=false,rusak=false;
 /* pengukur fps untuk uji HP: buka main?fps=1 */
@@ -87,7 +89,8 @@ const jamTeks=m=>String(Math.floor(m/60)).padStart(2,'0')+'.'+String(m%60).padSt
 const ambil=k=>{try{return localStorage.getItem(k)}catch(e){return null}},taruh=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const urai=t=>{try{return JSON.parse(t)}catch(e){return null}};
 /* kualitas tersimpan di kunci sendiri, bukan di dalam save */
-let QN=kualitas(ambil('hirup_kualitas')),Q=Q_PILIH[QN];
+const kl=ambil('hirup_kualitas');
+let QN=kl?kualitas(kl):profilAwal(devicePixelRatio,Math.min(innerWidth,innerHeight),matchMedia('(pointer:coarse)').matches),Q=Q_PILIH[QN];
 const save=()=>{if(sibuk)return;const lama=ambil('hirup_save');if(sah(urai(lama)))taruh('hirup_save_bak',lama);taruh('hirup_save',JSON.stringify(S))};
 function load(){const a=ambil('hirup_save'),d=urai(a);if(sah(d))return d;const b=urai(ambil('hirup_save_bak'));if(a){rusak=true;taruh('hirup_save_rusak',a)}if(sah(b))return b;return migrasi(urai(ambil('hirup2')))}
 

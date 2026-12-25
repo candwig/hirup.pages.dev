@@ -58,7 +58,7 @@ Penyebab 307: Worker static assets memakai `html_handling: auto-trailing-slash` 
 ## Perangkat uji
 | Perangkat | RAM | Browser | Profil | FPS rata-rata | Catatan |
 |---|---|---|---|---|---|
-| iPhone 11 | 4 GB | Safari iOS (versi belum dicatat) | sedang (default) | **41 fps** | diukur 25 Des dengan `?fps=1`, main beberapa menit; belum dicoba profil rendah/tinggi |
+| iPhone 11 | 4 GB | Safari iOS (versi belum dicatat) | rendah 60–61 · sedang 41 · tinggi 31–35 | **41 fps (sedang)** | diukur 25 Des dengan `?fps=1`, main beberapa menit per profil; kini HP kecil otomatis dapat `rendah` |
 | | | | | not measured | |
 
 ## Hasil tes

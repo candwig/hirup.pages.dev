@@ -35,6 +35,17 @@ Yang **belum** ada: deteksi perangkat otomatis (profil dipilih manual), knob jum
 
 Cara ganti: layar judul → tombol "Kualitas: sedang (tap untuk ganti)". Tersimpan di `localStorage` kunci `hirup_kualitas` (terpisah dari save). Dengan `?fps=1`, chip HUD menampilkan `NN fps · sedang · 1.5x`.
 
+**Profil pertama otomatis** (`profilAwal`): kalau `hirup_kualitas` belum ada, HP layar kecil (≤ 560 CSS px) dengan DPR ≥ 2 dan pointer kasar dapat `rendah`; selain itu `sedang`. Aturan ini dari pengukuran iPhone 11 di bawah, bukan tebakan.
+
+**Hasil ukur iPhone 11 / Safari (25 Des 2026, `?fps=1`)**
+| Profil | DPR | fps |
+|---|---|---|
+| `rendah` | 1.0 | **60–61** (mentok vsync) |
+| `sedang` | 1.5 | **41** |
+| `tinggi` | 2.0 | **31–35** |
+
+Bacaan: biaya naik hampir sebanding jumlah piksel (1.5→2.0 area +78%, fps −25%; 1.5→1.0 area −56%, fps +46%). Jadi di perangkat ini yang membatasi adalah fill rate, bukan jumlah draw call. Kalau suatu saat profil `rendah` tidak lagi menyentuh 60 di HP kelas bawah, tuas berikutnya tetap piksel (DPR < 1.0), bukan memangkas NPC.
+
 Belum masuk profil (knob masih perlu dibuktikan tidak merusak tampilan): jumlah NPC ambien, kepadatan kendaraan, kabut volumetrik (`KABUT_ON` sudah mati permanen). Angka di tabel "rencana" sebelumnya tidak dipakai — jangan ditulis seolah sudah ada.
 
 Aturan: mengurangi kepadatan tampilan boleh, mengubah aturan main (uang, waktu, peluang) tidak boleh.

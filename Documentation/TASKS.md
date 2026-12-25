@@ -35,8 +35,8 @@ Centang hanya kalau semua baris acceptance terpenuhi.
   Accept: commit baru ke `main` langsung tampil di situs. Terverifikasi 25 Des: push `0158fe1` → check-run "Workers Builds: hirup-games" `in_progress` → `success` dalam 15 detik, `rel="canonical"` muncul di situs 45 detik setelah push.
 
 ## Sprint 2 — kualitas web
-- [ ] **T2.1** Profil kualitas: `rendah` [1.0, tanpa bayangan, tanpa genangan], `sedang` [1.5, PCF, genangan] (default), `tinggi` [2.0, PCF, genangan]. Tombol di layar judul + tersimpan di `hirup_kualitas`.
-  Accept: tes fungsi pemilihan profil ✓ (36 tes, termasuk fallback nama tak dikenal). [H] masih terbuka: buka `?fps=1`, ganti ke `rendah`, pastikan angka naik dan tampilannya tidak rusak.
+- [x] **T2.1** Profil kualitas: `rendah` [1.0, tanpa bayangan, tanpa genangan], `sedang` [1.5, PCF, genangan], `tinggi` [2.0, PCF, genangan]. Tombol di layar judul + tersimpan di `hirup_kualitas`; profil pertama dipilih otomatis (`profilAwal`) untuk HP layar kecil ber-DPR ≥ 2.
+  Accept: tes fungsi pemilihan profil + `profilAwal` ✓ (37 tes). [H] ✓ diukur pemilik di iPhone 11: rendah 60–61, sedang 41, tinggi 31–35; tidak ada laporan tampilan rusak.
 - [ ] **T2.2 [H]** Ukur FPS di iPhone 11 (Safari) + 1 laptop.
   Cara: buka `https://hirup-games.dwigunacandra7.workers.dev/main?fps=1`, main 2–3 menit (jalan, warung, satu mini-game), baca angka yang paling sering muncul.
   Accept: baris tabel di `PROJECT_STATUS.md` berisi model, RAM, browser, profil, FPS rata-rata, catatan.
