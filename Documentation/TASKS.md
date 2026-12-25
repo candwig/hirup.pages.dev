@@ -24,8 +24,8 @@ Centang hanya kalau semua baris acceptance terpenuhi.
   Accept: [H] dua halaman saling tertaut; tanpa JavaScript.
 - [x] **T1.4** Halaman `kredit.html`: lisensi ODbL peta, three.js MIT, sumber `gerobak.glb`, pernyataan privasi (tanpa analytics, tanpa cookie, save hanya di perangkat).
   Accept: [H] semua klaim di halaman itu benar dibanding kode.
-- [ ] **T1.5** PWA: `manifest.json` (`start_url: /main.html`), ikon 192/512, service worker cache `main.html`, `assets/three.min.js`, ikon.
-  Accept: [H] "Add to Home Screen" di Chrome HP; setelah mode pesawat, game tetap terbuka.
+- [x] **T1.5** PWA: `manifest.json` (`start_url: /main.html`), ikon 192/512, service worker cache `main.html`, `assets/three.min.js`, ikon.
+  Accept: [H] "Add to Home Screen" di Chrome HP; setelah mode pesawat, game tetap terbuka. **Dikonfirmasi pemilik 25 Des: jalan saat mode pesawat.**
 - [x] **T1.6** Kredit peta tetap di layar judul game (`main.html`, fungsi `intro()`), dan ada di `kredit.html`.
   Accept: kredit terbaca sebelum pemain mulai; [H] terlihat di HP.
 - [x] **T1.7 [H]** Deploy → **https://hirup-games.dwigunacandra7.workers.dev/** (Worker `hirup-games`, static assets).
@@ -40,8 +40,8 @@ Centang hanya kalau semua baris acceptance terpenuhi.
 - [ ] **T2.2 [H]** Ukur FPS di iPhone 11 (Safari) + 1 laptop.
   Cara: buka `https://hirup-games.dwigunacandra7.workers.dev/main?fps=1`, main 2–3 menit (jalan, warung, satu mini-game), baca angka yang paling sering muncul.
   Accept: baris tabel di `PROJECT_STATUS.md` berisi model, RAM, browser, profil, FPS rata-rata, catatan.
-- [ ] **T2.3** iOS Safari: `100dvh` (bukan `100vh`), safe-area sudah dipakai — cek joystick tidak ketutup home bar; cegah zoom/gesture saat menyentuh joystick (`touch-action`).
-  Accept: [H] di iPhone/iPad: joystick dan tombol aksi bisa dipakai, halaman tidak ikut scroll.
+- [x] **T2.3** iOS Safari: `100dvh` (bukan `100vh`), safe-area sudah dipakai — cek joystick tidak ketutup home bar; cegah zoom/gesture saat menyentuh joystick (`touch-action`).
+  Accept: [H] di iPhone/iPad: joystick dan tombol aksi bisa dipakai, halaman tidak ikut scroll. **Dikonfirmasi pemilik 25 Des.**
 - [ ] **T2.4** Audio minimal (ambience + klik tombol), dibuat dengan WebAudio, di-unlock saat sentuhan pertama.
   Accept: [H] suara muncul setelah tap pertama di iOS; tombol mute tersimpan.
 - [ ] **T2.5** `gerobak.glb` masuk dunia lewat `GLTFLoader` r128, **atau** asetnya dihapus dari folder.

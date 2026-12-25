@@ -303,7 +303,20 @@ for(let z=-112;z<106;z+=4)if(Math.abs(z)>9)for(const o of[-3.4,3.4])box(.18,.02,
 for(let x=-106;x<108;x+=4)if(Math.abs(x-jx0(0))>10)box(1.6,.02,.18,0xf2b134,x,.1,zPG(x));
 {const x=28,z=zPG(28)+3;for(const [a,b] of[[-.2,-.6],[-.2,.6],[1,0]])roda(.32,.09,x+a,.32,z+b,'z');box(.9,.45,1,0x2c4fa0,x-.2,.75,z);box(.2,.7,1,0x2c4fa0,x-.6,1.2,z);box(1,.08,1.1,0x6b4bb0,x-.3,1.95,z);for(const k of[-.5,.5])box(.05,.8,.05,0x333333,x-.65,1.55,z+k);box(.5,.12,.12,0x333333,x+.6,.8,z);padat(x,z,.9,.7,0)}
 for(const z of[-64,-48,28,44,70])for(const o of[-7.4,7.4]){const x=jx0(z)+o;silinder(.08,.14,1.4,0x5a3f28,x,.7,z);[[.72,1.8,0,0],[.6,2.6,.15,.1],[.48,3.3,-.1,0],[.34,3.9,0,-.05],[.45,2.1,-.4,.25],[.4,2.3,.4,-.25]].forEach(([r,y,a,b],i)=>bola(r,i%2?0x3a7040:0x2f5f34,x+a,y,z+b,scene,1.15))}
-function motor(x,z,c){roda(.29,.16,x-.55,.29,z,'z');roda(.29,.16,x+.55,.29,z,'z');box(.8,.36,.36,c,x-.12,.62,z,scene,.15);bola(.22,c,x+.42,.76,z);bola(.09,0xfff1a8,x+.62,.88,z);box(.08,.06,.62,0x222222,x+.48,1.14,z);box(.5,.1,.14,0x777777,x-.45,.36,z+.18);box(.6,.14,.36,0x222222,x-.15,.84,z);box(.1,.6,.1,0x888888,x+.5,.85,z)}
+function motor(x,z,c){/* motor parkir 1,95 m */
+ roda(.3,.16,x-.65,.3,z,'z');roda(.3,.16,x+.65,.3,z,'z');
+ box(.6,.1,.18,0x2b2f36,x-.05,.55,z,scene,.03);
+ const tk=silinder(.17,.14,.5,c,x+.18,.8,z,scene,8);tk.rotation.z=Math.PI/2;
+ box(.5,.1,.3,0x1d1d1d,x-.3,.84,z,scene,.06);
+ box(.3,.18,.34,0x2b2f36,x-.66,.88,z,scene,.04);
+ box(.38,.06,.22,c,x+.55,.7,z,scene,.04);
+ const kn=silinder(.05,.05,.8,0x9aa1a8,x+.05,.48,z+.18,scene,6);kn.rotation.z=Math.PI/2;
+ for(const k of[-.1,.1]){const f=silinder(.04,.04,.6,0xb9bcbc,x+.62,.52,z+k,scene,6);f.rotation.z=.3}
+ box(.08,.06,.72,0x222222,x+.66,1.06,z,scene,.02);
+ for(const k of[-.28,.28]){box(.04,.12,.04,0x222222,x+.66,1.14,z+k,scene);box(.11,.08,.05,0x333333,x+.62,1.06,z+k,scene)}
+ bola(.1,0xfff1a8,x+.76,.92,z,scene);
+ box(.05,.12,.16,0xf4f1e6,x-.78,.76,z,scene);
+ box(.06,.4,.06,0x2b2f36,x-.32,.34,z+.26,scene)}
 [-22,-12,13,22,34,-44,60].forEach((x,i)=>motor(x,zPG(x)+(i%2?2.3:-2.3),[0xd9534f,0x3b6fb6,0x222222][i%3]));
 [['Jl. Jamika',jx0(30),30],['Jl. Jamika',jx0(-48),-48],['Jl. Pagarsih',22,zPG(22)],['Jl. Pagarsih',-34,zPG(-34)],['Gg. H. Satibi',...P(292,300)]].forEach(([t,x,z])=>label(t,x,4.2,z).scale.set(3.6,.9,1));
 /* [2] peta normal dibuat dari peta tinggi di kode: plester/aspal dan genteng */
@@ -509,14 +522,65 @@ function pejalan(dt){const p=me.position,n=ramai();WARGA.forEach((w,i)=>{const g
  g.rotation.y=w.a;w.fase+=langkah*5/g.scale.x;g.userData.kaki.forEach((k,j)=>k.rotation.x=langkah?Math.sin(w.fase+j*Math.PI)*(j<2?.5:.3)*(j===3?-1:1):0)})}
 /* kendaraan: satu mesh gabungan per unit */
 function rodaEmpat(g,cat,atap){const angkot=atap!==undefined;
- box(3.1,.75,1.42,cat,0,.74,0,g,.26);box(angkot?2.6:1.8,.66,1.34,cat,angkot?-.2:-.25,1.34,0,g,.28);
- for(const u of angkot?[-1.05,-.35,.35]:[-.66,.14])box(.58,.4,1.38,0x9fc9d6,u,1.38,0,g,.08);box(.1,.4,1.1,0x9fc9d6,angkot?1.12:.68,1.36,0,g,.04);
- if(angkot){box(2.65,.1,1.38,atap,-.2,1,0,g);box(2,.12,1.05,atap,-.3,1.72,0,g,.06)}
- for(const u of[-1.05,1.05])for(const k of[-.68,.68])roda(.31,.2,u,.31,k,'z',g);
- for(const k of[-.45,.45]){bola(.1,0xfff1a8,1.54,.74,k,g);box(.06,.14,.22,0xc8332b,-1.56,.76,k,g)}}
-function rodaDua(g,cat,baju){roda(.27,.15,-.52,.27,0,'z',g);roda(.27,.15,.52,.27,0,'z',g);box(.75,.3,.32,cat,-.1,.55,0,g,.14);bola(.2,cat,.42,.72,0,g);bola(.08,0xfff1a8,.6,.82,0,g);box(.07,.05,.6,0x222222,.45,1.05,0,g);box(.55,.12,.32,0x222222,-.18,.74,0,g);
+ if(angkot){
+  /* angkot: 5,4 m. boks, pita jendela bertiang, pintu geser, rak atap, papan tujuan */
+  box(5.1,.2,1.86,0x1b1b1b,0,.5,0,g,.05);
+  box(5.2,.92,1.8,cat,0,.96,0,g,.26);
+  box(4.7,.66,1.72,0x9fc9d6,0,1.66,0,g,.16);
+  for(const x of[-2.2,-1.45,-.7,.05,.8,1.55,2.2])box(.08,.66,1.74,cat,x,1.66,0,g,.02);
+  box(5.3,.12,1.84,atap,0,2.02,0,g,.04);
+  box(4.1,.22,1.34,atap,-.1,2.14,0,g,.06);
+  box(.74,.24,1.06,0xf4f1e6,1.35,2.16,0,g,.03);
+  const kd=box(.08,.8,1.72,0x9fc9d6,2.56,1.34,0,g);kd.rotation.z=-.2;
+  box(.08,.56,1.64,0x9fc9d6,-2.58,1.52,0,g,.03);
+  box(.18,.26,1.96,0x2c2f33,2.62,.66,0,g,.06);
+  box(.18,.26,1.96,0x2c2f33,-2.62,.66,0,g,.06);
+  for(const u of[-1.75,1.75])for(const k of[-.96,.96])roda(.36,.24,u,.36,k,'z',g);
+  for(const u of[-1.75,1.75])box(.94,.3,1.82,0x141414,u,.52,0,g,.05);
+  for(const k of[-.62,.62]){box(.08,.18,.36,0xfff1a8,2.68,.9,k,g,.03);box(.08,.16,.32,0xc8332b,-2.68,.9,k,g,.03)}
+  for(const k of[-.98,.98]){box(.06,.14,.06,cat,2.1,1.44,k,g,.01);box(.18,.1,.11,cat,2.02,1.5,k,g,.02)}
+  box(.05,.14,.5,0xf4f1e6,2.7,.66,0,g);
+  for(const k of[-.94,.94])box(5.1,.08,.02,0x2c4fa0,0,1.2,k,g);
+  box(.05,.72,1.5,0x2b2f36,-2.6,1.2,0,g,.02);
+ }else{
+  /* mobil 4,2 m: sasis, bodi berpinggang, kap menurun, kabin, kaca miring, spion, plat */
+  box(3.9,.16,1.5,0x1b1b1b,0,.44,0,g,.04);
+  box(4.05,.42,1.6,cat,0,.68,0,g,.22);
+  box(1.55,.26,1.54,cat,1.15,.94,0,g,.2);
+  box(.5,.2,1.46,cat,1.78,.9,0,g,.16);
+  box(.92,.24,1.54,cat,-1.6,.96,0,g,.18);
+  box(1.95,.5,1.5,cat,-.35,1.16,0,g,.24);
+  box(1.72,.08,1.4,cat,-.4,1.44,0,g,.05);
+  const kd=box(.08,.6,1.42,0x9fc9d6,.52,1.2,0,g);kd.rotation.z=-.52;
+  const kb=box(.08,.5,1.34,0x9fc9d6,-1.32,1.2,0,g);kb.rotation.z=.44;
+  for(const k of[-.72,.72])box(1.15,.36,.04,0x9fc9d6,-.35,1.18,k,g);
+  box(.16,.22,1.74,0x2c2f33,2.06,.6,0,g,.06);
+  box(.16,.22,1.74,0x2c2f33,-2.06,.6,0,g,.06);
+  box(.06,.18,.74,0x2c2f33,2.1,.84,0,g,.03);
+  for(const k of[-.56,.56]){box(.06,.16,.38,0xfff1a8,2.09,.9,k,g,.03);box(.06,.14,.34,0xc8332b,-2.09,.9,k,g,.03)}
+  for(const k of[-.92,.92]){box(.06,.14,.06,cat,.5,1.3,k,g,.01);box(.18,.09,.12,cat,.58,1.34,k,g,.02)}
+  box(.05,.14,.44,0xf4f1e6,2.12,.6,0,g);
+  for(const u of[-1.35,1.35])for(const k of[-.84,.84])roda(.32,.22,u,.32,k,'z',g);
+  for(const u of[-1.35,1.35])box(.9,.28,1.62,0x141414,u,.5,0,g,.05);
+ }
+}
+function rodaDua(g,cat,baju){/* motor 1,95 m */
+ roda(.3,.16,-.65,.3,0,'z',g);roda(.3,.16,.65,.3,0,'z',g);
+ box(.6,.1,.18,0x2b2f36,-.05,.55,0,g,.03);
+ const tk=silinder(.17,.14,.5,cat,.18,.8,0,g,8);tk.rotation.z=Math.PI/2;
+ box(.5,.1,.3,0x1d1d1d,-.3,.84,0,g,.06);
+ box(.3,.18,.34,0x2b2f36,-.66,.88,0,g,.04);
+ box(.38,.06,.22,cat,.55,.7,0,g,.04);
+ const kn=silinder(.05,.05,.8,0x9aa1a8,.05,.48,.18,g,6);kn.rotation.z=Math.PI/2;
+ for(const k of[-.1,.1]){const f=silinder(.04,.04,.6,0xb9bcbc,.62,.52,k,g,6);f.rotation.z=.3}
+ box(.08,.06,.72,0x222222,.66,1.06,0,g,.02);
+ for(const k of[-.3,.3]){box(.04,.12,.04,0x222222,.66,1.14,k,g);box(.11,.08,.05,0xfff1a8,.62,1.06,k,g)}
+ bola(.1,0xfff1a8,.76,.92,0,g);
+ box(.05,.12,.16,0xf4f1e6,-.78,.76,0,g);
  /* pengendara berhelm */
- silinder(.2,.22,.55,baju,-.14,1.12,0,g,10);bola(.24,[0x222222,0x2c5d9c,0xc8332b,0x3f9a55][baju%4],-.08,1.58,0,g);for(const k of[-.14,.14]){box(.42,.14,.14,0x2f3438,.08,.82,k,g);box(.45,.1,.1,baju,.16,1.18,k*1.4,g)}}
+ silinder(.22,.24,.6,baju,-.15,1.2,0,g,10);
+ bola(.26,0x222222,-.06,1.7,0,g);
+ for(const k of[-.16,.16]){box(.5,.15,.16,0x2f3438,.12,.9,k,g);box(.5,.11,.11,baju,.24,1.28,k*1.4,g)}}
 const KENDARA=[];
 {const cx=jx0(0),jalur=[{utara:1,s:-1,l:-3.4,n:6},{utara:1,s:1,l:3.4,n:6},{utara:0,s:1,l:-1,n:4},{utara:0,s:-1,l:1,n:4}];let no=0;
  jalur.forEach(J=>{const awal=J.utara?-112:-106,akhir=J.utara?108:108,pj=akhir-awal;for(let i=0;i<J.n;i++,no++){const g=new THREE.Group(),jenis=no%5;
