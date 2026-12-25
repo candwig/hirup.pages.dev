@@ -57,6 +57,9 @@ Kunci di luar save (pengaturan kualitas nanti) memakai kunci sendiri, jangan di 
 | `kirim` | paket kurir aktif: `{ke, batas, bayar}`; `null` = tidak ada |
 | `titip` | titipan aktif: `{i, item, upah}`; `null` = tidak ada |
 
+### Kunci terpisah: `hirup_peta`
+Peta dekorasi hasil editor **bukan** bagian save permainan. Isinya array `[{j,x,z}]`, maks 200 entri, kunci `hirup_peta`. Hilang/tidak ada = dipakai susunan bawaan. Karena terpisah, "Mulai baru" tidak menghapus editan peta, dan mengedit peta tidak bisa merusak progres.
+
 Save lama (sebelum field di atas ada) tetap diterima: `rapikan()` mengisi `botol=0`, `kirim=null`, `titip=null` saat dibaca, jadi tidak perlu menaikkan `v` dan tidak ada progres yang hilang. Kalau nanti ada field yang **wajib** (bukan opsional), baru naikkan `v` + migrasi + tes.
 
 Tidak disimpan: kamera, NPC, lampu lalu lintas, status modal, `paused`, botol yang sudah dipungut hari ini (pulih saat halaman dimuat ulang — nilainya kecil, sengaja). Semuanya dibangun ulang saat muat.

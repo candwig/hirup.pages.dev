@@ -59,6 +59,8 @@ Centang hanya kalau semua baris acceptance terpenuhi.
   Accept: VERIFIED di render — papan "POS RONDA / RW 05" terbaca, tong pilah berdiri di tanah, jarak terdekat antar-prop 10,6 m.
 - [x] **T2.12** Dua perbaikan: botol tidak hilang setelah dipungut (penanda `q.ambil`; `q.r=0` ternyata dibaca `cari()` sebagai nilai bawaan 3, jadi spot tetap bisa diambil berulang) dan balon percakapan diperbesar 1,75 → 2,9 unit dengan font 46 px.
   Accept: VERIFIED — `q.f()` dua kali → `ambil=true`, mesh hilang, botol dihitung 1; balon "Harga cabai naik lagi." terbaca jelas.
+- [x] **T2.13** **Editor peta**: mode dari layar judul atau tombol "Peta" saat bermain; 9 jenis dekorasi; tap untuk menaruh, mode Hapus, pan WASD, Ekspor JSON, simpan otomatis ke `hirup_peta`. Divalidasi `uraiPeta()` (jenis dikenal, koordinat wajar, maks 200).
+  Accept: VERIFIED di render — editor terbuka dari tombol, 12 tombol panel tampil, tap menaruh prop (4→5), `hirup_peta` tersimpan, pan kamera bergerak, 45 tes lolos. Panduan: `Documentation/MAP_EDITOR.md`.
 
 ## Sprint 3 — isi
 - [ ] **T3.1** Distrik kedua dari `.3mf` baru (Pasar Baru): data peta, builder, spot, transisi lewat halte.

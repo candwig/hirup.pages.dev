@@ -14,7 +14,7 @@ if (a < 0 || b < 0) {
 
 const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
   'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini',
-  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan'];
+  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT'];
 
 let D;
 try {
@@ -29,7 +29,7 @@ if (missing.length) {
   process.exit(1);
 }
 
-const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini, Q_PILIH, kualitas, profilAwal, upahKirim, mulaiKirim, serahKirim, ambilBotol, jualBotol, HARGA_BOTOL, BOTOL_MAKS, mintaTitip, serahTitip, TITIP, hargaLapak, beliLapak, rapikan } = D;
+const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini, Q_PILIH, kualitas, profilAwal, upahKirim, mulaiKirim, serahKirim, ambilBotol, jualBotol, HARGA_BOTOL, BOTOL_MAKS, mintaTitip, serahTitip, TITIP, hargaLapak, beliLapak, rapikan, uraiPeta, petaTeks, JENIS_EDIT } = D;
 
 let pass = 0;
 const fails = [];
@@ -475,6 +475,31 @@ t('rapikan: save lama tetap sah setelah field baru', () => {
   eq(lama.titip, null, 'titip tidak diisi');
   ok(sah(lama), 'setelah rapikan harus tetap sah');
   ok(sah(fresh()), 'fresh() harus sah');
+});
+
+// --- editor peta
+t('uraiPeta menolak data rusak', () => {
+  eq(uraiPeta(null), null, 'null harus null');
+  eq(uraiPeta(''), null, 'kosong harus null');
+  eq(uraiPeta('{bukan json'), null, 'json rusak harus null');
+  eq(uraiPeta('{"j":"tong"}'), null, 'bukan array harus null');
+  eq(uraiPeta('[]'), null, 'array kosong harus null');
+  eq(uraiPeta('[{"j":"naga","x":1,"z":2}]'), null, 'jenis tak dikenal harus null');
+  ok(JENIS_EDIT.includes('ronda') && JENIS_EDIT.includes('spanduk'), 'jenis wajib ada');
+});
+
+t('uraiPeta menyaring dan membatasi, petaTeks bolak-balik', () => {
+  const b = uraiPeta('[{"j":"tong","x":5,"z":6},{"j":"xxx","x":1,"z":1},{"j":"bak","x":"a","z":2},{"j":"bak","x":300,"z":0}]');
+  eq(b.length, 1, 'harus tersisa 1 entri sah');
+  eq(b[0].j, 'tong', 'jenis salah');
+  eq(b[0].x, 5, 'x salah');
+  const banyak = Array.from({ length: 300 }, () => ({ j: 'kursi', x: 1, z: 1 }));
+  eq(uraiPeta(JSON.stringify(banyak)).length, 200, 'harus dipotong 200');
+  const teks = petaTeks([{ j: 'gerobak', x: 12.3456, z: -7.89, g: {} }, { j: 'sampah', x: 1, z: 2 }]);
+  const balik = uraiPeta(teks);
+  eq(balik.length, 2, 'bolak-balik kehilangan entri');
+  eq(balik[0].x, 12.3, 'pembulatan x salah');
+  ok(!('g' in balik[0]), 'mesh tidak boleh ikut disimpan');
 });
 
 // --- hasil
