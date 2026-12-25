@@ -520,7 +520,7 @@ const NPC=[
 {n:'Teh Rina',c:0xd9534f,j:[jd(0,di(WT,1.3,0),'buka warung'),jd(20,di(PM,2.2,3),'jalan malam')],k:['Nasi telur masih anget.','Kalau lapar, mampir atuh.','Harga cabai naik lagi euy.']},
 {n:'Mang Ujang',c:0x3f7f4f,j:[jd(0,di(HALTE[1],0,2.4),'nunggu penumpang'),jd(11,di(WT,-1.4,0),'makan siang'),jd(13,di(HALTE[0],0,-2.4),'ngetem'),jd(18,di(PM,1,8),'cari cimol')],k:['Pagarsih mah rame terus.','Nyebrang Jamika hati-hati.','Besok masih ada, santai.']},
 {n:'Dinda',c:0xf2b134,j:[jd(0,di(CT,1.3,0),'nge-print tugas'),jd(12,di(MX,1.3,0),'jajan es krim'),jd(17,di(PM,0,-4),'muter pasar malam')],k:['Antrian print panjang euy.','Lagi ngejar deadline.','Kamu anak kos baru?']}];
-NPC.forEach(p=>{p.g=orang(p.c,0x444455);siluet(p.g,HANTU_NPC);label(p.n,0,2.6,0,p.g).scale.set(2,.5,1);p.cur=()=>p.j.filter(a=>S.min/60>=a[0]).pop()});
+NPC.forEach(p=>{p.g=orang(p.c,0x444455);siluet(p.g,HANTU_NPC);label(p.n,0,2.35,0,p.g).scale.set(1.25,.34,1);p.cur=()=>p.j.filter(a=>S.min/60>=a[0]).pop()});
 
 /* aksi */
 let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)}
@@ -590,7 +590,7 @@ const MASKER=(()=>{const c=document.createElement('canvas');c.width=464;c.height
 /* boleh dilalui pejalan: jalan atau gang, di luar jalur kendaraan */
 const jalanKaki=(x,z)=>{const i=Math.round((x+115)*2),j=Math.round((z+124)*2);return i>0&&j>0&&i<464&&j<488&&MASKER[(j*464+i)*4+3]>120&&Math.abs(x-jx0(z))>5&&Math.abs(z-zPG(x))>1.8&&bebas(x,z)};
 const BAJU=[0x8a9094,0xb4533b,0x3f7a52,0x4e7c9b,0x6b4a32,0xf2a03d,0x9b4f96,0xd9d6cc,0x2c5d9c,0xc8332b,0x5f8f7a,0xe8859a];
-const WARGA=Array.from({length:26},(_,i)=>{const g=orang(BAJU[i%BAJU.length],[0x2f3438,0x3b4a6b,0x5a4632][i%3]);g.traverse(o=>o.isMesh&&(o.castShadow=false));g.scale.setScalar(i%7===3?.68:acakD(.92,1.04));g.visible=false;return{g,a:0,v:acakD(.8,1.7),diam:0,fase:i}});
+const WARGA=Array.from({length:26},(_,i)=>{const g=orang(BAJU[i%BAJU.length],[0x2f3438,0x3b4a6b,0x5a4632][i%3]);g.traverse(o=>o.isMesh&&(o.castShadow=false));g.scale.setScalar(i%7===3?.53:.79*acakD(.88,.97));g.visible=false;return{g,a:0,v:acakD(.8,1.7),diam:0,fase:i}});
 function lahir(w,dekat){const p=me.position;for(let k=0;k<40;k++){const a=acakD(0,6.283),r=acakD(dekat,46),x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r;if(jalanKaki(x,z)){w.g.position.set(x,0,z);w.g.visible=true;
    /* arah awal: yang paling panjang bisa dijalani */
    let u=-1;for(let j=0;j<12;j++){const b=j*.524+acakD(0,.3);let n=0;while(n<12&&jalanKaki(x+Math.sin(b)*(n+1),z+Math.cos(b)*(n+1)))n++;if(n>u){u=n;w.a=b}}return}}}
