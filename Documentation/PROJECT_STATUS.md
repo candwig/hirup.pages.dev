@@ -37,7 +37,7 @@ Task sekarang: T1.1 — atau T0.1 untuk pemilik.
 - Browser uji PC: (belum dicatat)
 - Repo: `github.com/candwig/hirup.pages.dev` (publik), branch `main`
 - URL: **https://hirup-games.dwigunacandra7.workers.dev/** (Cloudflare Worker `hirup-games` + static assets, bukan Pages)
-- Deploy: `npx wrangler deploy` (wrangler 4.177.0) memakai `wrangler.jsonc`; `.assetsignore` menentukan apa yang diunggah. Belum terhubung ke Workers Builds, jadi `git push` belum menerbitkan situs.
+- Deploy: `git push` ke `main` → **Workers Builds** (check-run "Workers Builds: hirup-games", sukses per 25 Des). Manual: `npx wrangler deploy`. `.assetsignore` menentukan apa yang diunggah.
 
 ## Kenyataan hosting (diukur 25 Des 2026)
 | Hal | Hasil |
