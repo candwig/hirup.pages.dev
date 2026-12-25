@@ -1,0 +1,20 @@
+# Berkas yang TIDAK diunggah ke Worker.
+# Tanpa ini, seluruh folder ikut tersaji publik (dokumen, sumber peta, .git).
+.git
+**/.git
+.wrangler
+**/.wrangler
+**/*.md
+**/Documentation
+PLAN.md
+README.md
+AGENTS.md
+tools
+wrangler.jsonc
+.assetsignore
+.gitignore
+*.3mf
+gerobak.zip
+gerobak.png
+icon hirup.png
+Logo Hirup.png

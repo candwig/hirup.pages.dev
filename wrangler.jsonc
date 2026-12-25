@@ -1,0 +1,8 @@
+{
+  "name": "hirup-games",
+  "compatibility_date": "2026-12-25",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash"
+  }
+}

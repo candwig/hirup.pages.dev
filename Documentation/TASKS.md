@@ -29,7 +29,10 @@ Centang hanya kalau semua baris acceptance terpenuhi.
 - [x] **T1.6** Kredit peta tetap di layar judul game (`main.html`, fungsi `intro()`), dan ada di `kredit.html`.
   Accept: kredit terbaca sebelum pemain mulai; [H] terlihat di HP.
 - [x] **T1.7 [H]** Deploy → **https://hirup-games.dwigunacandra7.workers.dev/** (Worker `hirup-games`, static assets).
-  Accept: URL tercatat di `PROJECT_STATUS.md`; game jalan di URL itu. Terverifikasi 25 Des: `/` 200, `/main` 200 (193.505 byte), `manifest.json`/`sw.js`/`assets/*` 200 dengan MIME benar. Catatan: deploy manual, tidak terhubung ke Git.
+  Accept: URL tercatat di `PROJECT_STATUS.md`; game jalan di URL itu. Terverifikasi 25 Des: `/` 200, `/main` 200 (193.505 byte), `manifest.json`/`sw.js`/`assets/*` 200 dengan MIME benar. Deploy sekarang: `npx wrangler deploy`.
+
+- [ ] **T1.8 [H]** Hubungkan Workers Builds: dashboard → `hirup-games` → Settings → Build → Connect Git (`candwig/hirup.pages.dev`, branch `main`), build command kosong, deploy command `npx wrangler deploy`.
+  Accept: commit baru ke `main` langsung tampil di situs tanpa `wrangler deploy` manual.
 
 ## Sprint 2 — kualitas web
 - [ ] **T2.1** Profil kualitas Low/Medium/High: `devicePixelRatio` maks 1 / 1.5 / 2, refleksi (`renderPantul`), kabut (`KABUT_ON`), jumlah NPC, kepadatan lalu lintas. Pilihan di menu + diingat di `localStorage` (kunci terpisah dari save).

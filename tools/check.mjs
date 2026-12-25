@@ -342,6 +342,21 @@ t('setiap halaman punya favicon', () => {
   }
 });
 
+// --- deploy: konfigurasi Worker tidak boleh mengunggah dokumen atau sumber
+t('wrangler.jsonc menunjuk Worker dan folder yang benar', () => {
+  const c = JSON.parse(readFileSync(new URL('wrangler.jsonc', ROOT), 'utf8'));
+  eq(c.name, 'hirup-games', 'nama worker');
+  eq(c.assets && c.assets.directory, '.', 'assets.directory');
+  ok(c.compatibility_date, 'compatibility_date kosong');
+});
+
+t('.assetsignore menutup dokumen, .git, dan .wrangler', () => {
+  const ig = readFileSync(new URL('.assetsignore', ROOT), 'utf8');
+  for (const p of ['.git', '.wrangler', '**/*.md', '**/Documentation', 'wrangler.jsonc', '*.3mf', 'gerobak.zip']) {
+    ok(ig.includes(p), '.assetsignore tidak memuat ' + p);
+  }
+});
+
 // --- hasil
 if (fails.length) {
   console.error('GAGAL ' + fails.length + '/' + (pass + fails.length));

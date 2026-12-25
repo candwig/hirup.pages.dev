@@ -6,10 +6,11 @@
 | W-02 | three.js tetap r128 (2021). Tidak di-upgrade selama dokumentasi dan MVP; upgrade = task sendiri dengan uji ulang seluruh shader | Decided |
 | W-03 | Aturan domain tinggal di blok `/*DOMAIN*/` dalam `main.html`; tes memotong blok itu, tidak menyalin kode | Decided |
 | W-04 | Save di `localStorage`. Tanpa backend, tanpa cloud save, tanpa akun | Decided |
-| W-05 | Distribusi: Cloudflare Worker `hirup-games` → `https://hirup-games.dwigunacandra7.workers.dev/`, deploy manual dari dashboard (tanpa integrasi Git). Domain sendiri nanti = custom domain di Worker yang sama | Decided |
+| W-05 | Distribusi: Cloudflare Worker `hirup-games` → `https://hirup-games.dwigunacandra7.workers.dev/`. Deploy dengan `npx wrangler deploy` memakai `wrangler.jsonc`. Domain sendiri nanti = custom domain di Worker yang sama | Decided |
 | W-06 | Tanpa IAP dan tanpa iklan di MVP | Decided |
 | W-07 | Halaman depan + devlog + kredit = HTML statis + `assets/site.css`, tanpa generator | Decided |
 | W-08 | Game di `main.html`; halaman depan di `index.html` dan tidak memuat canvas game | Decided |
+| W-17 | `.assetsignore` wajib: hanya halaman situs + `assets/` yang diunggah. Dokumen, `.3mf`, PNG sumber, `.git`, `.wrangler` tidak boleh tersaji publik | Decided |
 | W-09 | Data peta (`PAGARSIH`) tetap inline. Pindah ke `assets/*.js` hanya kalau editor mulai lambat | Decided |
 | W-10 | Data peta dari OpenStreetMap wajib mencantumkan "© OpenStreetMap contributors (ODbL), Map2Model" di layar judul dan halaman kredit | Decided |
 | W-11 | Tidak ada death, tidak ada game over. Kesalahan finansial selalu punya jalan pulih (gig, hutang sewa) | Decided |

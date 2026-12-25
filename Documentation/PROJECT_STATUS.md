@@ -37,7 +37,7 @@ Task sekarang: T1.1 — atau T0.1 untuk pemilik.
 - Browser uji PC: (belum dicatat)
 - Repo: `github.com/candwig/hirup.pages.dev` (publik), branch `main`
 - URL: **https://hirup-games.dwigunacandra7.workers.dev/** (Cloudflare Worker `hirup-games` + static assets, bukan Pages)
-- Deploy: manual/dashboard, **tidak** terhubung ke Git (GitHub deployments kosong). Push ke GitHub tidak mengubah situs.
+- Deploy: `npx wrangler deploy` (wrangler 4.177.0) memakai `wrangler.jsonc`; `.assetsignore` menentukan apa yang diunggah. Belum terhubung ke Workers Builds, jadi `git push` belum menerbitkan situs.
 
 ## Kenyataan hosting (diukur 25 Des 2026)
 | Hal | Hasil |
@@ -49,7 +49,9 @@ Task sekarang: T1.1 — atau T0.1 untuk pemilik.
 | `/manifest.json`, `/sw.js`, semua `/assets/*` | 200, MIME benar (`application/json`, `text/javascript`, `image/png`, `text/css`) |
 | `/tidak-ada` | 404 |
 | `/.git/config` | 404 (tidak terunggah) |
-| `/PLAN.md`, `/Documentation/*.md` | **200 — dokumen internal ikut terbuka** (sama dengan repo publik, jadi tidak ada rahasia, tapi ketahuan) |
+| `/PLAN.md`, `/README.md`, `/Documentation/*.md`, `/tools/check.mjs`, `/wrangler.jsonc`, `/.assetsignore` | **404** sejak `.assetsignore` dipasang 25 Des |
+| `/gerobak.zip`, `/icon hirup.png`, `/*.3mf` | 404 (sumber tidak diunggah) |
+| `/.wrangler/tmp/no-op-worker.js` | sempat **200** pada deploy pertama (wrangler mengunggah folder sementaranya sendiri), lalu 404 setelah pola `.wrangler` ditambahkan. Penyebab: `assets.directory: "."` |
 
 Penyebab 307: Worker static assets memakai `html_handling: auto-trailing-slash` (default Cloudflare). Artinya URL kanonis tanpa `.html`. Jangan "memperbaiki" tautan menjadi tanpa `.html`: lokal (`python -m http.server`, `file://`) tidak bisa me-rewrite, jadi tautan `.html` yang sekarang adalah pilihan yang jalan di dua tempat.
 

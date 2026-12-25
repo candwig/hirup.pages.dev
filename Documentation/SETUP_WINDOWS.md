@@ -35,16 +35,29 @@ Kenapa lewat server, bukan dobel-klik file: service worker dan PWA hanya jalan d
 3. Chrome HP: `chrome://inspect` di PC untuk lihat console (perlu USB debugging) — atau `chrome://inspect/#devices` lewat USB.
 4. Catat model, RAM, versi Android/iOS, hasil FPS di `PROJECT_STATUS.md`.
 
-## 5. Deploy (Cloudflare Worker, bukan Pages)
-Situs hidup di **https://hirup-games.dwigunacandra7.workers.dev/** — Worker `hirup-games` yang melayani berkas statis dari folder ini.
+## 5. Deploy (Cloudflare Worker `hirup-games`)
+Situs hidup di **https://hirup-games.dwigunacandra7.workers.dev/** — Worker yang melayani berkas statis dari folder ini.
 
-Yang terukur:
-- Deploy dilakukan manual dari dashboard. **Tidak** ada integrasi Git: GitHub tidak punya deployment/check untuk repo ini, jadi `git push` tidak mengubah situs. Setiap rilis = unggah ulang dari dashboard.
-- Worker memakai `html_handling: auto-trailing-slash` (default), jadi `/main.html` dibalas `307` ke `/main`, dan `/devlog/index.html` ke `/devlog/`. Itu normal di sini; tautan `.html` sengaja dipertahankan supaya juga jalan saat dibuka lokal.
-- Kalau suatu saat pindah ke `wrangler`, setel: `[assets] directory = "."`, `html_handling = "none"` hanya kalau kamu juga memastikan `/` tetap menyajikan `index.html` (dengan `none`, folder index tidak lagi otomatis — jangan asal ganti).
-- Setelah setiap deploy: naikkan `CACHE` di `sw.js` (`hirup-v1` → `hirup-v2`), kalau tidak pengunjung lama tetap memakai berkas dari cache.
+**Cara deploy sekarang (satu perintah):**
+```
+npx wrangler deploy
+```
+Konfigurasi ada di `wrangler.jsonc` (name, compatibility_date, `assets.directory: "."`, `html_handling: auto-trailing-slash`).
 
-Domain sendiri nanti: tambahkan custom domain di Worker, tanpa perubahan kode.
+**`.assetsignore` wajib ada.** Folder ini berisi dokumen, `.3mf`, PNG sumber, `.git`, dan `.wrangler` (tempat sementara wrangler sendiri). Tanpa ignore itu, semuanya ikut terunggah dan bisa dibuka siapa pun — sudah pernah terjadi: `/.wrangler/tmp/...` sempat 200 sebelum polanya ditambahkan. Jangan hapus berkas ini.
+
+Sesudah deploy, cek cepat:
+```
+for u in / /main /manifest.json /sw.js /assets/three.min.js /PLAN.md /Documentation/PROJECT_STATUS.md; do
+  printf "%-40s %s\n" "$u" "$(curl -s -o /dev/null -w '%{http_code}' https://hirup-games.dwigunacandra7.workers.dev$u)"; done
+```
+Harapan: yang pertama 200, dua terakhir **404**.
+
+**Naikkan `CACHE` di `sw.js`** (`hirup-v1` → `hirup-v2`) hanya kalau ada berkas yang di-cache berubah. Kalau tidak, pengunjung lama tetap memakai versi dari cache.
+
+**Push-to-deploy (opsional, sekali setel):** Cloudflare Dashboard → Workers & Pages → `hirup-games` → Settings → Build → Connect Git (`candwig/hirup.pages.dev`, branch `main`), build command kosong, deploy command `npx wrangler deploy`. Setelah itu `git push` langsung menerbitkan situs.
+
+Domain sendiri nanti: custom domain di Worker yang sama, tanpa perubahan kode.
 
 ## Kebiasaan aman
 - Satu sesi = satu task.
