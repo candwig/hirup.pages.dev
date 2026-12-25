@@ -69,6 +69,15 @@ Syarat: energi > 0 dan jatah hari itu belum habis. Kolom "total" = biaya eksplis
 | **Titipan NPC** | Satu titipan aktif. NPC minta 1 barang; bayaran saat barang diserahkan (diambil dari tas) | Bu Euis mie instan Rp6.000 · Teh Rina es teh Rp4.000 · Mang Ujang cimol Rp5.000 · Dinda es krim Rp6.000 |
 | **Lapak dadakan** | Muncul di 1 dari 4 titik, pindah tiap hari (`day % 4`); menjual 2 barang bergilir | Harga **80%** dari tabel `ITEM`, dibulatkan ke 500, minimal Rp500 |
 
+## Ambience (tidak memengaruhi ekonomi)
+| Hal | Angka |
+|---|---|
+| Balon percakapan warga | 15 kalimat, muncul hanya saat warga berhenti, tampil 3,5 detik |
+| Pedagang bakso keliling | 1,05 m/s, memutari Pagarsih (x −100…100), teriak tiap 16 detik selama 4,2 detik |
+| Keramaian | warga jalanan 3–26 orang menurut jam (sudah ada); 4 pengunjung pasar malam hanya 17.00–22.00 |
+
+Catatan: ambience **tidak boleh** menyentuh uang, waktu, atau kebutuhan. Kalau suatu saat memberi efek (misal bakso bisa dibeli), itu masuk `GAME_BALANCE` sebagai ekonomi, bukan di sini.
+
 ## Sewa
 - Rp140.000 dipotong pada 00:00 hari **8**, lalu tiap 7 hari (15, 22, 29, …).
 - Saldo kurang: tidak ada potongan, `hutang += 140.000`, peringatan muncul.

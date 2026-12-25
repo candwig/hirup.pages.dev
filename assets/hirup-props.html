@@ -100,6 +100,282 @@ const props={
   rod(g,[-.05,.32,.15],[-.7,.3,.17],.04,steel);
 }};
 
+// ---------- batch 2 ----------
+const label=(text,bg,fg='#fff')=>mat(tex(bg,g=>{g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';const L=text.split('|');g.font='bold '+Math.min(64,400/Math.max(...L.map(s=>s.length)))+'px sans-serif';L.forEach((s,i)=>g.fillText(s,128,128+(i-(L.length-1)/2)*66));}),.7);
+const flat=(c,r=.6,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,side:THREE.DoubleSide});
+const putih=flat('#f4f1e8'),kuning=flat('#f2b51d'),oranye=flat('#c9822f',.9),coklat=flat('#8a3b14',.25),tempe=flat('#d9a441',.9);
+const ball=(r,a=12,b=8)=>new THREE.SphereGeometry(r,a,b);
+const dome=(r,cut=.5)=>new THREE.SphereGeometry(r,20,10,0,Math.PI*2,0,Math.PI*cut);
+const ring=(r,t)=>new THREE.TorusGeometry(r,t,8,24);
+const H=Math.PI/2;
+function legs(g,w,d,h,r,m){for(const x of[-w,w])for(const z of[-d,d])rod(g,[x,0,z],[x,h,z],r,m);}
+
+Object.assign(props,{
+'Lemari'(g){
+  add(g,box(.9,1.7,.5),wood,0,.9,0);add(g,box(.96,.06,.55),wood,0,1.78,0);
+  for(const x of[-.22,.22]){add(g,box(.42,1.3,.03),wood,x,1.05,.26);add(g,box(.03,.14,.03),steel,x*.2,1.05,.29);}
+  add(g,box(.82,.26,.03),wood,0,.22,.26);add(g,box(.2,.03,.03),steel,0,.22,.29);
+  legs(g,.4,.2,.06,.03,black);
+},
+'Kipas Angin'(g){
+  add(g,cyl(.2,.23,.05,24),blue,0,.025,0);rod(g,[0,.05,0],[0,.9,0],.022,steel);
+  add(g,cyl(.09,.09,.16),blue,0,.97,-.04,H);
+  for(let i=0;i<3;i++){const h=new THREE.Group();h.position.set(0,.97,.07);h.rotation.z=i*H*4/3;g.add(h);const b=add(h,ball(.09),air,0,.1,0);b.scale.set(.75,1.15,.08);}
+  for(const z of[.03,.12])for(const r of[.08,.15,.22])add(g,ring(r,.004),steel,0,.97,z);
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;for(const z of[.03,.12])rod(g,[0,.97,z],[Math.cos(a)*.22,.97+Math.sin(a)*.22,z],.003,steel);}
+  add(g,ring(.22,.008),blue,0,.97,.075);add(g,cyl(.04,.04,.03),blue,0,.97,.13,H);
+},
+'Kompor Gas'(g){
+  add(g,box(.7,.1,.36),steel,0,.1,0);legs(g,.3,.14,.06,.018,black);
+  for(const x of[-.17,.17]){add(g,cyl(.07,.07,.03),black,x,.165,0);add(g,ring(.12,.01),black,x,.19,0,H);
+    for(let i=0;i<4;i++){const a=i*H;rod(g,[x+Math.cos(a)*.06,.19,Math.sin(a)*.06],[x+Math.cos(a)*.14,.19,Math.sin(a)*.14],.008,black);}
+    add(g,cyl(.03,.03,.04),black,x,.1,.2,H);}
+},
+'Ember'(g){
+  add(g,new THREE.CylinderGeometry(.19,.14,.3,24,1,true),flat('#2f7fc4',.4),0,.15,0);add(g,cyl(.14,.14,.01,24),blue,0,.01,0);
+  add(g,ring(.19,.012),blue,0,.3,0,H);add(g,cyl(.175,.175,.005,24),air,0,.22,0);
+  add(g,new THREE.TorusGeometry(.19,.006,6,24,Math.PI),steel,0,.29,0,-.6);
+  add(g,cyl(.07,.055,.09,16),red,.3,.045,.08);rod(g,[.35,.08,.09],[.46,.1,.12],.012,red);
+},
+'Jemuran'(g){
+  for(const x of[-.6,.6]){rod(g,[x,0,-.3],[x,1,0],.015,steel);rod(g,[x,0,.3],[x,1,0],.015,steel);}
+  for(const [y,z] of[[1,0],[.7,-.09],[.7,.09]])rod(g,[-.62,y,z],[.62,y,z],.01,steel);
+  [[-.38,red,.45],[-.02,kain,.55],[.36,blue,.35]].forEach(([x,m,h])=>add(g,box(.3,h,.03),m,x,1.01-h/2,0));
+},
+'Rice Cooker'(g){
+  add(g,cyl(.17,.15,.22,24),putih,0,.12,0);add(g,dome(.172),putih,0,.23,0).scale.y=.45;
+  add(g,ring(.17,.008),steel,0,.23,0,H);add(g,box(.1,.1,.02),black,0,.12,.165);
+  add(g,ball(.012),red,0,.14,.18);add(g,box(.08,.025,.06),black,0,.315,0);
+},
+'Amplop Tagihan'(g){
+  add(g,box(.3,.012,.19,.003),cream,0,.008,0);
+  for(const s of[-1,1])rod(g,[s*.147,.016,-.092],[0,.016,.01],.002,oranye);
+  add(g,new THREE.PlaneGeometry(.14,.07),label('TAGIHAN|KOS','#fff','#b32620'),0,.0175,.04,-H);
+},
+'Celengan Ayam'(g){
+  const m=flat('#d8492f',.35);
+  add(g,ball(.14,20,14),m,0,.14,0).scale.set(1.2,.95,.95);add(g,ball(.075),m,.15,.27,0);
+  add(g,new THREE.ConeGeometry(.025,.06,10),kuning,.235,.265,0,0,0,-H);
+  for(let i=0;i<3;i++)add(g,ball(.022),kuning,.12+i*.03,.345,0);
+  for(const z of[-.06,.06])add(g,ball(.01),black,.2,.29,z*.8);
+  add(g,new THREE.ConeGeometry(.08,.18,10),m,-.18,.22,0,0,0,.9);add(g,box(.08,.01,.014),black,-.02,.273,0);
+},
+'Piring Nasi'(g){
+  add(g,cyl(.16,.11,.025,28),putih,0,.015,0);add(g,ring(.158,.006),blue,0,.028,0,H);
+  add(g,dome(.07),putih,-.04,.03,-.01).scale.y=.8;
+  add(g,box(.07,.025,.05),tempe,.06,.04,-.04,0,.4);add(g,box(.06,.035,.055,.02),coklat,.06,.045,.05,0,-.3);
+  for(let i=0;i<4;i++)add(g,cyl(.022,.022,.006),green,-.02+i*.022,.033+i*.004,.085);
+  rod(g,[.2,.008,-.12],[.2,.008,.1],.006,steel);add(g,ball(.025),steel,.2,.008,.11).scale.set(1,.3,1.4);
+},
+'Mi Instan'(g){
+  add(g,new THREE.CylinderGeometry(.13,.08,.1,28,1,true),putih,0,.05,0);add(g,cyl(.08,.08,.008),putih,0,.005,0);
+  add(g,cyl(.118,.118,.008,28),tempe,0,.075,0);
+  for(let i=0;i<14;i++)add(g,ring(.02+rnd()*.035,.006),kuning,(rnd()-.5)*.09,.083+rnd()*.01,(rnd()-.5)*.09,H+(rnd()-.5)*.3);
+  add(g,ball(.04),putih,.04,.095,.02).scale.y=.45;add(g,ball(.018),kuning,.04,.11,.02);
+  for(const z of[-.02,.01])rod(g,[-.14,.12,z],[.16,.11,z-.05],.005,wood);
+  add(g,box(.13,.02,.09),label('MI|GORENG','#c8362d'),-.22,.01,.07,0,.5);
+},
+'Es Teh'(g){
+  add(g,new THREE.CylinderGeometry(.052,.04,.15,20,1,true),kaca,0,.075,0);
+  add(g,cyl(.046,.039,.11,20),new THREE.MeshStandardMaterial({color:'#a8480f',transparent:true,opacity:.8,roughness:.1}),0,.058,0);
+  for(const [x,z,a] of[[-.015,.008,.3],[.018,-.012,.9],[.004,.02,1.6]])add(g,box(.028,.028,.028,.006),kaca,x,.12,z,a,a);
+  rod(g,[-.01,.02,0],[.055,.22,0],.005,red);
+},
+'Gorengan'(g){
+  add(g,cyl(.22,.19,.03,28),wood,0,.015,0);add(g,cyl(.17,.17,.004,28),cream,0,.033,0);
+  for(let i=0;i<9;i++){const a=i*2.4,r=i<6?.1:.04,y=i<6?.055:.095,x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if(i%3===0)add(g,box(.09,.028,.065,.012),tempe,x,y,z,0,a);
+    else if(i%3===1)add(g,ball(.042,9,6),oranye,x,y,z).scale.set(1,.65,1.2);
+    else add(g,new THREE.CapsuleGeometry(.024,.07,3,8),oranye,x,y,z,H,0,a);}
+  for(let i=0;i<4;i++)add(g,new THREE.ConeGeometry(.008,.07,6),green,.17,.04,-.03+i*.02,H,0,H+.2*i);
+},
+'Etalase Warteg'(g){
+  add(g,box(1.6,.8,.55),blue,0,.4,0);add(g,box(1.66,.05,.62),wood,0,.825,0);
+  add(g,box(1.0,.22,.02),label('WARTEG|BAHARI','#f4e3b2','#b32620'),0,.45,.285);
+  for(const x of[-.78,.78])for(const z of[-.24,.24])rod(g,[x,.85,z],[x,1.45,z],.015,steel);
+  add(g,box(1.6,.55,.01),kaca,0,1.15,.245);add(g,box(1.6,.02,.5),kaca,0,1.13,0);add(g,box(1.62,.04,.52),steel,0,1.45,0);
+  const food=[tempe,coklat,green,oranye,red,kuning];
+  for(const [y,n] of[[.87,0],[1.16,3]])for(let i=0;i<4;i++){const x=-.57+i*.38;add(g,box(.32,.04,.3),steel,x,y,0);
+    for(let k=0;k<7;k++)add(g,ball(.045,8,6),food[(i+n)%6],x-.09+(k%4)*.06,y+.035+(k>3?.03:0),(k>3?.04:-.05)).scale.y=.6;}
+},
+'Tas Ojol'(g){
+  add(g,box(.45,.45,.4,.07),green,0,.245,0);add(g,box(.47,.07,.42,.03),black,0,.44,0);
+  add(g,box(.3,.14,.01),label('ANTAR|KILAT','#f4f1e8','#1f6b3c'),0,.23,.203);
+  for(const x of[-.14,.14])add(g,new THREE.TorusGeometry(.15,.018,6,16,Math.PI),black,x,.25,-.2,0,H);
+  add(g,new THREE.TorusGeometry(.07,.012,6,16,Math.PI),black,0,.47,0);
+},
+'Helm'(g){
+  add(g,dome(.16,.62),red,0,.15,0);add(g,ring(.149,.012),black,0,.09,0,H);
+  add(g,new THREE.SphereGeometry(.166,20,8,Math.PI*.15,Math.PI*.7,Math.PI*.36,Math.PI*.22),flat('#1b2a33',.1,.6),0,.15,0);
+  add(g,ring(.161,.006),putih,0,.19,0,H).scale.set(.96,.96,1);
+  for(const x of[-.16,.16])add(g,cyl(.022,.022,.015),steel,x,.17,.01,0,0,H);
+},
+'Laptop'(g){
+  add(g,box(.36,.02,.25,.006),steel,0,.012,0);
+  for(let r=0;r<4;r++)for(let c=0;c<11;c++)add(g,new THREE.BoxGeometry(.024,.004,.024),black,-.145+c*.029,.024,-.085+r*.029);
+  add(g,box(.09,.002,.055),black,0,.023,.075);
+  const s=new THREE.Group();s.position.set(0,.022,-.122);s.rotation.x=-.3;g.add(s);
+  add(s,box(.36,.24,.012,.004),steel,0,.12,0);add(s,new THREE.PlaneGeometry(.33,.21),label('LAMARAN|TERKIRIM','#1f4e79'),0,.12,.0075);
+},
+'HP Retak'(g){
+  const scr=mat(tex('#16232e',c=>{c.strokeStyle='#dfefff';for(let i=0;i<14;i++){c.lineWidth=rnd()*2+.5;let x=170,y=70;const a=i*.45;c.beginPath();c.moveTo(x,y);for(let k=0;k<5;k++){x+=Math.cos(a)*40+rnd()*16-8;y+=Math.sin(a)*40+rnd()*16-8;c.lineTo(x,y);}c.stroke();}}),.15);
+  add(g,box(.078,.012,.158,.005),black,0,.007,0);add(g,new THREE.PlaneGeometry(.07,.146),scr,0,.0135,0,-H);
+},
+'Kardus Paket'(g){
+  const k=mat(tex('#b98a55'),.95);
+  const dus=(w,h,d,x,y,ry)=>{const s=new THREE.Group();s.position.set(x,y,0);s.rotation.y=ry;g.add(s);add(s,box(w,h,d,.008),k,0,h/2,0);add(s,box(w+.004,.004,.07,.001),tempe,0,h,0);add(s,new THREE.PlaneGeometry(.15,.09),label('PAKET|COD','#fff','#222'),0,h/2,d/2+.002);};
+  dus(.45,.28,.34,0,0,0);dus(.3,.2,.26,.03,.28,.35);
+},
+'Nampan'(g){
+  add(g,box(.46,.015,.32,.006),steel,0,.008,0);
+  for(const z of[-.16,.16])add(g,box(.46,.035,.015),steel,0,.025,z);
+  for(const x of[-.23,.23])add(g,box(.015,.035,.32),steel,x,.025,0);
+  for(const [x,z] of[[-.11,-.05],[0,.06],[.12,-.04]]){add(g,new THREE.CylinderGeometry(.038,.03,.1,16,1,true),kaca,x,.066,z);add(g,cyl(.033,.029,.065,16),coklat,x,.05,z);}
+},
+'Angkot'(g){
+  const h=paint('#3d9a46',.35);
+  add(g,box(3.4,.7,1.6,.15),h,0,.75,0);add(g,box(2.9,.7,1.55,.2),h,-.2,1.4,0);
+  add(g,box(2.92,.1,1.57,.04),kuning,-.2,1.12,0);
+  const gl=flat('#22343f',.1,.5);
+  for(const z of[-.782,.782]){for(const x of[-1.25,-.55,.15])add(g,box(.6,.36,.02),gl,x,1.45,z);add(g,box(.4,.36,.02),gl,.95,1.45,z);}
+  add(g,box(.02,.42,1.35),gl,1.26,1.45,0);add(g,box(.02,.34,1.1),gl,-1.66,1.45,0);
+  add(g,box(.02,.85,.62),black,-.25,.95,.8,0,H);
+  add(g,new THREE.PlaneGeometry(1.5,.24),label('KALAPA - DAGO','#f2b51d','#111'),-.2,.82,.806);
+  add(g,box(.1,.18,1.0),label('DAGO','#fff','#111'),.9,1.84,0);
+  for(const x of[-1.15,1.15])for(const z of[-.75,.75]){add(g,cyl(.34,.34,.22,20),black,x,.34,z,H);add(g,cyl(.16,.16,.24,16),steel,x,.34,z,H);}
+  for(const z of[-.55,.55]){add(g,box(.03,.14,.22),putih,1.71,.82,z);add(g,box(.03,.14,.16),red,-1.71,.82,z);}
+  for(const x of[-1.73,1.73])add(g,box(.1,.14,1.62),black,x,.48,0);
+},
+'Halte'(g){
+  add(g,box(3,.15,1.4),concrete,0,.075,0);
+  for(const x of[-1.35,1.35])for(const z of[-.55,.55])rod(g,[x,.15,z],[x,2.4,z],.04,steel);
+  add(g,box(3.2,.08,1.6),blue,0,2.45,0,.06);add(g,box(2.2,.3,.04),label('HALTE DAGO','#1f4e79'),0,2.18,.6);
+  add(g,box(2.4,.06,.4),wood,0,.6,-.3);add(g,box(2.4,.3,.05),wood,0,.95,-.52);
+  for(const x of[-1.05,1.05])add(g,box(.08,.45,.35),steel,x,.37,-.3);
+},
+'Pos Ronda'(g){
+  for(const x of[-.9,.9])for(const z of[-.7,.7])rod(g,[x,0,z],[x,2.1,z],.06,wood);
+  add(g,box(1.95,.1,1.55),wood,0,.55,0);
+  add(g,box(1.85,.55,.05),wood,0,.88,-.7);for(const x of[-.9,.9])add(g,box(.05,.55,1.4),wood,x,.88,0);
+  for(const s of[-1,1])add(g,box(2.3,.07,1.05),red,0,2.34,s*.46,s*.5);
+  add(g,box(1.3,.26,.04),label('POS RONDA|RW 05','#f4e3b2','#222'),0,1.9,.73);
+  rod(g,[1.1,1.9,.7],[1.1,1.8,.7],.008,black);add(g,cyl(.07,.07,.5,14),wood,1.1,1.55,.7);add(g,box(.02,.32,.04),black,1.1,1.55,.77);
+},
+'Spanduk'(g){
+  for(const x of[-1.3,1.3])rod(g,[x,0,0],[x,2.2,0],.035,wood);
+  const geo=new THREE.PlaneGeometry(2.3,.7,30,6),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*4)*.05);geo.computeVertexNormals();
+  const m=label('TERIMA KOS PUTRA|HUB. IBU KOS','#f4e3b2','#b32620');m.side=THREE.DoubleSide;add(g,geo,m,0,1.7,0);
+  for(const x of[-1.15,1.15])for(const y of[1.38,2.02])rod(g,[x,y,0],[x*1.13,y,0],.006,black);
+},
+'Pot Tanaman'(g){
+  const t=mat(tex('#b4603a'),.95);
+  add(g,cyl(.22,.15,.34,20),t,0,.17,0);add(g,ring(.22,.025),t,0,.34,0,H);add(g,cyl(.2,.2,.01),coklat,0,.335,0);
+  const d=flat('#2f7d3a',.7);
+  for(let i=0;i<22;i++){const a=i*2.4,r=.05+rnd()*.18,y=.48+rnd()*.34;rod(g,[0,.34,0],[Math.cos(a)*r,y,Math.sin(a)*r],.006,green);add(g,ball(.08,8,6),d,Math.cos(a)*r,y,Math.sin(a)*r,rnd(),-a,.4).scale.set(1,.18,.55);}
+},
+'Polisi Tidur'(g){
+  for(let i=0;i<8;i++)add(g,new THREE.CylinderGeometry(.22,.22,.4,16,1,false,0,Math.PI),i%2?kuning:black,-1.4+i*.4,0,0,0,0,H).scale.x=.45;
+}
+});
+
+// ---------- batch 3: eksterior ----------
+const kresek=flat('#1d2023',.35),daun=flat('#2f7d3a',.7),daun2=flat('#5a9a35',.7),kering=flat('#9a6a2c',.9),tanah=flat('#5b4636',1);
+const bata=mat(tex('#a8a29a',g=>{for(let y=0;y<8;y++)for(let x=-1;x<5;x++){g.fillStyle=rnd()<.5?'#b5543a':'#a04a33';g.fillRect(x*64+(y%2)*32+2,y*32+2,60,28);}}),.95);
+function kantong(g,x,z,s,m=kresek){const geo=new THREE.IcosahedronGeometry(.25,1),p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){const v=new THREE.Vector3().fromBufferAttribute(p,i),k=1+.1*Math.sin(v.x*31+v.y*17+v.z*23);p.setXYZ(i,v.x*k,v.y*k,v.z*k);}
+  geo.computeVertexNormals();add(g,geo,m,x,.2*s,z).scale.set(s,s*.85,s);add(g,new THREE.ConeGeometry(.07*s,.12*s,7),m,x,.43*s,z,Math.PI,0,0);}
+function botol(g,x,z,ry){add(g,cyl(.033,.033,.17,12),air,x,.033,z,H,0,ry);const c=Math.cos(ry),s=Math.sin(ry);add(g,cyl(.014,.014,.03,10),blue,x-s*.1,.033,z+c*.1,H,0,ry);}
+const kaleng=(g,x,z,m,ry)=>add(g,cyl(.033,.033,.11,12),m,x,.033,z,H,0,ry);
+function serak(g,n,r){for(let i=0;i<n;i++){const a=rnd()*7,d=Math.sqrt(rnd())*r,x=Math.cos(a)*d,z=Math.sin(a)*d,t=i%5;
+  if(t===0)botol(g,x,z,rnd()*6);else if(t===1)kaleng(g,x,z,rnd()<.5?red:steel,rnd()*6);
+  else if(t===2)add(g,new THREE.IcosahedronGeometry(.045,0),putih,x,.035,z,rnd(),rnd(),0);
+  else if(t===3)add(g,box(.14,.006,.1,.001),[red,kuning,blue,cream][i%4],x,.006+i*.0002,z,0,rnd()*6);
+  else add(g,ball(.06,7,5),kering,x,.008,z,0,rnd()*6).scale.set(1.3,.08,.6);}}
+
+Object.assign(props,{
+'Kantong Sampah'(g){kantong(g,0,0,1.1);kantong(g,.4,.08,.85);kantong(g,.15,.36,.7,flat('#e8e8e0',.4));},
+'Sampah Berserakan'(g){serak(g,45,.9);},
+'Tumpukan Sampah'(g){
+  [[0,0,1.3],[.45,.1,1],[-.45,.15,1.05],[.1,-.4,.9],[.15,.4,.75]].forEach(([x,z,s],i)=>kantong(g,x,z,s,i%3===2?flat('#31543c',.5):kresek));
+  add(g,box(.5,.03,.4),mat(tex('#b98a55'),.95),-.3,.16,.45,-.5,.4);add(g,ring(.22,.07),black,.62,.24,.35,-.4,.5);serak(g,30,1.15);
+},
+'Bak Sampah Beton'(g){
+  add(g,box(1.3,.08,.9),concrete,0,.04,0);add(g,box(1.3,.75,.1),concrete,0,.42,-.4);
+  for(const x of[-.6,.6])add(g,box(.1,.75,.9),concrete,x,.42,0);add(g,box(1.3,.45,.1),concrete,0,.27,.4);
+  kantong(g,-.25,-.05,1.2);kantong(g,.25,.02,1.1);
+  add(g,new THREE.PlaneGeometry(.95,.3),label('DILARANG BUANG|SAMPAH SEMBARANG','#f4f1e8','#b32620'),0,.29,.452);
+},
+'Tong Pilah'(g){
+  [['ORGANIK','#2f8f4a'],['ANORGANIK','#d9a400'],['B3','#c8362d']].forEach(([t,c],i)=>{const x=(i-1)*.55,m=paint(c,.4);
+    add(g,box(.42,.65,.4,.05),m,x,.5,0);add(g,box(.46,.09,.44,.03),m,x,.87,0);add(g,new THREE.PlaneGeometry(.34,.17),label(t,c),x,.55,.202);rod(g,[x,0,0],[x,.2,0],.03,steel);});
+  rod(g,[-.8,.1,-.22],[.8,.1,-.22],.025,steel);
+},
+'Gerobak Sampah'(g){
+  const m=paint('#d9a400');
+  add(g,box(1.3,.06,.8),m,0,.45,0);for(const z of[-.4,.4])add(g,box(1.3,.55,.05),m,0,.73,z);for(const x of[-.65,.65])add(g,box(.05,.55,.8),m,x,.73,0);
+  for(const z of[-.48,.48])wheel(g,.1,.36,z,.3);
+  for(const z of[-.3,.3])rod(g,[-.65,.7,z],[-1.2,.85,z],.025,steel);rod(g,[-1.2,.85,-.3],[-1.2,.85,.3],.025,steel);rod(g,[-.55,.45,0],[-.55,0,0],.03,steel);
+  kantong(g,-.25,0,1);const t=new THREE.Group();t.position.y=.55;g.add(t);kantong(t,.25,.05,1.15);kantong(t,-.1,.12,.8,daun);
+},
+'Drum Bekas'(g){
+  [[0,0,paint('#2f6fb0')],[.62,.1,paint('#8d4a2b',.8)]].forEach(([x,z,m])=>{add(g,cyl(.29,.29,.88,24),m,x,.44,z);for(const y of[.01,.29,.59,.87])add(g,ring(.29,.012),steel,x,y,z,H);add(g,cyl(.04,.04,.02),black,x+.14,.89,z);});
+},
+'Ban Bekas'(g){
+  for(let i=0;i<3;i++)add(g,ring(.27,.09),black,i*.03,.09+i*.17,0,H);
+  add(g,ring(.27,.09),black,.5,.34,.05,0,-.4,0);
+},
+'Tumpukan Bata'(g){
+  const m=mat(tex('#ad503a'),1);
+  for(let y=0;y<5;y++)for(let i=0;i<5-y;i++)for(const z of[-.08,.08])add(g,new THREE.BoxGeometry(.23,.07,.13),m,(i-(4-y)/2)*.25,.035+y*.072,z,0,(rnd()-.5)*.1);
+  for(let i=0;i<5;i++)add(g,new THREE.BoxGeometry(.23,.07,.13),m,.75+rnd()*.3,.035,rnd()*.5-.25,0,rnd()*3);
+},
+'Got Selokan'(g){
+  add(g,box(2.6,.02,.34),tanah,0,.01,0);add(g,box(2.6,.006,.3),new THREE.MeshStandardMaterial({color:'#3e4a3a',roughness:.1,transparent:true,opacity:.85}),0,.024,0);
+  for(const z of[-.23,.23])add(g,box(2.6,.2,.12),concrete,0,.1,z);
+  for(const x of[-.9,-.5,.9])add(g,box(.36,.06,.58),concrete,x,.23,0);
+  botol(g,.2,.02,1.4);for(let i=0;i<8;i++)add(g,ball(.04,7,5),kering,rnd()*1.2-.2,.03,rnd()*.2-.1).scale.y=.1;
+},
+'Pagar Besi'(g){
+  const m=paint('#1f4d3a',.4);
+  for(let i=0;i<17;i++){const x=-1.2+i*.15;rod(g,[x,.1,0],[x,1.2,0],.012,m);add(g,new THREE.ConeGeometry(.028,.08,6),kuning,x,1.24,0);}
+  for(const y of[.2,1.05])add(g,box(2.45,.04,.035),m,0,y,0);for(const x of[-1.32,1.32])add(g,box(.18,1.4,.18),concrete,x,.7,0);
+},
+'Tembok Bata'(g){
+  add(g,box(2.4,1.3,.14),bata,0,.65,0);add(g,box(2.5,.07,.2),concrete,0,1.33,0);
+  add(g,new THREE.PlaneGeometry(.9,.4),label('SEDOT WC|0812-XXXX','#f4f1e8','#1f4e79'),.45,.7,.072);
+  for(let i=0;i<25;i++)add(g,ball(.07,7,5),i%2?daun:daun2,-1.1+rnd()*.6,rnd()*.35,.1).scale.z=.4;
+},
+'Lampu Jalan'(g){
+  add(g,cyl(.12,.16,.3),black,0,.15,0);rod(g,[0,.3,0],[0,3.4,0],.05,black);
+  add(g,new THREE.TorusGeometry(.4,.03,8,16,H),black,.4,3.4,0,0,0,H);rod(g,[.4,3.8,0],[.65,3.8,0],.03,black);
+  add(g,new THREE.ConeGeometry(.18,.16,12),black,.72,3.76,0);
+  add(g,ball(.09),new THREE.MeshStandardMaterial({color:'#fff1b0',emissive:'#ffd35a',emissiveIntensity:1.5}),.72,3.66,0);
+},
+'Rambu Jalan'(g){
+  rod(g,[-.4,0,0],[-.4,2,0],.03,steel);add(g,cyl(.3,.3,.03,32),red,-.4,2.2,0,H);add(g,new THREE.CircleGeometry(.23,32),label('S','#f4f1e8','#111'),-.4,2.2,.017);add(g,box(.36,.04,.01),red,-.4,2.2,.022,0,0,-.78);
+  rod(g,[.45,0,0],[.45,2.3,0],.03,steel);add(g,box(.85,.22,.03),label('JL. BRAGA','#1f6b3c'),.45,2.25,.04);
+},
+'Kerucut Jalan'(g){
+  for(const x of[-.3,.3]){add(g,box(.34,.04,.34),black,x,.02,0);add(g,new THREE.CylinderGeometry(.03,.13,.55,20),oranye,x,.31,0);add(g,new THREE.CylinderGeometry(.068,.09,.12,20,1,true),putih,x,.32,0).scale.set(1.03,1,1.03);}
+},
+'Bangku Taman'(g){
+  for(let i=0;i<4;i++)add(g,box(1.5,.04,.09),wood,0,.46,-.15+i*.11);for(let i=0;i<3;i++)add(g,box(1.5,.09,.03),wood,0,.62+i*.12,-.23-i*.02,-.12);
+  for(const x of[-.65,.65]){rod(g,[x,0,.2],[x,.45,.2],.03,black);rod(g,[x,0,-.17],[x,.95,-.3],.03,black);rod(g,[x,.43,-.2],[x,.43,.2],.03,black);}
+},
+'Pohon Peneduh'(g){
+  add(g,cyl(.13,.2,1.8,10),wood,0,.9,0);for(const [x,y,z] of[[.6,2.4,0],[-.55,2.3,.2],[0,2.6,-.5]])rod(g,[0,1.6,0],[x,y,z],.06,wood);
+  [[0,2.9,0,.8],[.7,2.45,0,.6],[-.65,2.35,.2,.6],[0,2.55,-.55,.6],[.1,2.4,.55,.55]].forEach(([x,y,z,r],i)=>add(g,new THREE.IcosahedronGeometry(r,1),mat(tex(i%2?'#3f8a35':'#2f7030',c=>{for(let k=0;k<300;k++){c.fillStyle=rnd()<.5?'#8cc45a77':'#173d1877';c.fillRect(rnd()*256,rnd()*256,9,5);}}),1),x,y,z));
+},
+'Pohon Pisang'(g){
+  add(g,cyl(.08,.12,1.4,10),daun2,0,.7,0);
+  for(let i=0;i<8;i++){const h=new THREE.Group();h.position.y=1.3+(i%3)*.08;h.rotation.y=i*.85;g.add(h);
+    const geo=new THREE.PlaneGeometry(1.1,.34,10,2),p=geo.attributes.position;
+    for(let k=0;k<p.count;k++){const u=(p.getX(k)+.55)/1.1,w=p.getY(k)*Math.sin(Math.PI*(u*.85+.1));p.setXYZ(k,u*1.05,u*.9-u*u*1.1+Math.abs(w)*.3,w);}
+    geo.computeVertexNormals();add(h,geo,i%2?daun:daun2);rod(h,[0,0,0],[.5,.175,0],.01,daun2);}
+}
+});
+
 // ---------- scene ----------
 const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(r.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#bcd3d8');

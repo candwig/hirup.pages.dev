@@ -1,7 +1,7 @@
 // Potret layar game lewat Chrome DevTools Protocol.
 // Butuh browser yang jalan dengan --remote-debugging-port=9222 dan server lokal di :8099.
 // Pakai: node tools/shot.mjs <url> <keluar.png> [tunggu_ms] [js_sebelum_potret]
-const [, , url, out, waitMs = '7000', js = ''] = process.argv;
+const [, , url, out, waitMs = '7000', js = '', afterMs = '2500'] = process.argv;
 if (!url || !out) {
   console.error('pakai: node tools/shot.mjs <url> <keluar.png> [tunggu_ms] [js]');
   process.exit(1);
@@ -31,7 +31,7 @@ await kirim('Network.setBypassServiceWorker', { bypass: true });
 await kirim('Page.enable');
 await kirim('Emulation.setDeviceMetricsOverride', { width: 414, height: 896, deviceScaleFactor: 1, mobile: true });
 await new Promise(r => setTimeout(r, Number(waitMs)));
-if (js) { await kirim('Runtime.evaluate', { expression: js, awaitPromise: false }); await new Promise(r => setTimeout(r, 2500)); }
+if (js) { await kirim('Runtime.evaluate', { expression: js, awaitPromise: false }); await new Promise(r => setTimeout(r, Number(afterMs))); }
 const shot = await kirim('Page.captureScreenshot', { format: 'png' });
 if (!shot || !shot.data) { console.error('GAGAL potret:', JSON.stringify(shot)); process.exit(1); }
 writeFileSync(out, Buffer.from(shot.data, 'base64'));

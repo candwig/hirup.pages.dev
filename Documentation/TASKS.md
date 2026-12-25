@@ -53,7 +53,8 @@ Centang hanya kalau semua baris acceptance terpenuhi.
 - [x] **T2.8** Titipan NPC: satu aktif, serah butuh barang di tas, dibayar di tempat.
 - [x] **T2.9** Lapak dadakan: 4 titik bergilir per hari, harga 80%.
   Accept: `node tools/check.mjs` 43 tes lolos; terverifikasi di render: 12 botol dibuat, 1 lapak tampil, tombol aksi menampilkan "Botol" saat berdiri di dekatnya.
-- [ ] **T2.10** Ambience: balon percakapan NPC, pedagang keliling, keramaian berjadwal (belum).
+- [x] **T2.10** Ambience: balon percakapan warga (15 kalimat, 3,5 detik), pedagang bakso keliling (1,05 m/s di Pagarsih, teriak tiap 16 detik), 4 pengunjung pasar malam yang hanya muncul 17.00–22.00.
+  Accept: terverifikasi di render — 4 pengunjung tampil pukul 18.01, balon "Harga cabai naik lagi." terbaca jelas, kereta keliling bergerak; 43 tes tetap lolos.
 
 ## Sprint 3 — isi
 - [ ] **T3.1** Distrik kedua dari `.3mf` baru (Pasar Baru): data peta, builder, spot, transisi lewat halte.

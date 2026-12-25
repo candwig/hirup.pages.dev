@@ -673,6 +673,42 @@ const WARGA=Array.from({length:26},(_,i)=>{const g=orang(BAJU[i%BAJU.length],[0x
 function lahir(w,dekat){const p=me.position;for(let k=0;k<40;k++){const a=acakD(0,6.283),r=acakD(dekat,46),x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r;if(jalanKaki(x,z)){w.g.position.set(x,0,z);w.g.visible=true;
    /* arah awal: yang paling panjang bisa dijalani */
    let u=-1;for(let j=0;j<12;j++){const b=j*.524+acakD(0,.3);let n=0;while(n<12&&jalanKaki(x+Math.sin(b)*(n+1),z+Math.cos(b)*(n+1)))n++;if(n>u){u=n;w.a=b}}return}}}
+/* --- ambience: balon percakapan, pedagang keliling, keramaian pasar --- */
+const KATA=['Aduh, panas euy.','Harga cabai naik lagi.','Kang, parkir di mana?','Belum gajian, sabar.','Hujan tadi sore.','Eh, ada yang baru ya?','Mau ke pasar malam?','Anak saya udah pulang.','Kerja di mana sekarang?','Awas, banyak lubang.','Titip, ya.','Sudah makan?','Becak mah jarang lewat sini.','Motor lagi servis.','Dagangan laris?'];
+const BALON={};
+function balon(t){const sp=BALON[t]||(BALON[t]=(()=>{
+ const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');
+ x.fillStyle='#f2eee3';x.strokeStyle='#2f3438';x.lineWidth=7;x.beginPath();
+ x.moveTo(24,8);x.lineTo(488,8);x.quadraticCurveTo(504,8,504,24);x.lineTo(504,88);x.quadraticCurveTo(504,104,488,104);
+ x.lineTo(280,104);x.lineTo(258,126);x.lineTo(236,104);x.lineTo(24,104);x.quadraticCurveTo(8,104,8,88);x.lineTo(8,24);
+ x.quadraticCurveTo(8,8,24,8);x.closePath();x.fill();x.stroke();
+ x.fillStyle='#2f3438';x.font='600 38px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+ x.fillText(t,256,56,460);
+ const tx=new THREE.CanvasTexture(c);
+ const q=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false,sizeAttenuation:true}));
+ q.scale.set(1.75,.44,1);return q})());
+ return sp.clone()}
+/* pedagang keliling: gerobak bakso berjalan pelan di Pagarsih */
+const KEL=(()=>{const gr=new THREE.Group();
+ box(1.25,.45,.85,0xc8332b,0,.72,0,gr,.05);box(1.35,.06,.95,0xf4f1e6,0,1.32,0,gr,.02);
+ for(const k of[-.5,.5])silinder(.045,.045,1.2,0x8a9094,k,1.02,0,gr,6);
+ roda(.26,.08,-.42,.26,.42,'z',gr);roda(.26,.08,.42,.26,.42,'z',gr);
+ box(.05,.9,.05,0x8a9094,.72,.45,0,gr);box(.05,.05,.5,0x8a9094,.72,.9,.22,gr);
+ silinder(.15,.15,.3,0x9aa1a3,-.2,1.14,0,gr,8);
+ const penjual=orang(0xf4f1e6,0x3b4a6b);penjual.position.set(-.95,0,0);gr.add(penjual);
+ gr.position.set(-60,0,zPG(-60)+5);scene.add(gr);return{gr,x:-60,t:10,b:null}})();
+/* pasar malam: 4 pengunjung diam, hanya 17.00-22.00 */
+const PASAR=Array.from({length:4},(_,i)=>{const gr=orang(BAJU[(i*3)%BAJU.length],[0x2f3438,0x3a3a44][i%2]);
+ const a=i*1.6+.4;gr.position.set(PM[0]+Math.cos(a)*3.6,0,PM[1]+Math.sin(a)*3.6);
+ gr.rotation.y=a+Math.PI;gr.visible=false;return gr});
+function ambience(dt){const jam=S.min/60,buka=jam>=17&&jam<22;
+ PASAR.forEach(q=>q.visible=buka);
+ KEL.x+=dt*1.05;if(KEL.x>100)KEL.x=-100;
+ KEL.gr.position.set(KEL.x,0,zPG(KEL.x)+5);
+ KEL.t-=dt;
+ if(KEL.t<=0){KEL.t=16;
+  if(!KEL.b){KEL.b=balon('Bakso! Bakso!');KEL.b.position.set(0,2.2,0);KEL.gr.add(KEL.b);sprit.push(KEL.b)}
+  KEL.b.visible=true;setTimeout(()=>{if(KEL.b)KEL.b.visible=false},4200)}}
 const ramai=()=>{const h=S.min/60;return h<5?3:h<9?26:h<16?18:h<21.5?26:8};
 function pejalan(dt){const p=me.position,n=ramai();WARGA.forEach((w,i)=>{const g=w.g,q=g.position;
  if(!g.visible){if(i<n)lahir(w,w.sudah?26:6);w.sudah=1;return}
@@ -681,7 +717,10 @@ function pejalan(dt){const p=me.position,n=ramai();WARGA.forEach((w,i)=>{const g
  if(w.diam>0)w.diam-=dt;else if(Math.random()<dt*.04)w.diam=acakD(1,4);else{
   for(const belok of[0,.5,-.5,1.05,-1.05,1.6,-1.6,3.14]){const a=w.a+belok;if(jalanKaki(q.x+Math.sin(a)*.9,q.z+Math.cos(a)*.9)){w.a=a;langkah=w.v*dt;q.x+=Math.sin(a)*langkah;q.z+=Math.cos(a)*langkah;break}}
   if(!langkah)w.a+=1.3}
- g.rotation.y=w.a;w.fase+=langkah*5/g.scale.x;g.userData.kaki.forEach((k,j)=>k.rotation.x=langkah?Math.sin(w.fase+j*Math.PI)*(j<2?.5:.3)*(j===3?-1:1):0)})}
+ g.rotation.y=w.a;w.fase+=langkah*5/g.scale.x;g.userData.kaki.forEach((k,j)=>k.rotation.x=langkah?Math.sin(w.fase+j*Math.PI)*(j<2?.5:.3)*(j===3?-1:1):0);
+ if(!w.balon&&w.diam>0&&Math.random()<dt*1.1){w.balon=balon(KATA[(i+S.day)%KATA.length]);
+  w.balon.position.set(0,2.15,0);g.add(w.balon);sprit.push(w.balon);w.balonT=3.5}
+ if(w.balon){w.balonT-=dt;if(w.balonT<=0){w.balon.visible=false;g.remove(w.balon);w.balon=null}}})}
 /* kendaraan: satu mesh gabungan per unit */
 /* bodi kendaraan: profil samping di-extrude satu geometri.
    Kap, kaca miring, atap, dan rumah roda jadi bentuk sungguhan — bukan tumpukan kotak. */
@@ -772,7 +811,7 @@ function lalu(dt){lampu+=dt;const hijauUtara=lampu%18<8,hijauTimur=lampu%18>=9&&
   const maju_=J.utara?(p.z-m)*J.s:(p.x-m)*J.s,samping=J.utara?p.x-k.g.position.x:p.z-k.g.position.z;if(maju_>0&&maju_<7&&Math.abs(samping)<1.3)batas=Math.min(batas,maju_-2.4);
   const mau=Math.max(0,Math.min(k.maks,batas*1.6));k.v+=(mau-k.v)*Math.min(1,dt*(mau<k.v?8:2));k.t=(k.t+Math.max(0,Math.min(k.v*dt,Math.max(0,batas))))%k.pj;letak(k)})}
 KENDARA.forEach(letak);
-function warga(dt){pejalan(dt);lalu(dt)}
+function warga(dt){pejalan(dt);lalu(dt);ambience(dt)}
 
 let dekat=null;
 /* berdiri di tanda oranye: tempat menang atas NPC */
