@@ -1248,24 +1248,27 @@ const sinar=(()=>{const g=new THREE.InstancedBufferGeometry(),P=[],A=[];g.setAtt
 function sinari(){const j=S.min/60,puncak=(a,b,c)=>Math.max(0,j<b?(j-a)/(b-a):(c-j)/(c-b));
  SINAR.kuat.value=.55*Math.min(1,Math.max(puncak(5.5,7,10),puncak(14.5,17,18.5)));sinar.visible=SINAR.kuat.value>0&&QN!=='rendah';
  SINAR.pusat.value.copy(me.position);SINAR.arah.value.copy(sun.position).sub(sun.target.position).normalize()}
-/* tilt-shift sebagai depth of field murah: layar disalin, dikaburkan di seperempat resolusi, lalu ditempel hanya di atas dan bawah pemain */
+/* depth of field ringan: salinan layar dikaburkan di seperempat resolusi, lalu ditempel hanya pada piksel yang lebih jauh dari pemain (diuji dengan buffer kedalaman) */
 const FOKUS=(()=>{const kam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),panggung=new THREE.Scene(),ukuran=new THREE.Vector2(),nol=new THREE.Vector2(),p=new THREE.Vector3(),
  opsi={depthBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter},A=new THREE.WebGLRenderTarget(4,4,opsi),B=new THREE.WebGLRenderTarget(4,4,opsi),
  vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
  kabur=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:null},arah:{value:new THREE.Vector2()}},vertexShader:vs,
   fragmentShader:'uniform sampler2D t;uniform vec2 arah;varying vec2 v;void main(){vec3 c=texture2D(t,v).rgb*.227;c+=(texture2D(t,v+arah*1.385).rgb+texture2D(t,v-arah*1.385).rgb)*.316;c+=(texture2D(t,v+arah*3.231).rgb+texture2D(t,v-arah*3.231).rgb)*.07;gl_FragColor=vec4(c,1.);}'}),
- tempel=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{t:{value:B.texture},y:{value:.5}},vertexShader:vs,
-  fragmentShader:'uniform sampler2D t;uniform float y;varying vec2 v;void main(){gl_FragColor=vec4(texture2D(t,v).rgb,smoothstep(.17,.46,abs(v.y-y)));}'}),
+ tempel=new THREE.ShaderMaterial({depthFunc:THREE.LessDepth,depthWrite:false,transparent:true,uniforms:{t:{value:B.texture},z:{value:0},kuat:{value:0}},
+  vertexShader:'uniform float z;varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,z,1.);}',
+  fragmentShader:'uniform sampler2D t;uniform float kuat;varying vec2 v;void main(){gl_FragColor=vec4(texture2D(t,v).rgb,kuat);}'}),
  bidang=new THREE.Mesh(new THREE.PlaneGeometry(2,2),kabur);bidang.frustumCulled=false;panggung.add(bidang);let salinan=null;
  const gambar=(m,target)=>{bidang.material=m;R.setRenderTarget(target);R.render(panggung,kam)};
  return function(){if(QN==='rendah'||MODE_EDIT)return;R.getDrawingBufferSize(ukuran);const w=ukuran.x,h=ukuran.y;
   if(!salinan||salinan.image.width!==w||salinan.image.height!==h){if(salinan)salinan.dispose();salinan=new THREE.DataTexture(null,w,h,THREE.RGBFormat);salinan.minFilter=salinan.magFilter=THREE.LinearFilter;salinan.needsUpdate=true;R.initTexture(salinan);
    const a=Math.max(4,w>>2),b=Math.max(4,h>>2);A.setSize(a,b);B.setSize(a,b)}
   R.copyFramebufferToTexture(nol,salinan);
-  kabur.uniforms.t.value=salinan;kabur.uniforms.arah.value.set(1/A.width,0);gambar(kabur,A);
-  kabur.uniforms.t.value=A.texture;kabur.uniforms.arah.value.set(0,1/A.height);gambar(kabur,B);
-  p.copy(me.position);p.y+=1;p.project(cam);tempel.uniforms.y.value=Math.max(.3,Math.min(.7,p.y*.5+.5));
-  const bersih=R.autoClear;R.autoClear=false;gambar(tempel,null);R.autoClear=bersih}})();
+  kabur.uniforms.t.value=salinan;kabur.uniforms.arah.value.set(.5/A.width,0);gambar(kabur,A);
+  kabur.uniforms.t.value=A.texture;kabur.uniforms.arah.value.set(0,.5/A.height);gambar(kabur,B);
+  const bersih=R.autoClear;R.autoClear=false;const jarak=cam.position.distanceTo(me.position);
+  /* dua lapis supaya peralihan tajam ke lembut bertahap */
+  for(const[jauh,kuat]of[[7,.45],[18,.6]]){p.set(0,0,-(jarak+jauh)).applyMatrix4(cam.projectionMatrix);tempel.uniforms.z.value=p.z;tempel.uniforms.kuat.value=kuat;gambar(tempel,null)}
+  R.autoClear=bersih}})();
 /* langit: kubah mengikuti kamera; gradasi, awan, matahari, bintang. Warna cakrawala = warna kabut agar menyatu */
 const LANGIT_U={bawah:{value:scene.background},surya:SINAR.arah,siang:{value:1},waktu:WAKTU_DAUN};
 const kubahLangit=new THREE.Mesh(new THREE.SphereGeometry(100,24,12),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:LANGIT_U,
