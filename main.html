@@ -692,6 +692,8 @@ const NORMAL_PLESTER=petaNormal((u,v)=>n16(u,v)*.6+n64(u,v)*.4,5);
 const NORMAL_GENTENG=petaNormal((u,v)=>{const r=v*8,k=u*8+(Math.floor(r)%2)*.5;return Math.sin((k%1)*Math.PI)*.7+(1-r%1)*.8},6);
 /* [3] roughness: nilai dasar per bahan (dari warna) x peta roughness. 0 licin, 1 kasar */
 const KASAR={};[[.12,[0x3d5f70,0x34495a,0x9fc9d6,0x5fb3d6,0xbfe3ee,0x3d6f8a]],[.25,[0xe9ebec,0x2b2f36,0x2c4fa0,0x2f9e5f]],[.38,[0x9aa1a3,0x8a9094,0x7d8487,0x6f777a,0xb9bcbc,0x5f625f,0x777777,0xe8742c]],[.5,[0x8a3b2a,0xa04b38,0x6e3d2c,0x8a4a32,0x6e2f22,0x6e3a2a,0xb4633b,0x6b4f43]],[.62,[0x4a4f52,0x55534f,0x7d7a72]]].forEach(([r,l])=>l.forEach(c=>KASAR[c]=r));
+/* PBR ringan: logam dikodekan sebagai kekasaran+1, tanpa atribut tambahan */
+const LOGAM=new Set([0x9aa1a3,0x8a9094,0x7d8487,0x6f777a,0xb9bcbc,0x5f625f,0x777777]);
 const nK=ubin(8),nK2=ubin(32),PETA_KASAR=petaNormal(()=>0,1);
 for(let y=0,d=PETA_KASAR.image.data;y<256;y++)for(let x=0;x<256;x++)d[(y*256+x)*4]=255*(nK(x/256,y/256)*.7+nK2(x/256,y/256)*.3);
 /* [4] ambient occlusion dipanggang: peta tinggi dari atas, diburamkan dua radius. Sekali saat muat. */
@@ -727,9 +729,10 @@ float noiseN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  .replace('#include <lights_phong_fragment>',`#include <lights_phong_fragment>
  vec3 nk=abs(normalize(vNW));vec2 uvK=nk.y>.5?vW.xz:(nk.x>nk.z?vW.zy:vW.xy);
  float peta=texture2D(petaK,uvK*.11).r;
- float rk=clamp(vK+(peta-.5)*(vK<.2?.15:.7),.05,1.);
+ float logam=step(1.,vK),kas=vK-logam,rk=clamp(kas+(peta-.5)*(kas<.2?.15:.7),.05,1.);
  float licin=(1.-rk)*(1.-rk);
- material.specularColor=vec3(.9*licin);material.specularShininess=mix(90.,4.,rk);material.specularStrength=1.;`)
+ vec3 f0=mix(vec3(.04+.5*licin*licin),diffuseColor.rgb,logam);material.diffuseColor*=1.-.55*logam;
+ material.specularColor=f0;material.specularShininess=clamp(2./(rk*rk*rk*rk+.001)-2.,4.,90.);material.specularStrength=1.;`)
  .replace('#include <aomap_fragment>',`#include <aomap_fragment>
  {vec3 na=normalize(vNW);vec2 h=texture2D(petaAO,(vW.xz+na.xz*.55-vec2(-115.,-124.))/vec2(232.,244.)).rg*8.;
  float ao=1.-.5*clamp((h.r-vW.y-.1)/2.,0.,1.)-.35*clamp((h.g-vW.y-.1)/2.6,0.,1.);
@@ -738,7 +741,8 @@ float noiseN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  .replace('#include <envmap_fragment>',`#include <envmap_fragment>
  {/* permukaan licin memantulkan warna langit */
   vec3 pantul=reflect(-normalize(vViewPosition),normal);vec3 pw=(vec4(pantul,0.)*viewMatrix).xyz;
-  outgoingLight+=langitK*licin*licin*(.25+.55*smoothstep(-.3,.8,pw.y+(peta-.5)*1.5))*.9;}`);pasangGI(sh);pasangSSS(sh);pasangRim(sh,.05);pasangKabut(sh)}}
+  float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.);vec3 f=f0+(max(vec3(1.-rk),f0)-f0)*fres;
+  outgoingLight+=langitK*(f*licin+licin*licin*.35)*(.25+.55*smoothstep(-.3,.8,pw.y+(peta-.5)*1.5));}`);pasangGI(sh);pasangSSS(sh);pasangRim(sh,.05);pasangKabut(sh)}}
 /* [10] kabut volumetrik tiruan: kabut rendah bergerak + kerucut cahaya lampu */
 const KABUT={tebal:{value:0},warna:{value:scene.background},waktu:{value:0},sorot:{value:0}},LAMPU=[],PLANG=[],KABUT_ON=false;
 function pasangKabut(sh){Object.assign(sh.uniforms,{kTebal:KABUT.tebal,kWarna:KABUT.warna,kWaktu:KABUT.waktu});
@@ -772,7 +776,7 @@ if(!MODE_EDIT)for(const e of PROP)if(e.statis&&!e.hilang){for(const o of[...e.g.
 (function(){const g=new Map(),polos=new THREE.MeshPhongMaterial({vertexColors:true,shininess:1,specular:0x000000}),nm=new THREE.Matrix3(),v=new THREE.Vector3();
  scene.children.filter(o=>o.isMesh).forEach(o=>{o.updateMatrix();AO.catat(o);if(o.userData.nyala)PLANG.push(o);const lampu=o.material.isMeshBasicMaterial;if(lampu&&o.position.y>3&&o.geometry.boundingBox.max.x>=.15)LAMPU.push(o.position.clone());const k=(lampu?'L':'')+Math.floor(o.position.x/28)+','+Math.floor(o.position.z/28);let a=g.get(k);if(!a)g.set(k,a={p:[],n:[],c:[],k:[],i:[],lampu});
   const q=o.geometry,P0=q.attributes.position,N0=q.attributes.normal,awal=a.p.length/3,c=o.material.color;nm.getNormalMatrix(o.matrix);
-  for(let i=0;i<P0.count;i++){v.fromBufferAttribute(P0,i).applyMatrix4(o.matrix);a.p.push(v.x,v.y,v.z);v.fromBufferAttribute(N0,i).applyMatrix3(nm).normalize();a.n.push(v.x,v.y,v.z);a.c.push(c.r,c.g,c.b);a.k.push(KASAR[c.getHex()]||.95)}
+  for(let i=0;i<P0.count;i++){v.fromBufferAttribute(P0,i).applyMatrix4(o.matrix);a.p.push(v.x,v.y,v.z);v.fromBufferAttribute(N0,i).applyMatrix3(nm).normalize();a.n.push(v.x,v.y,v.z);a.c.push(c.r,c.g,c.b);a.k.push((KASAR[c.getHex()]||.95)+(LOGAM.has(c.getHex())?1:0))}
   if(q.index)for(const i of q.index.array)a.i.push(awal+i);else for(let i=0;i<P0.count;i++)a.i.push(awal+i);o.userData.lebur=1});scene.children=scene.children.filter(o=>!o.userData.lebur);
  AO.buat();pakaiNoise(polos);
  g.forEach(a=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(a.n,3));q.setIndex(a.i);let m=lampuMat;if(!a.lampu){q.setAttribute('color',new THREE.Float32BufferAttribute(a.c,3));m=polos;q.setAttribute('kasar',new THREE.Float32BufferAttribute(a.k,1))}const o=new THREE.Mesh(q,m);o.receiveShadow=!a.lampu;o.castShadow=!a.lampu;if(a.lampu)PLANG.push(o);scene.add(o)})})();
@@ -1192,7 +1196,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  langit.setHex(0x34405c).lerp(new THREE.Color(jam>15&&jam<19?0xf2c48a:0xbfdbe0),(terang-.45)/.55);scene.background.copy(langit);scene.fog.color.copy(langit);hemi.intensity=.36*terang+.28;lampuMat.color.setHex(terang<.75?0xfff1a8:0x9a9a90);sun.intensity=1.25*(terang-.3);
  /* [5] matahari bergerak timur ke barat; posisi dibulatkan agar bayangan tidak bergetar */
  {const sudut=Math.PI*Math.max(.08,Math.min(.92,(jam-6)/12)),px=Math.round(me.position.x*2)/2,pz=Math.round(me.position.z*2)/2;sun.target.position.set(px,0,pz);sun.position.set(px+Math.cos(sudut)*24,8+Math.sin(sudut)*16,pz+9)}
- rimbun(now);kamera(dt);matAir.uniforms.waktu.value=now/1000;KABUT.waktu.value=now/1000;
+ rimbun(now);sinari();kamera(dt);matAir.uniforms.waktu.value=now/1000;KABUT.waktu.value=now/1000;
  {const h=S.min/60,pagi=Math.max(0,1-Math.abs(h-6.5)/2.5),malam=h>=18.5||h<5?1:h>17?(h-17)/1.5:0;KABUT.tebal.value=KABUT_ON?Math.max(.04,pagi*.6,malam*.28):0;KABUT.sorot.value=malam}matAir.uniforms.siang.value=Math.max(.15,Math.min(1,(terang-.45)/.55));cam.updateMatrixWorld();renderPantul();R.render(scene,cam);NYALA(Math.max(0,Math.min(1,(.75-terang)/.3)))}
 NPC.forEach(p=>{const a=p.cur();p.g.position.set(a[1],0,a[2])});
 /* rumput dan semak instanced di kaki tembok; dipotong per petak karena r128 tidak menghitung sebaran instance saat culling */
@@ -1219,6 +1223,22 @@ if(!MODE_EDIT){let benih=7;const acak2=()=>(benih=(benih*16807)%2147483647)/2147
   m.receiveShadow=true;m.userData.penuh=l.length;scene.add(m);RIMBUN.push(m)})}
 /* petak jauh disembunyikan; profil rendah hanya menggambar separuh */
 function rimbun(now){WAKTU_DAUN.value=now/1000;for(const m of RIMBUN){m.visible=Math.hypot(m.position.x-me.position.x,m.position.z-me.position.z)<62;m.count=QN==='rendah'?m.userData.penuh>>1:m.userData.penuh}}
+/* god rays murah: 22 bilah cahaya aditif sejajar matahari, hanya pagi dan sore; 1 draw call, tanpa post-processing */
+const SINAR={pusat:{value:new THREE.Vector3()},arah:{value:new THREE.Vector3(0,1,0)},kuat:{value:0}};
+const sinar=(()=>{const g=new THREE.InstancedBufferGeometry(),P=[],A=[];g.setAttribute('position',new THREE.Float32BufferAttribute([-1,0,0,1,0,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);
+ for(let i=0;i<22;i++){const r=n=>{const v=Math.sin(i*n)*43758.5453;return v-Math.floor(v)};A.push(r(12.9)*24,r(78.2)*24,.5+r(39.4)*1.,r(11.1)*6.28)}
+ g.setAttribute('acak',new THREE.InstancedBufferAttribute(new Float32Array(A),4));g.instanceCount=22;
+ const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{...SINAR,waktu:WAKTU_DAUN},
+  vertexShader:`attribute vec4 acak;uniform vec3 pusat,arah;uniform float waktu;varying vec2 v;varying float a;
+   void main(){vec2 p=mod(acak.xy-pusat.xz+12.,24.)-12.;vec3 w=vec3(pusat.x+p.x,0.,pusat.z+p.y);
+    a=(1.-smoothstep(8.,12.,max(abs(p.x),abs(p.y))))*(.7+.3*sin(waktu*.6+acak.w));v=vec2(position.x,position.y);
+    w+=arah*position.y*11.+normalize(cross(arah,cameraPosition-w))*position.x*acak.z;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+  fragmentShader:`uniform float kuat;varying vec2 v;varying float a;
+   void main(){float x=1.-abs(v.x);gl_FragColor=vec4(1.,.82,.52,x*x*smoothstep(0.,.25,v.y)*(1.-v.y)*a*kuat);}`}));
+ m.frustumCulled=false;m.visible=false;scene.add(m);return m})();
+function sinari(){const j=S.min/60,puncak=(a,b,c)=>Math.max(0,j<b?(j-a)/(b-a):(c-j)/(c-b));
+ SINAR.kuat.value=.55*Math.min(1,Math.max(puncak(5.5,7,10),puncak(14.5,17,18.5)));sinar.visible=SINAR.kuat.value>0&&QN!=='rendah';
+ SINAR.pusat.value.copy(me.position);SINAR.arah.value.copy(sun.position).sub(sun.target.position).normalize()}
 function intro(){document.getElementById('peta').hidden=true;const d=load();const mulai=()=>{if(S.x==null||!bebas(S.x,S.z)){S.x=K[0]-1.5;S.z=K[1]-1}sync();document.getElementById('peta').hidden=false;NPC.forEach(p=>{const a=p.cur();p.g.position.set(a[1],0,a[2])})};
 menu('Hirup',(rusak?'Save utama rusak. Salinannya disimpan.\n':'')+'Peta: © OpenStreetMap contributors (ODbL), Map2Model.\nBesok masih ada. Kamu ngontrak dekat perempatan Pagarsih-Jamika. Lamar kerja di warung, makan, bayar sewa '+rp(B.sewa)+' tiap 7 hari.\nGerak: joystick/WASD. Kamera: joystick kanan atau Q/E. Aksi: tombol oranye/F.',[...(d?[['Lanjut hari '+d.day,()=>{S=Object.assign(fresh(),d);mulai()}]]:[]),['Mulai baru',()=>{S=fresh();mulai()}],['Kualitas: '+QN+' (tap untuk ganti)',()=>{setKualitas({rendah:'sedang',sedang:'tinggi',tinggi:'rendah'}[QN]);intro()}],['Editor peta',keEditor]])}
 /* intro tidak boleh menimpa save lama */
