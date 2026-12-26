@@ -1,9 +1,9 @@
 // Cache seluruh berkas game supaya bisa dibuka tanpa jaringan.
 // Naikkan CACHE setiap deploy, kalau tidak pemain akan terus memakai versi lama.
-const CACHE = 'hirup-v21';
+const CACHE = 'hirup-v22';
 const ASSETS = [
   '/', '/main', '/manifest.json',
-  '/assets/three.min.js', '/assets/site.css',
+  '/assets/three.min.js', '/assets/peta-edit.js', '/assets/site.css',
   '/assets/icon-192.png', '/assets/icon-512.png', '/assets/apple-touch-icon.png',
   '/kredit.html', '/devlog/', '/devlog/2026-12-kenapa-cuma-satu-file.html'
 ];
@@ -26,6 +26,14 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const sameOrigin = new URL(e.request.url).origin === location.origin;
   if (!sameOrigin) return;
+  // peta hasil editor: ambil dari jaringan dulu supaya perubahan langsung terlihat
+  if (e.request.url.endsWith('/assets/peta-edit.js')) {
+    e.respondWith(fetch(e.request).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+      return res;
+    }).catch(() => caches.match(e.request)));
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(hit =>
       hit || fetch(e.request).then(res => {

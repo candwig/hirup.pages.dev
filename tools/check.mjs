@@ -14,7 +14,7 @@ if (a < 0 || b < 0) {
 
 const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
   'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini',
-  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah'];
+  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta'];
 
 let D;
 try {
@@ -29,7 +29,7 @@ if (missing.length) {
   process.exit(1);
 }
 
-const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini, Q_PILIH, kualitas, profilAwal, upahKirim, mulaiKirim, serahKirim, ambilBotol, jualBotol, HARGA_BOTOL, BOTOL_MAKS, mintaTitip, serahTitip, TITIP, hargaLapak, beliLapak, rapikan, uraiPeta, petaTeks, JENIS_EDIT, uraiHapus, uraiUbah } = D;
+const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini, Q_PILIH, kualitas, profilAwal, upahKirim, mulaiKirim, serahKirim, ambilBotol, jualBotol, HARGA_BOTOL, BOTOL_MAKS, mintaTitip, serahTitip, TITIP, hargaLapak, beliLapak, rapikan, uraiPeta, petaTeks, JENIS_EDIT, uraiHapus, uraiUbah, pilihPeta, berkasPeta } = D;
 
 let pass = 0;
 const fails = [];
@@ -494,7 +494,7 @@ t('uraiHapus hanya menerima id prop yang wajar', () => {
   eq(uraiHapus('bukan json').length, 0, 'json rusak harus kosong');
   eq(uraiHapus('{"a":1}').length, 0, 'bukan array harus kosong');
   eq(uraiHapus('[1,"gerobak@1,2",null,"x","bangku@-3.5,4"]').length, 2, 'penyaringan salah');
-  eq(uraiHapus(JSON.stringify(Array(900).fill('kursi@1,1'))).length, 500, 'harus dipotong 500');
+  eq(uraiHapus(JSON.stringify(Array(5000).fill('kursi@1,1'))).length, 4000, 'harus dipotong 4000');
 });
 
 t('uraiUbah: ubahan prop dunia divalidasi', () => {
@@ -509,6 +509,21 @@ t('uraiUbah: ubahan prop dunia divalidasi', () => {
 });
 
 // --- editor peta
+t('peta: draf menang hanya selama rev sama', () => {
+  const draf = JSON.stringify({ rev: 0, hapus: ['rumah@1.0,2.0'], ubah: {}, tambah: [] });
+  eq(pilihPeta({ rev: 0 }, draf).hapus.length, 1, 'rev sama pakai draf');
+  eq(pilihPeta({ rev: 5 }, draf).hapus.length, 0, 'berkas baru mengalahkan draf');
+  eq(pilihPeta(undefined, null).tambah, null, 'kosong pakai susunan bawaan');
+});
+
+t('peta: simpanan lama terbawa, berkas bolak-balik', () => {
+  const k = pilihPeta({ rev: 0 }, null, { hapus: '["gerobak@1.0,2.0"]', ubah: null, tambah: null });
+  eq(k.hapus[0], 'gerobak@1.0,2.0', 'hapus lama terbawa');
+  const window = {};
+  new Function('window', berkasPeta(k, 7))(window);
+  eq(pilihPeta(window.PETA_EDIT, null).hapus[0], 'gerobak@1.0,2.0', 'berkas dibaca kembali');
+});
+
 t('uraiPeta menolak data rusak', () => {
   eq(uraiPeta(null), null, 'null harus null');
   eq(uraiPeta(''), null, 'kosong harus null');

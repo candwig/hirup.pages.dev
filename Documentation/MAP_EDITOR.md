@@ -91,3 +91,14 @@ Sejak versi ini **semua prop yang saya/dunia bangun bisa dihapus**, bukan hanya 
 1. Pastikan fungsi pembuatnya sudah ada di `main.html` (`gerobak`, `tenda`, … ) dan menerima `(x,z)`.
 2. Tambahkan ke `SKEMA` di blok editor **dan** ke `JENIS_EDIT` di blok DOMAIN (dua tempat, karena `JENIS_EDIT` dipakai validasi yang dites).
 3. Jalankan `node tools/check.mjs` — ada tes yang memastikan validasi peta tidak menerima jenis liar.
+
+## Edit semua benda + simpan ke kode (terbaru, menggantikan bagian lama bila berbeda)
+
+Semua benda peta bisa dipilih, dipindah, diputar, dihapus: rumah, ruko, halte, kontrakan, lapak pasar, tiang, lampu, pohon, papan nama, prop. Jalan, tanah, warga, kendaraan bergerak, botol, lapak dadakan tidak.
+
+1. Jalankan `python -m http.server 8080`, buka `http://localhost:8080/main.html?edit=1`.
+2. Tap = pilih. Seret benda terpilih = pindah. Seret lain = geser kamera. Tap tanah = taruh. Kabel/garis terkunci sampai dibuka.
+3. **Simpan ke kode** → pilih `assets/peta-edit.js` (Chrome/Edge PC). Browser lain: unduh, lalu salin ke `assets/`.
+4. Commit dan push. Naikkan `CACHE` di `sw.js` tidak perlu untuk `peta-edit.js`.
+
+Draf tersimpan di `localStorage` `hirup_peta_draf`, berlaku selama `rev` berkas sama. Tombol **Pulihkan** mengembalikan semua yang dihapus.
