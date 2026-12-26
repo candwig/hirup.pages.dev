@@ -383,7 +383,7 @@ function toko(x,z,a,w,h,warna,nama,d=3.6){const n=scene.children.length,f=d/2,me
 const KUBUS=new THREE.BoxGeometry(1,1,1);
 function kubus(w,h,d,c,x,y,z){const m=taruhMesh(KUBUS,c,x,y,z);m.scale.set(w,h,d);return m}
 function ringkas(x,z,a,w,d,i){const n=scene.children.length,h=[2.5,2.8,3.2,2.6,4.4][(i*7)%5],f=d/2,
- cat=[0xf2e3c6,0xd8d2c4,0xe7b9a0,0xbcd4e0,0xc7d9b7,0xd9d6cc,0xd99a9c,0xaeb6bd,0x8fb8b0,0xe0c36a,0xc9ced2][(i*5)%11],g=GENTENG[(i*3)%5],atap=(i*11)%7;
+ cat=[0xf2e3c6,0xd8d2c4,0xe7b9a0,0xbcd4e0,0xc7d9b7,0xd9d6cc,0xd99a9c,0xaeb6bd,0x8fb8b0,0xe0c36a,0xc9ced2][(i*5)%11],g=GENTENG[(i*3)%5],lantai2=(i*13)%4===2&&h<3.5,atap=lantai2?6:(i*11)%7;
  kubus(w,h,d,cat,0,h/2,0);
  kubus(w+.14,.3,d+.14,0x7d766a,0,.15,0);
  kubus(w+.5,.12,d+.5,0x8b8780,0,h+.05,0);
@@ -395,8 +395,23 @@ function ringkas(x,z,a,w,d,i){const n=scene.children.length,h=[2.5,2.8,3.2,2.6,4
  ac((i%2?1:-1)*w/3,Math.min(h-.6,2.1),f+.2);
  if(i%3===0)kubus(w+.15,.08,.55,[0x7d8487,0x8a4a32,0x2f7d5b][i%2+(i%5===0?1:0)],0,2.05,f+.22);
  if(atap<4)genteng(h,w+.15,Math.min(1.2,d*.32),d+.2,g);else if(atap<6)atapLimas(h,w+.2,Math.min(1.3,d*.34),d+.25,g);
- else{kubus(w+.1,.3,d+.1,0x8b8780,0,h+.1,0);if(i%2)silinder(.35,.35,.7,0xe8742c,w/5,h+.6,-d/5,scene,10);else kubus(w*.4,.6,d*.4,0x9aa1a3,-w/6,h+.5,0)}
+ else{kubus(w+.1,.3,d+.1,0x8b8780,0,h+.1,0);if(lantai2);else if(i%2)silinder(.35,.35,.7,0xe8742c,w/5,h+.6,-d/5,scene,10);else kubus(w*.4,.6,d*.4,0x9aa1a3,-w/6,h+.5,0)}
+ arsitektur(w,h,d,cat,i,atap);
  putar(n,x,z,a);padat(x,z,w/2+.1,d/2+.1,a)}
+/* variasi fasad dari nomor rumah: tetap sama tiap dimuat, tidak keluar dari tapak */
+function arsitektur(w,h,d,cat,i,atap){const f=d/2,v=(i*13)%4,aksen=[0xf4f1e6,0x8b8780,0xb4533b,0x2f6b52][(i*3)%4];
+ for(const k of[-1,1])kubus(.16,h,.16,aksen,k*(w/2-.02),h/2,f-.02);
+ kubus(w+.06,.12,d+.06,aksen,0,h-.14,0);
+ if(v===0){/* teras bertiang */
+  for(const k of[-1,1])kubus(.1,2,.1,aksen,k*(w/2-.15),1,f+.55);
+  kubus(w,.1,.8,[0x8a4a32,0x7d8487,0x2f7d5b][i%3],0,2.05,f+.32)}
+ else if(v===1){/* roster di atas pintu */
+  for(let j=0;j<5;j++)kubus(.14,.14,.06,0x2b2723,-.44+j*.22,h-.42,f+.02)}
+ else if(v===2&&h<3.5){/* kamar tambahan di dak */
+  const lw=w*.6,ld=d*.5,z=-d*.18;kubus(lw,1.3,ld,cat,0,h+.85,z);kubus(lw*.4,.6,.06,0x33525f,0,h+.95,z+ld/2+.02);
+  const m=scene.children.length;genteng(h+1.5,lw+.2,.55,ld+.2,GENTENG[i%5]);for(const o of scene.children.slice(m))o.position.z+=z}
+ else if(v===3){/* pagar rendah di muka */
+  for(let u=-w/2+.15;u<=w/2-.1;u+=.3)if(Math.abs(u-(i%2?w/5:-w/5))>w*.14)kubus(.05,.7,.05,0x17191a,u,.35,f+.45)}}
 
 /* daftar bangunan dari data: [x, z, arah, lebar, dalam, jarak ke jalan, lebar jalan, tinggi] */
 let GEDUNG=PETA.b.slice();
@@ -1157,9 +1172,33 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  langit.setHex(0x34405c).lerp(new THREE.Color(jam>15&&jam<19?0xf2c48a:0xbfdbe0),(terang-.45)/.55);scene.background.copy(langit);scene.fog.color.copy(langit);hemi.intensity=.36*terang+.28;lampuMat.color.setHex(terang<.75?0xfff1a8:0x9a9a90);sun.intensity=1.25*(terang-.3);
  /* [5] matahari bergerak timur ke barat; posisi dibulatkan agar bayangan tidak bergetar */
  {const sudut=Math.PI*Math.max(.08,Math.min(.92,(jam-6)/12)),px=Math.round(me.position.x*2)/2,pz=Math.round(me.position.z*2)/2;sun.target.position.set(px,0,pz);sun.position.set(px+Math.cos(sudut)*24,8+Math.sin(sudut)*16,pz+9)}
- kamera(dt);matAir.uniforms.waktu.value=now/1000;KABUT.waktu.value=now/1000;
+ rimbun(now);kamera(dt);matAir.uniforms.waktu.value=now/1000;KABUT.waktu.value=now/1000;
  {const h=S.min/60,pagi=Math.max(0,1-Math.abs(h-6.5)/2.5),malam=h>=18.5||h<5?1:h>17?(h-17)/1.5:0;KABUT.tebal.value=KABUT_ON?Math.max(.04,pagi*.6,malam*.28):0;KABUT.sorot.value=malam}matAir.uniforms.siang.value=Math.max(.15,Math.min(1,(terang-.45)/.55));cam.updateMatrixWorld();renderPantul();R.render(scene,cam);NYALA(Math.max(0,Math.min(1,(.75-terang)/.3)))}
 NPC.forEach(p=>{const a=p.cur();p.g.position.set(a[1],0,a[2])});
+/* rumput dan semak instanced di kaki tembok; dipotong per petak karena r128 tidak menghitung sebaran instance saat culling */
+const RIMBUN=[],WAKTU_DAUN={value:0};
+if(!MODE_EDIT){let benih=7;const acak2=()=>(benih=(benih*16807)%2147483647)/2147483647;
+ const diAspal=(x,z)=>PETA.j.some(t=>{const s=(i,j)=>(t[j]-t[i])*(z-t[i+1])-(t[j+1]-t[i+1])*(x-t[i]),a=s(0,2),b=s(2,4),c=s(4,0);return Math.abs(a+b+c)>.01&&((a>=0&&b>=0&&c>=0)||(a<=0&&b<=0&&c<=0))});
+ const rumput=new THREE.BufferGeometry();{const P=[];for(let i=0;i<5;i++){const a=i*1.2566,c=Math.cos(a),n=Math.sin(a),h=.38+(i%3)*.12;P.push(c*.05-n*.07,0,n*.05+c*.07, c*.05+n*.07,0,n*.05-c*.07, c*.17,h,n*.17)}
+  rumput.setAttribute('position',new THREE.Float32BufferAttribute(P,3));rumput.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((v,i)=>i%3===1?1:0),3))}
+ const semak=new THREE.BufferGeometry();{const P=[],N=[];for(const[x,y,z,r]of[[0,.24,0,.26],[.22,.15,.08,.18],[-.18,.14,-.1,.17]]){const q=new THREE.IcosahedronGeometry(r,0);q.translate(x,y,z);P.push(...q.attributes.position.array);N.push(...q.attributes.normal.array)}
+  semak.setAttribute('position',new THREE.Float32BufferAttribute(P,3));semak.setAttribute('normal',new THREE.Float32BufferAttribute(N,3))}
+ const bahanDaun=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
+ bahanDaun.onBeforeCompile=sh=>{sh.uniforms.waktuDaun=WAKTU_DAUN;sh.vertexShader='uniform float waktuDaun;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ transformed.x+=sin(waktuDaun*1.7+instanceMatrix[3].x*.9+instanceMatrix[3].z*.7)*position.y*.13;`)};
+ const petak=new Map(),WARNA=[0x4d8f45,0x5f9c46,0x3f7a3f,0x77a04c];
+ for(const[x,z,hw,hd,a] of solids){if(hw<1.2||hd<1.2)continue;const c=Math.cos(a),n=Math.sin(a);
+  for(let k=0;k<16;k++){const sisiX=acak2()<.5,t=acak2()*2-1,arah=acak2()<.5?-1:1,
+    u=sisiX?arah*(hw+.16):t*hw,v=sisiX?t*hd:arah*(hd+.16),X=x+u*c+v*n,Z=z-u*n+v*c;
+   if(!bebas(X,Z)||diAspal(X,Z)||PINTU.some(q=>Math.hypot(q.x-X,q.z-Z)<1.8))continue;
+   const kunci=Math.floor(X/36)+','+Math.floor(Z/36)+','+(k<2?'s':'r');(petak.get(kunci)||petak.set(kunci,[]).get(kunci)).push([X,Z,.9+acak2()*.8,acak2()*6.28,WARNA[(acak2()*4)|0]])}}
+ const o=new THREE.Object3D(),warna=new THREE.Color();
+ petak.forEach((l,kunci)=>{const[i,j,j2]=kunci.split(','),cx=i*36+18,cz=j*36+18,g=(j2==='s'?semak:rumput).clone();g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),27);
+  const m=new THREE.InstancedMesh(g,bahanDaun,l.length);m.position.set(cx,0,cz);
+  l.forEach(([x,z,sk,r,w],n)=>{o.position.set(x-cx,0,z-cz);o.rotation.y=r;o.scale.setScalar(sk);o.updateMatrix();m.setMatrixAt(n,o.matrix);m.setColorAt(n,warna.setHex(w))});
+  m.receiveShadow=true;m.userData.penuh=l.length;scene.add(m);RIMBUN.push(m)})}
+/* petak jauh disembunyikan; profil rendah hanya menggambar separuh */
+function rimbun(now){WAKTU_DAUN.value=now/1000;for(const m of RIMBUN){m.visible=Math.hypot(m.position.x-me.position.x,m.position.z-me.position.z)<62;m.count=QN==='rendah'?m.userData.penuh>>1:m.userData.penuh}}
 function intro(){document.getElementById('peta').hidden=true;const d=load();const mulai=()=>{if(S.x==null||!bebas(S.x,S.z)){S.x=K[0]-1.5;S.z=K[1]-1}sync();document.getElementById('peta').hidden=false;NPC.forEach(p=>{const a=p.cur();p.g.position.set(a[1],0,a[2])})};
 menu('Hirup',(rusak?'Save utama rusak. Salinannya disimpan.\n':'')+'Peta: © OpenStreetMap contributors (ODbL), Map2Model.\nBesok masih ada. Kamu ngontrak dekat perempatan Pagarsih-Jamika. Lamar kerja di warung, makan, bayar sewa '+rp(B.sewa)+' tiap 7 hari.\nGerak: joystick/WASD. Kamera: joystick kanan atau Q/E. Aksi: tombol oranye/F.',[...(d?[['Lanjut hari '+d.day,()=>{S=Object.assign(fresh(),d);mulai()}]]:[]),['Mulai baru',()=>{S=fresh();mulai()}],['Kualitas: '+QN+' (tap untuk ganti)',()=>{setKualitas({rendah:'sedang',sedang:'tinggi',tinggi:'rendah'}[QN]);intro()}],['Editor peta',keEditor]])}
 /* intro tidak boleh menimpa save lama */
