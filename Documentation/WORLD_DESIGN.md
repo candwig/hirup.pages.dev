@@ -87,5 +87,13 @@ Catatan: sebelum 25 Des, manusia 2,18 m sementara pintu 1,55–1,7 m — karakte
 
 Aturan penempatan: `diTrotoar(spotX,spotZ,geser)` menggeser prop ke arah jalan (maks 75% jarak ke tengah jalan) supaya terlihat dari jalan; `taruhProp()` menolak tempat <4,5 m dari prop lain atau <2,2 m dari titik interaksi. Teks pada props memakai `papanTeks()` — canvas di **plane**, bukan sprite, supaya tidak ikut berputar mengikuti kamera.
 
+## 7d. Zona peta (27 Des 2026)
+`zona(x,z)` di `main.html` mengembalikan satu dari tujuh kategori, dihitung dari kanvas 2px/unit saat muat: `ZONE.MAIN` (jalur kendaraan Jl. Jamika / Jl. Pagarsih), `ZONE.EDGE` (bahu jalan utama), `ZONE.SIDEWALK` (trotoar), `ZONE.ALLEY` (aspal gang), `ZONE.ALLEY_EDGE` (tepi gang), `ZONE.BUILDING` (tapak bangunan/solid), `ZONE.YARD` (halaman kosong). Setengah lebar lajur ada di `ZONA_LEBAR` (Jamika 4,8 / 6 / 8; Pagarsih 1,8 / 2,6 / 4,2).
+
+Aturan penempatan: `zonaPropOK(jenis,x,z)` menolak `BUILDING` dan `MAIN`/`ALLEY` (tengah jalan hanya untuk `ZONA_TENGAH`: polisi tidur, kerucut). `EDGE` (bahu jalan, masih aspal) hanya untuk `ZONA_BAHU`: motor, mobil, angkot, becak, tiang, lampu, beringin, kerucut — gerobak/etalase/tenda/tong dan perabot lain hanya di `SIDEWALK`/`ALLEY_EDGE`/`YARD`, jadi jualan berdiri di trotoar. `zonaCari()` menggeser prop ke titik terdekat yang boleh; `letakProp()` dan geser di editor menolak tap di tengah jalan/bangunan. `jalanKaki()` = SIDEWALK, EDGE, ALLEY, ALLEY_EDGE, dan `bebas()`.
+
+## 7e. Bangunan tempat asli (27 Des 2026)
+Daftar `TEMPAT` (OSM), `MASJID`, dan `LAIN` (Overture) di awal `main.html` menjadi `POI`. Tiap POI dapat satu tapak `DENAH` valid terdekat (maks 55 unit) yang belum dipakai; tapak itu dibangun dengan model khusus lewat `bangunPoi()` (masjid: kubah hijau + menara; puskesmas: 2 lantai + palang hijau; sekolah/madrasah: genteng + tiang bendera; bank/ATM: fasad kaca + papan nama; toko: kanopi belang; kantor/klinik). Papan nama hanya sprite di atas bangunan (`POI_JADI`), tidak lagi ditempel di jalan lewat `jalanKaki`.
+
 ## 8. Aturan penambahan distrik
 Distrik baru = data + spot + NPC, bukan salinan sistem global. Angka khusus distrik (harga, jadwal, kepadatan) tinggal di data, bukan di fungsi.
