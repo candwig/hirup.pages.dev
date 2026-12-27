@@ -14,7 +14,7 @@ if (a < 0 || b < 0) {
 
 const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
   'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini',
-  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet'];
+  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet', 'PEDAGANG', 'bukaPedagang', 'QUEST', 'ACT', 'EVENT', 'statusQuest', 'terimaQuest', 'klaimQuest', 'jalankanLangkah', 'lakukan', 'interaksi', 'mulaiEvent', 'gagalQuest', 'levelRelasi', 'hargaKini', 'lapor', 'questAktif'];
 
 let D;
 try {
@@ -571,6 +571,61 @@ t('save lama diisi field aktivitas', () => {
   const s = fresh(); delete s.jajan; delete s.foto; delete s.antarN; delete s.dompet;
   rapikan(s);
   ok(Array.isArray(s.jajan) && Array.isArray(s.foto) && s.antarN === 0 && s.dompet === null, 'kurang');
+});
+
+t('jadwal pedagang, pagi-sore dan sore-malam', () => {
+  const { PEDAGANG, bukaPedagang } = D;
+  ok(bukaPedagang('bubur', 300) && !bukaPedagang('bubur', 900), 'bubur');
+  ok(bukaPedagang('nasgor', 1020) && bukaPedagang('nasgor', 1409) && !bukaPedagang('nasgor', 1410) && !bukaPedagang('nasgor', 0), 'nasgor');
+  for (const [j, p] of Object.entries(PEDAGANG)) {
+    ok(JENIS_EDIT.includes(j), j + ' tidak ada di editor');
+    ok(p[3].every(i => ITEM[i]), j + ' barang tidak dikenal');
+  }
+});
+
+t('quest: terima, langkah, klaim sekali saja', () => {
+  const s = fresh();
+  eq(D.terimaQuest(s, 'Q001'), '', 'terima');
+  eq(D.jalankanLangkah(s, 'Q001'), '', 'bengkel');
+  eq(D.jalankanLangkah(s, 'Q001'), '', 'dorong');
+  eq(D.statusQuest(s, 'Q001'), 'siap', 'status');
+  const u = s.uang;
+  ok(D.klaimQuest(s, 'Q001') && !D.klaimQuest(s, 'Q001'), 'klaim dobel');
+  eq(s.uang, u + 50000, 'hadiah');
+  eq(D.statusQuest(s, 'Q001'), 'selesai', 'selesai');
+});
+t('quest kedaluwarsa, progres bertahan setelah save/load', () => {
+  const s = fresh();
+  D.terimaQuest(s, 'Q001'); D.jalankanLangkah(s, 'Q001');
+  const r = rapikan(JSON.parse(JSON.stringify(s)));
+  eq(r.q.Q001.i, 1, 'progres hilang');
+  maju(r, 25 * 60);
+  eq(D.statusQuest(r, 'Q001') === 'aktif', false, 'tidak kedaluwarsa');
+});
+t('quest harian reset, pilihan berbayar ditolak bila uang kurang', () => {
+  const s = fresh();
+  D.terimaQuest(s, 'D001'); eq(D.lakukan(s, 'mandi'), '', 'mandi');
+  ok(D.klaimQuest(s, 'D001'), 'klaim'); s.day++;
+  eq(D.statusQuest(s, 'D001'), 'tersedia', 'tidak reset');
+  D.terimaQuest(s, 'Q008'); s.uang = 0;
+  eq(D.jalankanLangkah(s, 'Q008', 0), 'Uang kurang.', 'bayar');
+  eq(D.statusQuest(s, 'Q008'), 'aktif', 'maju tanpa bayar');
+});
+t('relasi sekali per hari, aktivitas berjatah, event maksimal 3', () => {
+  const s = fresh();
+  eq(D.interaksi(s, 'Dinda', 'sapa'), '', 'sapa'); eq(D.interaksi(s, 'Dinda', 'sapa'), 'Sudah hari ini.', 'dobel');
+  eq(s.rel.Dinda, 1, 'poin');
+  D.lakukan(s, 'bersih'); ok(D.lakukan(s, 'bersih') !== '', 'jatah');
+  s.ev = {}; s.cd = {};
+  eq(['macet', 'diskon', 'ultah', 'kumpul'].map(e => D.mulaiEvent(s, e)).filter(Boolean).length, 3, 'maks');
+  eq(D.hargaKini(s, 'food_bakso'), 12000, 'diskon');
+});
+t('data quest sah', () => {
+  for (const [id, q] of Object.entries(D.QUEST)) for (const l of q.langkah) {
+    ok(l[0] !== 'act' || D.ACT[l[1]] || ['makan', 'sapa'].includes(l[1]), id + ' aktivitas');
+    ok(l[0] !== 'beli' || ITEM[l[1]], id + ' barang');
+  }
+  for (let i = 0; i < 40; i++) { const s = fresh(); maju(s, 1440 * 3); ok(Object.keys(D.EVENT).filter(e => (s.ev[e] || 0) > s.day * 1440 + s.min).length <= 3, 'event'); }
 });
 
 // --- hasil

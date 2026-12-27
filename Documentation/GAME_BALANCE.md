@@ -74,6 +74,18 @@ Syarat: energi > 0 dan jatah hari itu belum habis. Kolom "total" = biaya eksplis
 | **Dompet jatuh** | Muncul tiap 150–300 menit game bila tidak ada dompet aktif | Ambil: +Rp40.000; kembalikan: +Rp15.000 |
 | **Lapak dadakan** | Muncul di 1 dari 4 titik, pindah tiap hari (`day % 4`); menjual 2 barang bergilir | Harga **80%** dari tabel `ITEM`, dibulatkan ke 500, minimal Rp500 |
 
+## Pedagang kaki lima
+| Pedagang | Jam | Menu (harga / kenyang) |
+|---|---|---|
+| Bubur ayam | 05.00–15.00 | Bubur 12.000/30 |
+| Gorengan | 06.00–17.00 | Gorengan 5.000/10 |
+| Cakwe odading | 06.00–16.00 | Cakwe 5.000/10 · Odading 3.000/8 |
+| Cuanki | 09.00–17.30 | Cuanki 12.000/28 |
+| Baso | 10.00–18.00 | Baso 15.000/35 |
+| Pecel lele | 16.00–23.00 | Pecel lele 18.000/48 · Nasi goreng 15.000/42 |
+| Sate | 16.00–23.00 | Sate 20.000/42 |
+| Nasi goreng | 17.00–23.30 | Nasi goreng 15.000/42 |
+
 ## Ambience (tidak memengaruhi ekonomi)
 | Hal | Angka |
 |---|---|
