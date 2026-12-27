@@ -14,7 +14,7 @@ if (a < 0 || b < 0) {
 
 const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
   'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini',
-  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta'];
+  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet'];
 
 let D;
 try {
@@ -547,6 +547,30 @@ t('uraiPeta menyaring dan membatasi, petaTeks bolak-balik', () => {
   eq(balik.length, 2, 'bolak-balik kehilangan entri');
   eq(balik[0].x, 12.3, 'pembulatan x salah');
   ok(!('g' in balik[0]), 'mesh tidak boleh ikut disimpan');
+});
+
+// --- alasan jalan-jalan
+t('antar ke alamat: jatah 5, dibayar sekali', () => {
+  const s = fresh();
+  for (let i = 0; i < 5; i++) { ok(D.mulaiAntar(s, 'A', 1, 2, 40), 'ditolak'); ok(serahKirim(s) === D.upahAntar(40), 'upah'); }
+  ok(!D.mulaiAntar(s, 'A', 1, 2, 40), 'jatah bocor');
+  eq(serahKirim(s), 0, 'dobel bayar');
+});
+t('jajanan, foto, dompet tidak bisa diklaim dua kali', () => {
+  const s = fresh();
+  ok(D.temuJajan(s, 'jajan_cuanki') && !D.temuJajan(s, 'jajan_cuanki'), 'jajan');
+  for (let i = 0; i < 8; i++) D.catatFoto(s, i);
+  eq(D.catatFoto(s, 0), 0, 'foto ulang');
+  eq(s.uang, B.awal + 8 * 5000 + 50000, 'total foto');
+  s.dompet = { bawa: false };
+  ok(D.pungutDompet(s, 'kembali'), 'pungut');
+  eq(D.kembalikanDompet(s), 15000, 'imbalan');
+  eq(D.kembalikanDompet(s), 0, 'dobel');
+});
+t('save lama diisi field aktivitas', () => {
+  const s = fresh(); delete s.jajan; delete s.foto; delete s.antarN; delete s.dompet;
+  rapikan(s);
+  ok(Array.isArray(s.jajan) && Array.isArray(s.foto) && s.antarN === 0 && s.dompet === null, 'kurang');
 });
 
 // --- hasil

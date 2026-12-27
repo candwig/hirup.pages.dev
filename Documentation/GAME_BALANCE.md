@@ -67,6 +67,11 @@ Syarat: energi > 0 dan jatah hari itu belum habis. Kolom "total" = biaya eksplis
 | **Kurir / antar paket** | Ambil di satu spot, antar ke spot **terjauh** (min. 12 m). Satu paket aktif pada satu waktu. Batas waktu = `jarak/3 × 2,2 + 40` menit game | Upah `max(3000, bulat500(jarak × 700))`; telat dibayar **separuh** (bulat 500) |
 | **Botol** | 12 titik di pinggir jalan + 3 di sekitar kontrakan; bisa dipungut sekali per hari (pulih saat ganti hari) | Rp1.500/botol, maksimal **20** botol dibawa; tukar di halte |
 | **Titipan NPC** | Satu titipan aktif. NPC minta 1 barang; bayaran saat barang diserahkan (diambil dari tas) | Bu Euis mie instan Rp6.000 · Teh Rina es teh Rp4.000 · Mang Ujang cimol Rp5.000 · Dinda es krim Rp6.000 |
+| **Antar ke alamat** | Ambil di warteg, antar ke 1 dari 14 alamat. Jatah 5/hari, 3 energi, satu kiriman aktif (slot sama dengan kurir). Batas waktu = kurir | `bulat500(6000 + jarak × 150)`; telat separuh |
+| **Titip-beli tetangga** | 4 tetangga dekat kontrakan minta jajanan gang (dibeli dengan uang sendiri) | Ceu Entin surabi Rp11.000 · Pak Dadang cuanki Rp18.000 · Bi Iyam cireng Rp9.000 · Aki Oman bandros Rp10.000 |
+| **Jajanan gang** | 5 gerobak tersembunyi (harga, kenyang) | Cuanki 12.000/28 · Surabi 6.000/15 · Batagor 10.000/22 · Bandros 5.000/12 · Cireng 5.000/10 |
+| **Foto sudut Bandung** | 8 titik, sekali per titik | Rp5.000/foto; album lengkap +Rp50.000 |
+| **Dompet jatuh** | Muncul tiap 150–300 menit game bila tidak ada dompet aktif | Ambil: +Rp40.000; kembalikan: +Rp15.000 |
 | **Lapak dadakan** | Muncul di 1 dari 4 titik, pindah tiap hari (`day % 4`); menjual 2 barang bergilir | Harga **80%** dari tabel `ITEM`, dibulatkan ke 500, minimal Rp500 |
 
 ## Ambience (tidak memengaruhi ekonomi)

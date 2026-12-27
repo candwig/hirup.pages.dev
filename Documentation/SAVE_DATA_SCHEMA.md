@@ -56,6 +56,10 @@ Kunci di luar save (pengaturan kualitas nanti) memakai kunci sendiri, jangan di 
 | `botol` | jumlah botol yang dibawa (0–20) |
 | `kirim` | paket kurir aktif: `{ke, batas, bayar}`; `null` = tidak ada |
 | `titip` | titipan aktif: `{i, item, upah}`; `null` = tidak ada |
+| `jajan` | id jajanan gang yang sudah ditemukan |
+| `foto` | indeks sudut yang sudah difoto (gambar di kunci terpisah `hirup_foto`) |
+| `antarHari`, `antarN` | jatah antar ke alamat per hari |
+| `dompet` | dompet aktif `{x, z, px, pz, bawa}`; `null` = tidak ada. `kirim` ke alamat memakai `ke: -1` + `nama, x, z` |
 
 ### Kunci terpisah: `hirup_peta`
 Peta dekorasi hasil editor **bukan** bagian save permainan. Isinya array `[{j,x,z}]`, maks 200 entri, kunci `hirup_peta`. Hilang/tidak ada = dipakai susunan bawaan. Karena terpisah, "Mulai baru" tidak menghapus editan peta, dan mengedit peta tidak bisa merusak progres.
