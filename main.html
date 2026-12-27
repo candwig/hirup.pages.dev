@@ -494,7 +494,7 @@ function grupBangun(cfg,x,z,a){const pk=new Map(),W3=new THREE.Color();
   const m=new THREE.Mesh(q,BHN[b.jn]);m.castShadow=m.receiveShadow=b.jn!=='g';g.add(m)}
  g.position.set(x,0,z);g.rotation.y=a||0;return g}
 /* toko-toko bertanda (Warteg, Percetakan, Kopi, AprilMart, Miksu) memakai tipe generator */
-TOKO_GEN.forEach((t,i)=>{const type=BAN.tipeToko(t.nama),cfg=BAN.config(type,500+i*37,t.w,t.d,{roof:type==='minimarket'?'flat':undefined});
+TOKO_GEN.forEach((t,i)=>{const type=BAN.tipeToko(t.nama),cfg=BAN.config(type,500+i*37,t.w,t.d,{variasi:1});
  const e=dunia('ruko',t.x,t.z,()=>{scene.add(grupBangun(cfg,t.x,t.z,t.a));label(t.nama,t.x,cfg.floors*2.65+1.2,t.z).scale.set(3,.75,1)});t.pu.e=e});
 {const petak=new Map(),W3=new THREE.Color();let kunci='',ox=0,oz=0,co=1,si=0;
  const poli=(jn,c,v)=>{const k=kunci+jn;let b=petak.get(k);if(!b)petak.set(k,b={jn,p:[],c:[],u:[]});W3.setHex(c);
@@ -579,22 +579,22 @@ TOKO_GEN.forEach((t,i)=>{const type=BAN.tipeToko(t.nama),cfg=BAN.config(type,500
  for(const p of POI){let bi=-1,bd=55;for(const L of LOT_SEHAT){if(pakai.has(L.i))continue;const dd=Math.hypot(L.x-p.x,L.z-p.z);if(dd<bd){bd=dd;bi=L.i}}
   if(bi>=0){pakai.add(bi);POI_POLI.set(bi,p)}}}
 for(const L of LOT_SEHAT){const{i,x,z,a,w,dl,tepiJalan}=L;
- ox=x;oz=z;co=Math.cos(a);si=Math.sin(a);kunci=Math.floor(x/32)+','+Math.floor(z/32);padat(x,z,w/2,dl/2,a);
+ ox=x;oz=z;co=Math.cos(a);si=Math.sin(a);kunci=Math.floor(x/16)+','+Math.floor(z/16);padat(x,z,w/2,dl/2,a);
  const poi=POI_POLI.get(i);
  if(poi){ /* tag map -> tipe bangunan generator */
   POI_LOT.push({poi,x,z,a,w,dl});
   const type=BAN.dariTag(poi.j,poi.n),W=Math.max(2.6,Math.min(w,12)),D=Math.max(2.6,Math.min(dl,12));
-  const cfg=BAN.config(type,i*31+11,W,D,{});cfg.w=W;cfg.d=D;
+  const cfg=BAN.config(type,i*31+11,W,D,{variasi:1});cfg.w=W;cfg.d=D;
   if(W<3.4)cfg.floors=Math.min(cfg.floors,2);if(W<2.2)cfg.floors=1;
   BAN.tulis(kubus,poli,cfg);continue}
  const h=Math.abs(Math.sin(i*12.9898)*43758.5453)%1;
  let type=tepiJalan&&w>1.6?'ruko':'rumah';
  if(type!=='ruko'&&w>=2.6){if(h<.07)type='warung';else if(h<.13)type='kosan';else if(h<.19)type='usaha'}
- const cfg=BAN.config(type,i*31+11,w,dl,{});cfg.w=w;cfg.d=dl;
+ const cfg=BAN.config(type,i*31+11,w,dl,{variasi:1,ringkas:1});cfg.w=w;cfg.d=dl;
  if(w<2.4)cfg.floors=1;else if(w<3.4)cfg.floors=Math.min(cfg.floors,2);
  BAN.tulis(kubus,poli,cfg)}
  for(const b of petak.values()){const q=new THREE.BufferGeometry();for(const[nm,v,s]of[['position',b.p,3],['color',b.c,3],['uv',b.u,2]])q.setAttribute(nm,new THREE.Float32BufferAttribute(v,s));q.computeVertexNormals();
-  const m=new THREE.Mesh(q,BHN[b.jn]);m.userData.rumah=1;m.castShadow=m.receiveShadow=b.jn!=='m';scene.add(m)}}
+  const m=new THREE.Mesh(q,BHN[b.jn]);m.userData.rumah=1;m.castShadow=m.receiveShadow=b.jn!=='m';m.matrixAutoUpdate=false;m.updateMatrix();q.computeBoundingSphere();scene.add(m)}}
 /* --- POI: digambar generator di loop lot di atas (tag map -> tipe); POI_JADI untuk papan nama --- */
 const POI_JADI=[];
 const WARNA_POI={sekolah:0xb4533b,toko:0x2c5d9c,bank:0x3b4a6b,atm:0x5f6b70,klinik:0x2f7a52,masjid:0x2f7a52,puskesmas:0x2f7a52,kantor:0x8a5a3a,madrasah:0x2f7a52};
@@ -1130,7 +1130,7 @@ const KACA=[];
   for(let i=0;i<P0.count;i++){v.fromBufferAttribute(P0,i).applyMatrix4(o.matrix);a.p.push(v.x,v.y,v.z);v.fromBufferAttribute(N0,i).applyMatrix3(nm).normalize();a.n.push(v.x,v.y,v.z);a.c.push(c.r,c.g,c.b);a.k.push((NYALA_KACA.has(asli)?2.12:KASAR[asli]||.95)+(LOGAM.has(asli)?1:0))}
   if(q.index)for(const i of q.index.array)a.i.push(awal+i);else for(let i=0;i<P0.count;i++)a.i.push(awal+i);o.userData.lebur=1});scene.children=scene.children.filter(o=>!o.userData.lebur);
  AO.buat();pakaiNoise(polos);
- g.forEach(a=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(a.n,3));q.setIndex(a.i);let m=lampuMat;if(!a.lampu){q.setAttribute('color',new THREE.Float32BufferAttribute(a.c,3));m=polos;q.setAttribute('kasar',new THREE.Float32BufferAttribute(a.k,1))}const o=new THREE.Mesh(q,m);o.receiveShadow=!a.lampu;o.castShadow=!a.lampu;if(a.lampu)PLANG.push(o);scene.add(o)})})();
+ g.forEach(a=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(a.n,3));q.setIndex(a.i);let m=lampuMat;if(!a.lampu){q.setAttribute('color',new THREE.Float32BufferAttribute(a.c,3));m=polos;q.setAttribute('kasar',new THREE.Float32BufferAttribute(a.k,1))}const o=new THREE.Mesh(q,m);o.receiveShadow=!a.lampu;o.castShadow=!a.lampu;if(!a.lampu)o.userData.chunkGlobal=1;if(a.lampu)PLANG.push(o);q.computeBoundingSphere();o.matrixAutoUpdate=false;o.updateMatrix();scene.add(o)})})();
 const geoSorot=new THREE.ConeGeometry(1.7,3.4,18,1,true);
 /* semua kerucut lampu jadi satu draw call, dan tidak digambar sama sekali saat siang */
 const sorotLampu=new THREE.InstancedMesh(geoSorot,matSorot,LAMPU.length);{const t=new THREE.Matrix4();LAMPU.forEach((p,i)=>sorotLampu.setMatrixAt(i,t.makeTranslation(p.x,p.y-1.75,p.z)))}
@@ -1828,7 +1828,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   /* titik bidik dikunci ke kisi texel di bidang cahaya supaya tepi bayangan tidak merayap saat berjalan */
   const d=new THREE.Vector3(ox,oy,9).normalize(),kanan=new THREE.Vector3(0,1,0).cross(d).normalize(),atas=d.clone().cross(kanan),t=36/1024,p=sun.target.position.copy(me.position);
   p.addScaledVector(kanan,-(p.dot(kanan)%t)).addScaledVector(atas,-(p.dot(atas)%t));sun.position.set(p.x+ox,p.y+oy,p.z+9)}
- HID.mendung();rimbun(now);sinari();tabur();kamera(dt);matAir.uniforms.waktu.value=now/1000;KABUT.waktu.value=now/1000;
+ HID.mendung();rimbun(now);sinari();tabur();kamera(dt);cullStatis(dt);matAir.uniforms.waktu.value=now/1000;KABUT.waktu.value=now/1000;
  {const h=S.min/60,pagi=Math.max(0,1-Math.abs(h-6.5)/2.5),malam=h>=18.5||h<5?1:h>17?(h-17)/1.5:0;KABUT.tebal.value=KABUT_ON?Math.max(.04,pagi*.6,malam*.28):0;KABUT.sorot.value=malam;sorotLampu.visible=malam>0}matAir.uniforms.siang.value=Math.max(.15,Math.min(1,(terang-.45)/.55));cam.updateMatrixWorld();renderPantul();
  /* profil sedang: peta bayangan digambar tiap dua frame */
  R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=QN==='tinggi'||(bingkaiBayang^=1)===1;R.render(scene,cam);FOKUS();KACA_MALAM.color.setHex(terang<.75&&HID2.redup()>.5?0xffe6a0:0x3d5f71);NYALA(Math.max(0,Math.min(1,(.75-terang)/.3))*HID2.redup());if(!MODE_EDIT)GRADE()}
@@ -2119,6 +2119,16 @@ for(let i=PROP.length-1;i>=0;i--){const e=PROP[i];
  if(e.hilang||(!MODE_EDIT&&e.statis&&e.asal==='dunia'))PROP.splice(i,1);
  else if(e.statis&&(MODE_EDIT||e.asal==='editor'))lebur(e.g)}
 if(MODE_EDIT){const d=load();if(d)S=Object.assign(fresh(),d);sync();hud();bukaEditor()}else{sync();hud();intro()}
+/* culling: petak bangunan & benda gabungan hanya dirender kalau masuk frustum kamera (dan tidak terlalu jauh) */
+const CULL_SPH=[],FRUS=new THREE.Frustum(),M_VP=new THREE.Matrix4(),S_TMP=new THREE.Sphere();
+for(const o of scene.children){if(!o.isMesh||!(o.userData.rumah||o.userData.chunkGlobal))continue;
+ if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere;
+ CULL_SPH.push([o,bs.center.clone(),bs.radius])}
+let cullT=0;
+function cullStatis(dt){if(EDIT.on)return;cullT-=dt;if(cullT>0)return;cullT=.2;
+ M_VP.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);FRUS.setFromProjectionMatrix(M_VP);
+ for(const[o,c,r]of CULL_SPH){S_TMP.center.copy(c);S_TMP.radius=r+8;const dx=c.x-cam.position.x,dz=c.z-cam.position.z;
+  o.visible=dx*dx+dz*dz<115*115&&FRUS.intersectsSphere(S_TMP)}}
 requestAnimationFrame(loop);
 </script>
 <script>/*PWA: file:// dan mode privat tidak punya serviceWorker */

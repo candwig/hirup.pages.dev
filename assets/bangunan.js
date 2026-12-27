@@ -23,6 +23,7 @@ BAN.tipeCfg={
  posronda:{f:1,minW:3,maxW:5.5,minD:3.5,maxD:5.5,minF:1,maxF:1,roof:'limas',pal:'ochre'},
  minimarket:{f:1,minW:6,maxW:12,minD:5.5,maxD:10.5,minF:1,maxF:2,roof:'flat',pal:'teal'}};
 const T=BAN.tipeCfg;
+let RG=false; /* mode ringan untuk lot peta: detail kecil dilewati */
 /* tipe bangunan dari tag map (POI / toko / lahan) */
 BAN.dariTag=function(tag,nama){
  nama=(nama||'').toLowerCase();
@@ -51,13 +52,16 @@ function jendela(K,lw,lh,x,y,z,shutter){
 }
 function roster(K,x,y,z){K(C.roster,.78,.56,.1,x,y,z);for(let r=0;r<2;r++)for(let c=0;c<3;c++)K(0x6f6a62,.16,.16,.06,x-.26+c*.26,y-.14+r*.28,z+.07)}
 function meter(K,x,y,z){K(C.stone,.26,.36,.14,x,y,z);K(C.glass,.18,.14,.03,x,y+.06,z+.07,'m')}
-function kandang(K,x,y,z){K(C.metal,.02,.34,.02,x,y+.28,z);K(C.brass,.28,.05,.28,x,y-.22,z);K(C.woodDark,.26,.26,.26,x,y-.05,z)}
+function kandang(K,x,y,z){if(RG){K(C.brass,.28,.05,.28,x,y-.22,z);K(C.woodDark,.22,.3,.22,x,y,z);return}K(C.metal,.02,.34,.02,x,y+.28,z);K(C.brass,.28,.05,.28,x,y-.22,z);K(C.woodDark,.26,.26,.26,x,y-.05,z)}
 function pot(K,x,z){K(C.pot,.34,.3,.34,x,.15,z);K(C.leaf,.3,.34,.3,x,.4,z)}
 function acU(K,x,y,z){K(C.ac,.68,.46,.28,x,y,z);K(C.metal,.28,.28,.05,x,y,z+.16)}
 function kanopi(K,Q,w,zf,lampu){const y=2.52;Q('g',C.zinc,[[-w/2-.15,y+.16,zf+1.05],[w/2+.15,y+.16,zf+1.05],[w/2+.15,y+.34,zf-.05],[-w/2-.15,y+.34,zf-.05]]);
  K(C.woodDark,.1,2.45,.1,-w/2+.1,1.22,zf+.9);K(C.woodDark,.1,2.45,.1,w/2-.1,1.22,zf+.9);if(lampu)K(C.bulb,.14,.12,.14,0,y+.05,zf+.45)}
 function tiang(K,x,y,z,h,c){K(c||C.metal,.05,h,.05,x,y+h/2,z)}
 
+const ATAP_TIPE={rumah:['gable','limas','zinc','flat'],ruko:['flat','zinc','gable'],warung:['zinc','gable','limas'],usaha:['flat','zinc','gable'],
+ sekolah:['gable','limas'],masjid:['limas'],puskesmas:['flat','gable'],kosan:['flat','zinc','gable'],posronda:['limas','zinc'],minimarket:['flat']};
+function tRoof(type,R){const a=ATAP_TIPE[type]||['gable'];return a[Math.floor(R()*a.length)]}
 /* kubah segi delapan (pengganti SphereGeometry generator, karena emitter hanya kotak/bidang) */
 function kubah(K,Q,r,y,z,c){
  K(c,r*1.7,r*.4,r*1.7,0,y+.06,z);
@@ -73,14 +77,14 @@ function kubah(K,Q,r,y,z,c){
 function jendelaS(K,x,z,y,lw,lh,side){ // jendela dinding samping (side=±1 ke arah x)
  K(C.woodDark,.1,lh+.16,lw+.16,x,y,z);
  K(C.glass,.06,lh,lw,x+side*.04,y,z,'m');
- K(C.stone,.16,.08,lw+.24,x+side*.03,y-lh/2-.08,z)}
+ if(!RG)K(C.stone,.16,.08,lw+.24,x+side*.03,y-lh/2-.08,z)}
 function jendelaB(K,z,y,lw,lh){
  K(C.woodDark,lw+.16,lh+.16,.1,0,y,z);
  K(C.glass,lw,lh,.06,0,y,z+.04,'m');
  K(C.stone,lw+.24,.08,.16,0,y-lh/2-.08,z)}
 /* tulis satu bangunan ke emitter K/Q. cfg: type,w,d,floors,roof,palette,seed,kanopi,pagar,ac,pot,toren */
 BAN.tulis=function(K,Q,cfg){
- const type=cfg.type,w=cfg.w,d=cfg.d,floors=Math.max(1,cfg.floors||1),fh=cfg.fh||2.65,R=rng(cfg.seed||1);
+ const type=cfg.type,w=cfg.w,d=cfg.d,floors=Math.max(1,cfg.floors||1),fh=cfg.fh||2.65,R=rng(cfg.seed||1);RG=!!cfg.ringkas;
  const pal=PAL[cfg.palette]||PAL[PK[Math.floor(R()*PK.length)]];
  const wear=R()*.4;
  const wallC=pudar(pal[0],wear),wallAlt=pudar(pal[1],wear),trimC=pudar(pal[2],wear*.6),roofC=pudar(pal[3],wear*.5);
@@ -145,7 +149,7 @@ BAN.tulis=function(K,Q,cfg){
   const cols=Math.max(2,Math.floor(w/2.1));
   for(let c=0;c<cols;c++){const wx=-w*.34+(c/(cols-1))*w*.68;jendela(K,Math.min(1.05,w*.26),1.05,wx,fy+1.42,fz+.02,type==='rumah'||type==='kosan')}
   if(props.pagar&&(type==='ruko'||type==='kosan')){K(C.stone,w+.1,.12,.8,0,fy+.06,fz+.4);K(C.stone,w+.1,.08,.1,0,fy+.88,fz+.78);
-   const n=Math.max(3,Math.floor(w*2));
+   const n=Math.min(RG?6:24,Math.max(3,Math.floor(w*2)));
    for(let b=0;b<=n;b++)K(C.roster,.05,.76,.05,-w*.46+(b/n)*w*.92,fy+.48,fz+.78);
    if(type==='kosan'){K(0x6b8696,.32,.5,.04,-w*.18,fy+.62,fz+.75);K(0xd8d5cc,.28,.44,.04,w*.2,fy+.65,fz+.75)}}
  }
@@ -168,34 +172,41 @@ BAN.tulis=function(K,Q,cfg){
  if(!smallW){for(let f=0;f<floors;f++){const wy=.2+f*fh+1.45;
   for(const sx of[-1,1]){const lw=Math.min(.9,w*.2);
    jendelaS(K,sx*(w/2+.02),-0.15+d*.22,wy,lw,1.05,sx);
-   if(d>4.4)jendelaS(K,sx*(w/2+.02),-0.15-d*.24,wy,lw,1.05,sx)}
-  if(floors===1&&f===0)jendelaB(K,-.15-d*.425-.03,wy,Math.min(1.1,w*.3),1.05)}}
+   if(d>4.4&&!RG)jendelaS(K,sx*(w/2+.02),-0.15-d*.24,wy,lw,1.05,sx)}
+  if(floors===1&&f===0&&!RG)jendelaB(K,-.15-d*.425-.03,wy,Math.min(1.1,w*.3),1.05)}}
  // atap
- const rg=type==='ruko'?Math.min(2.2,(floors>2?1.1:.9)):0;
- const rstyle=cfg.roof||(type==='minimarket'||type==='puskesmas'||type==='kosan'? 'flat':type==='sekolah'? (w>8?'limas':'gable'):type==='posronda'?'limas':['gable','limas','flat','zinc'][Math.floor(R()*4)]);
- if(type==='masjid')return;
- const roofGrpY=H;
+ const rstyle=cfg.roof||tRoof(type,R);
+ const q2=(c,v)=>{Q('g',c,v);Q('g',c,v.length===3?[v[0],v[2],v[1]]:[v[0],v[3],v[2],v[1]])};
+ const t2=(c,v)=>{Q('t',c,v);Q('t',c,[v[0],v[2],v[1]])};
  if(rstyle==='flat'){K(trimC,w+.14,.2,d+.14,0,H+.1,0);K(wallAlt,w+.14,.3,.14,0,H+.28,F-.04);K(wallAlt,w+.14,.3,.14,0,H+.28,-F+.04);
-  if(floors>2||type==='kosan'){K(C.toren,.7,.7,.7,w*.25,H+.55,-d*.2);K(C.metal,.06,.5,.06,w*.25-.25,H+.25,-d*.2);K(C.metal,.06,.5,.06,w*.25+.25,H+.25,-d*.2)}}
+  if(floors>2||type==='kosan'||R()>.6){K(C.toren,.7,.7,.7,w*.25,H+.55,-d*.2);K(C.metal,.06,.5,.06,w*.25-.25,H+.25,-d*.2);K(C.metal,.06,.5,.06,w*.25+.25,H+.25,-d*.2)}}
  else if(rstyle==='limas'){const h=Math.min(1.7,Math.max(.9,d*.26)),W=w/2+.25,D=d/2+.25;
-  Q('g',roofC,[[-W,H,D],[0,H+h,0],[W,H,D]]);Q('g',roofC,[[W,H,D],[0,H+h,0],[W,H,-D]]);Q('g',roofC,[[W,H,-D],[0,H+h,0],[-W,H,-D]]);Q('g',roofC,[[-W,H,-D],[0,H+h,0],[-W,H,D]]);K(C.woodDark,.12,.12,.12,0,H+h,0)}
- else if(rstyle==='zinc'){const s=H+.2;Q('g',C.zinc,[[-w/2-.2,s+.1,F+.35],[w/2+.2,s+.1,F+.35],[w/2+.2,s-.5,-F-.2],[-w/2-.2,s-.5,-F-.2]]);K(C.woodDark,w+.3,.12,.12,0,s+.12,F+.35)}
+  q2(roofC,[[-W,H,D],[0,H+h,0],[W,H,D]]);q2(roofC,[[W,H,D],[0,H+h,0],[W,H,-D]]);q2(roofC,[[W,H,-D],[0,H+h,0],[-W,H,-D]]);q2(roofC,[[-W,H,-D],[0,H+h,0],[-W,H,D]]);
+  K(wallC,w+.3,.08,d+.3,0,H-.03,0);K(C.woodDark,.12,.12,.12,0,H+h,0)}
+ else if(rstyle==='zinc'){const sH=H+.2;
+  q2(C.zinc,[[-w/2-.2,sH+.35,F+.35],[w/2+.2,sH+.35,F+.35],[w/2+.2,sH-.1,-F-.2],[-w/2-.2,sH-.1,-F-.2]]);
+  K(C.woodDark,w+.3,.12,.12,0,sH+.38,F+.35);K(C.woodDark,w+.3,.12,.12,0,sH-.05,F+.35)}
  else{const h=Math.min(1.8,Math.max(.9,d*.25)),W=w/2+.2,D=d/2+.15;
-  Q('g',roofC,[[-W,H,D],[W,H,D],[W,H+h,0],[-W,H+h,0]]);
-  Q('g',roofC,[[W,H,-D],[-W,H,-D],[-W,H+h,0],[W,H+h,0]]);
-  Q('t',wallC,[[-w/2,H,F-.02],[-w/2,H+h,0],[-w/2,H,-F+.02]]);
-  Q('t',wallC,[[w/2,H,F-.02],[w/2,H,-F+.02],[w/2,H+h,0]]);
+  K(wallC,w,.06,d,0,H-.03,-.05);
+  q2(roofC,[[-W,H,D],[W,H,D],[W,H+h,0],[-W,H+h,0]]);
+  q2(roofC,[[W,H,-D],[-W,H,-D],[-W,H+h,0],[W,H+h,0]]);
+  t2(wallC,[[-w/2,H,F-.02],[-w/2,H+h,0],[-w/2,H,-F+.02]]);
+  t2(wallC,[[w/2,H,F-.02],[w/2,H,-F+.02],[w/2,H+h,0]]);
   K(C.woodDark,w+.45,.14,.18,0,H+h+.02,0)}
 };
 
-/* config dari tipe + seed + saran ukuran */
+/* config dari tipe + seed + saran ukuran. opts.variasi=true: palet, atap, lantai, tinggi acak antar-bangunan */
 BAN.config=function(type,seed,wSaran,dSaran,opts){
+ opts=opts||{};
  const t=T[type]||T.rumah, r=rng((seed||1)*7919+13), cl=(v,a,b)=>Math.max(a,Math.min(b,v));
  const w=cl(wSaran!=null?wSaran:t.minW+(t.maxW-t.minW)*r(),t.minW,t.maxW);
  const d=cl(dSaran!=null?dSaran:t.minD+(t.maxD-t.minD)*r(),t.minD,t.maxD);
- const floors=opts&&opts.floors!=null?cl(opts.floors,t.minF,t.maxF):cl(t.f||t.minF,t.minF,t.maxF);
- return {type,w:+w.toFixed(2),d:+d.toFixed(2),floors,roof:(opts&&opts.roof)||t.roof,palette:(opts&&opts.palette)||t.pal||PK[Math.floor(r()*PK.length)],seed:(seed||1),
-  props:{kanopi:r()>.25,pagar:r()>.4,ac:r()>.3,pot:r()>.15,toren:r()>.55}};
+ const fl=opts.floors!=null?cl(opts.floors,t.minF,t.maxF):opts.variasi?t.minF+Math.floor(r()*(t.maxF-t.minF+1)):cl(t.f||t.minF,t.minF,t.maxF);
+ const atapL=ATAP_TIPE[type]||['gable'];
+ const roof=opts.roof||(opts.variasi?atapL[Math.floor(r()*atapL.length)]:t.roof);
+ const palette=opts.palette||(opts.variasi?PK[Math.floor(r()*PK.length)]:t.pal||PK[Math.floor(r()*PK.length)]);
+ return {type,w:+w.toFixed(2),d:+d.toFixed(2),floors:fl,roof,palette,seed:(seed||1),fh:+(2.45+r()*.5).toFixed(2),ringkas:!!opts.ringkas,
+  props:{kanopi:r()>.3,pagar:r()>.35,ac:r()>.4,pot:r()>.25,toren:r()>.55}};
 };
 if(typeof window!=='undefined')window.BAN=BAN; else if(typeof module!=='undefined')module.exports=BAN;
 })();
