@@ -486,8 +486,8 @@ const BHN={t:new THREE.MeshLambertMaterial({map:tekstur(),vertexColors:true}),g:
 function grupBangun(cfg,x,z,a){const pk=new Map(),W3=new THREE.Color();
  const Q=(jn,c,v)=>{const k=jn;let b=pk.get(k);if(!b)pk.set(k,b={jn,p:[],c:[],u:[]});W3.setHex(c);
   for(let i=1;i<v.length-1;i++)for(const q of[v[0],v[i],v[i+1]]){b.p.push(q[0],q[1],q[2]);b.c.push(W3.r,W3.g,W3.b);b.u.push(q[0]+q[2],q[1]+q[2])}};
- const K=(c,w,h,d,x,y,z,jn='t')=>{const A=x-w/2,B=x+w/2,E=y+h,F=z-d/2,G=z+d/2;
-  for(const v of[[[A,y,G],[B,y,G],[B,E,G],[A,E,G]],[[B,y,F],[A,y,F],[A,E,F],[B,E,F]],[[B,y,G],[B,y,F],[B,E,F],[B,E,G]],[[A,y,F],[A,y,G],[A,E,G],[A,E,F]],[[A,E,G],[B,E,G],[B,E,F],[A,E,F]]])Q(jn,c,v)};
+ const K=(c,w,h,d,x,y,z,jn='t')=>{const A=x-w/2,B=x+w/2,Y=y-h/2,E=y+h/2,F=z-d/2,G=z+d/2;
+  for(const v of[[[A,Y,G],[B,Y,G],[B,E,G],[A,E,G]],[[B,Y,F],[A,Y,F],[A,E,F],[B,E,F]],[[B,Y,G],[B,Y,F],[B,E,F],[B,E,G]],[[A,Y,F],[A,Y,G],[A,E,G],[A,E,F]],[[A,E,G],[B,E,G],[B,E,F],[A,E,F]]])Q(jn,c,v)};
  BAN.tulis(K,Q,cfg);
  const g=new THREE.Group();
  for(const b of pk.values()){const q=new THREE.BufferGeometry();for(const[nm,v,s]of[['position',b.p,3],['color',b.c,3],['uv',b.u,2]])q.setAttribute(nm,new THREE.Float32BufferAttribute(v,s));q.computeVertexNormals();
@@ -501,6 +501,7 @@ TOKO_GEN.forEach((t,i)=>{const type=BAN.tipeToko(t.nama),cfg=BAN.config(type,500
   for(let i=1;i<v.length-1;i++)for(const q of[v[0],v[i],v[i+1]]){b.p.push(ox+q[0]*co+q[2]*si,q[1],oz-q[0]*si+q[2]*co);b.c.push(W3.r,W3.g,W3.b);b.u.push(q[0]+q[2],q[1]+q[2])}};
  const kubus=(c,w,h,d,x,y,z,jn='t')=>{const a=x-w/2,b=x+w/2,e=y+h,f=z-d/2,g=z+d/2;
   for(const v of[[[a,y,g],[b,y,g],[b,e,g],[a,e,g]],[[b,y,f],[a,y,f],[a,e,f],[b,e,f]],[[b,y,g],[b,y,f],[b,e,f],[b,e,g]],[[a,y,f],[a,y,g],[a,e,g],[a,e,f]],[[a,e,g],[b,e,g],[b,e,f],[a,e,f]]])poli(jn,c,v)};
+ const kubusT=(c,w,h,d,x,y,z,jn='t')=>kubus(c,w,h,d,x,y-h/2,z,jn); /* K memakai y tengah, kubus memakai y bawah */
  const DINDING=[0xf2d9a8,0x9fd0c0,0xf0a890,0x9cc4e4,0xc9dc8c,0xe79bb0,0xf4efe2,0xf2c14e,0xb8b0d8,0x7fb8a4],ATAP=[0xb4533b,0x9a4a32,0x7a3b2a,0x8d9598,0x3f6f8a],KAYU=[0x6b3f26,0x2f6b5a,0x2f5f9a,0x8a2f28],KAIN=[0xd9534f,0xf2f2ea,0x3b6fb6,0xf2b134,0x3f8a4f];
  const hilang=PETA.b.filter(b=>!GEDUNG.includes(b));
  const LG=document.createElement('canvas');LG.width=920;LG.height=976;const lg=LG.getContext('2d');lg.fillStyle=lg.strokeStyle='#fff';lg.lineWidth=5;
@@ -586,13 +587,13 @@ for(const L of LOT_SEHAT){const{i,x,z,a,w,dl,tepiJalan}=L;
   const type=BAN.dariTag(poi.j,poi.n),W=Math.max(2.6,Math.min(w,12)),D=Math.max(2.6,Math.min(dl,12));
   const cfg=BAN.config(type,i*31+11,W,D,{variasi:1});cfg.w=W;cfg.d=D;
   if(W<3.4)cfg.floors=Math.min(cfg.floors,2);if(W<2.2)cfg.floors=1;
-  BAN.tulis(kubus,poli,cfg);continue}
+  BAN.tulis(kubusT,poli,cfg);continue}
  const h=Math.abs(Math.sin(i*12.9898)*43758.5453)%1;
  let type=tepiJalan&&w>1.6?'ruko':'rumah';
  if(type!=='ruko'&&w>=2.6){if(h<.07)type='warung';else if(h<.13)type='kosan';else if(h<.19)type='usaha'}
  const cfg=BAN.config(type,i*31+11,w,dl,{variasi:1,ringkas:1});cfg.w=w;cfg.d=dl;
  if(w<2.4)cfg.floors=1;else if(w<3.4)cfg.floors=Math.min(cfg.floors,2);
- BAN.tulis(kubus,poli,cfg)}
+ BAN.tulis(kubusT,poli,cfg)}
  for(const b of petak.values()){const q=new THREE.BufferGeometry();for(const[nm,v,s]of[['position',b.p,3],['color',b.c,3],['uv',b.u,2]])q.setAttribute(nm,new THREE.Float32BufferAttribute(v,s));q.computeVertexNormals();
   const m=new THREE.Mesh(q,BHN[b.jn]);m.userData.rumah=1;m.castShadow=m.receiveShadow=b.jn!=='m';m.matrixAutoUpdate=false;m.updateMatrix();q.computeBoundingSphere();scene.add(m)}}
 /* --- POI: digambar generator di loop lot di atas (tag map -> tipe); POI_JADI untuk papan nama --- */
