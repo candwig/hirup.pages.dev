@@ -671,9 +671,52 @@ function kabel(a,b,y,s){const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),ang=
   const m=box(.045,.045,L/3+.04,0x1c1c1c,a[0]+dx*(t0+t1)/2,(y0+y1)/2,a[1]+dz*(t0+t1)/2);
   m.rotation.order='YXZ';m.rotation.y=ang;m.rotation.x=-Math.atan2(y1-y0,L/3)}}
 for(let x=-100;x<100;x+=10){if(Math.abs(x+5-jx0(0))<12)continue;for(const [o,y,s] of[[-3.7,5.45,.42],[-3.4,5.2,.5],[-3.1,5.42,.36],[-3,4.7,.62],[-3.9,5.1,.3]])dunia('kabel',x+5,zPG(x+5)+o,()=>kabel([x,zPG(x)+o],[x+10,zPG(x+10)+o],y,s))}
-/* garis putus di dua jalan utama */
-for(let z=-112;z<106;z+=4)if(Math.abs(z)>9)for(const o of[-3.4,3.4])dunia('garis',jx0(z)+o,z,()=>box(.18,.02,1.6,0xf4f1e6,jx0(z)+o,.1,z));
-for(let x=-106;x<108;x+=4)if(Math.abs(x-jx0(0))>10)dunia('garis',x,zPG(x),()=>box(1.6,.02,.18,0xf2b134,x,.1,zPG(x)));
+/* jalan utama: aspal mulus di atas segitiga OSM yang compang, plus trotoar, kerb, dan marka. J = Jamika (utara-selatan), P = Pagarsih */
+const JX=jx0(0),SIMPANG={J:0,P:JX};
+{const g=new Map(),UJUNG={J:[-114,112],P:[-106,110]},ASPAL={J:5.4,P:2.3},KERB={J:6,P:2.6},LUAR={J:8,P:4.2};
+ const P=(j,t,o)=>j==='J'?[jx0(t)+o,t]:[t,zPG(t)+o];
+ function petak(j,t0,t1,o0,o1,y,c){const q=[P(j,t0,o0),P(j,t1,o0),P(j,t1,o1),P(j,t0,o1)],cx=Math.floor(q[0][0]/28)*28+14,cz=Math.floor(q[0][1]/28)*28+14,k=c+','+y+','+cx+','+cz;
+  let a=g.get(k);if(!a)g.set(k,a={c,y,cx,cz,p:[]});
+  for(const[u,v,w]of[[0,1,2],[0,2,3]]){const A=q[u];let B=q[v],C=q[w];if((B[1]-A[1])*(C[0]-A[0])-(B[0]-A[0])*(C[1]-A[1])<0)[B,C]=[C,B];for(const r of[A,B,C])a.p.push(r[0]-cx,0,r[1]-cz)}}
+ const pita=(j,dari,ke,o0,o1,y,c,d=2,lewati)=>{for(let t=dari;t<ke-.01;t+=d){const u=Math.min(ke,t+d);if(!lewati||!lewati((t+u)/2))petak(j,t,u,o0,o1,y,c)}};
+ /* mulut gang: trotoar dan kerb diputus di sana */
+ const dalam=(x,z,t)=>{const s=(a,b)=>(x-t[b])*(t[a+1]-t[b+1])-(t[a]-t[b])*(z-t[b+1]),p=s(0,2),q=s(2,4),r=s(4,0);return (p>0&&q>0&&r>0)||(p<0&&q<0&&r<0)};
+ const gang=(j,o)=>t=>{const[x,z]=P(j,t,o);return PETA.j.some(s=>dalam(x,z,s))};
+ for(const j of['J','P']){const[A,Z]=UJUNG[j],c=SIMPANG[j],h=ASPAL[j],k=KERB[j],l=LUAR[j],silang=LUAR[j==='J'?'P':'J'],potong=KERB[j==='J'?'P':'J'];
+  pita(j,A,Z,-h,h,j==='J'?.068:.066,0x3b4045);
+  for(const s of[-1,1]){const simpang=t=>Math.abs(t-c)<potong+.3,trot=t=>Math.abs(t-c)<silang,mulut=gang(j,s*(l+.8));
+   pita(j,A,Z,s*h,s*k,.072,0x6d7072,1,simpang);
+   pita(j,A,Z,s*(h-.3),s*(h-.18),.086,0xeeeade,1,simpang);
+   for(let t=A,i=0;t<Z;t++,i++){const u=t+.5;if(simpang(u)||mulut(u))continue;petak(j,t,t+1,s*k,s*(k+.22),.15,i%2?0xf2efe6:0x26292b)}
+   for(let t=A,i=0;t<Z;t++,i++){const u=t+.5;if(trot(u)||mulut(u))continue;
+    petak(j,t,t+.96,s*(k+.22),s*l,.12,i%2?0xb9b2a4:0xaaa294);
+    petak(j,t,t+.96,s*(k+l)/2-.16,s*(k+l)/2+.16,.127,0xd9a826)}
+   for(let t=A+5;t<Z;t+=13)if(!simpang(t))for(let i=0;i<5;i++)petak(j,t+i*.2,t+i*.2+.09,s*(h+.08),s*(k-.08),.09,0x1b1e20)}
+  for(let t=A+9;t<Z;t+=23)if(Math.abs(t-c)>12){const o=(t%2?1:-1)*h*.45;petak(j,t,t+.8,o-.4,o+.4,.082,0x5a5f63);petak(j,t+.12,t+.68,o-.28,o+.28,.085,0x34383c)}}
+ /* marka: garis tengah, pemisah lajur, garis henti, zebra cross */
+ const jauh=(j,n)=>t=>Math.abs(t-SIMPANG[j])<n;
+ /* median Jamika (acuan foto jalan): kerb hitam-putih, ujung merah, tanaman dan pohon; diputus di simpang */
+ for(const s of[-1,1])pita('J',-112,108,s*1.02,s*1.14,.088,0xf4f1e6,2,jauh('J',9));
+ for(let z=-112,i=0;z<108;z++,i++){const t=z+.5,u=Math.abs(t);if(u<9)continue;
+  const x=jx0(t),m=Math.atan2(jx0(t+.5)-jx0(t-.5),1),kotak=(w,h,c,dx,y)=>{box(w,h,1.02,c,x+dx,y,t,scene,0).rotation.y=m};
+  for(const s of[-1,1])kotak(.18,.28,i%2?0xf2efe6:0x26292b,s*.76,.14);
+  if(u<13){kotak(1.34,.22,i%2?0xc9675c:0xb8554b,0,.11);continue}
+  kotak(1.34,.2,0x5a4636,0,.1);
+  for(let k=0;k<3;k++){const dx=(k-1)*.34,dz=(k%2)*.3-.15,h=.5+((i*7+k*3)%5)*.08;
+   silinder(0,.2,h,[0x8c2f45,0x6e2438,0x4d8f45][(i>>2)%3===2?2:(i+k)%2],x+dx,.2+h/2,t+dz,scene,6)}}
+ for(let z=-105;z<106;z+=13)if(Math.abs(z)>15){pohonPeneduh(jx0(z),z);padat(jx0(z),z,.3,.3,0)}
+ for(let x=-104;x<108;x+=3.5)if(Math.abs(x-JX)>12)pita('P',x,x+1.8,-.07,.07,.088,0xf2b134);
+ /* kendaraan jalan di sisi s*l, garis henti hanya menutup lajur yang menuju simpang */
+ pita('J',-8.2,-7.8,-5.1,0,.09,0xf4f1e6);pita('J',7.8,8.2,0,5.1,.09,0xf4f1e6);
+ pita('P',JX-9.6,JX-9.2,-2.1,0,.09,0xf4f1e6);pita('P',JX+9.2,JX+9.6,0,2.1,.09,0xf4f1e6);
+ for(const s of[-1,1]){
+  for(let o=-5;o<4.9;o+=1.15)pita('J',Math.min(s*4.6,s*6.8),Math.max(s*4.6,s*6.8),o,o+.65,.092,0xf4f1e6);
+  for(let o=-2.1;o<2;o+=.85)pita('P',Math.min(JX+s*6.2,JX+s*8),Math.max(JX+s*6.2,JX+s*8),o,o+.48,.092,0xf4f1e6)}
+ /* kotak kuning di tengah simpang */
+ const kuning=(x0,z0,x1,z1)=>{const m=box(.12,.01,Math.hypot(x1-x0,z1-z0),0xe0b030,(x0+x1)/2,.095,(z0+z1)/2);m.rotation.y=Math.atan2(x1-x0,z1-z0)};
+ for(const o of[-2.3,2.3])kuning(JX-5,o,JX+5,o);for(const o of[-5,5])kuning(JX+o,-2.3,JX+o,2.3);
+ for(let i=-3;i<=3;i+=2){kuning(JX+i-2,-2.3,JX+i+2,2.3);kuning(JX+i+2,-2.3,JX+i-2,2.3)}
+ g.forEach(a=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(a.p.map((v,i)=>i%3===1?1:0),3));taruhMesh(q,a.c,a.cx,a.y,a.cz)})}
 {const p=zonaCari('becak',28,zPG(28)+3,2);if(p){const[x,z]=p;dunia('becak',x,z,()=>{for(const [a,b] of[[-.2,-.6],[-.2,.6],[1,0]])roda(.32,.09,x+a,.32,z+b,'z');box(.9,.45,1,0x2c4fa0,x-.2,.75,z);box(.2,.7,1,0x2c4fa0,x-.6,1.2,z);box(1,.08,1.1,0x6b4bb0,x-.3,1.95,z);for(const k of[-.5,.5])box(.05,.8,.05,0x333333,x-.65,1.55,z+k);box(.5,.12,.12,0x333333,x+.6,.8,z);padat(x,z,.9,.7,0)})}}
 for(const z of[-64,-48,28,44,70])for(const o of[-7.4,7.4]){const p=zonaCari('beringin',jx0(z)+o,z,1.8);if(p)dunia('beringin',p[0],p[1],()=>beringin(p[0],p[1]))}
 function beringin(x,z){silinder(.08,.14,1.4,0x5a3f28,x,.7,z);[[.72,1.8,0,0],[.6,2.6,.15,.1],[.48,3.3,-.1,0],[.34,3.9,0,-.05],[.45,2.1,-.4,.25],[.4,2.3,.4,-.25]].forEach(([r,y,a,b],i)=>bola(r,i%2?0x3a7040:0x2f5f34,x+a,y,z+b,scene,1.15))}
@@ -1440,7 +1483,23 @@ const KENDARA=[];
   if(J.utara){const x=jx0(m)+J.l,dx=(jx0(m+2)-jx0(m-2))/4;k.g.position.set(x,0,m);k.g.rotation.y=Math.atan2(-J.s,dx*J.s)}
   else{const dz=(zPG(m+2)-zPG(m-2))/4;k.g.position.set(m,0,zPG(m)+J.l);k.g.rotation.y=Math.atan2(-dz*J.s,J.s)}}}
 let lampu=0;
+/* lampu merah: material sendiri supaya warnanya bisa berganti tanpa membangun ulang; urutan merah, kuning, hijau */
+const LM={J:[],P:[]};
+{const tiangM=new THREE.MeshLambertMaterial({color:0x2e3438}),kepalaM=new THREE.MeshLambertMaterial({color:0x17191b});
+ for(const j of'JP')for(let i=0;i<3;i++)LM[j].push(new THREE.MeshBasicMaterial({color:0x222222}));
+ const kubus=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;scene.add(o)};
+ const bulat=new THREE.SphereGeometry(.15,10,8);
+ /* [jalur, x, z, arah hadap x, arah hadap z]: di sisi lajur yang sedang mendekat */
+ for(const[j,x,z,dx,dz]of[['J',JX-6.5,-7.6,0,-1],['J',JX+6.5,7.6,0,1],['P',JX-8.6,-3.2,-1,0],['P',JX+8.6,3.2,1,0]]){
+  kubus(.16,3.6,.16,tiangM,x,1.8,z);const mx=dz?-Math.sign(x-JX)*1.6:0,mz=dx?-Math.sign(z)*1:0;
+  kubus(Math.abs(mx)||.1,.1,Math.abs(mz)||.1,tiangM,x+mx/2,3.55,z+mz/2);
+  const X=x+mx,Z=z+mz;kubus(.46,1.3,.46,kepalaM,X,3.3,Z);
+  LM[j].forEach((m,i)=>{const o=new THREE.Mesh(bulat,m);o.position.set(X+dx*.22,3.72-i*.42,Z+dz*.22);scene.add(o)});
+  padat(x,z,.15,.15,0)}}
+function warnaLampu(t){for(const[j,awal]of[['J',0],['P',9]]){const u=(t-awal+18)%18,n=u<6.5?2:u<8?1:0;[0xff3b30,0xffc300,0x2ee66b].forEach((c,i)=>LM[j][i].color.setHex(i===n?c:0x2a2420))}}
+warnaLampu(0);
 function lalu(dt){lampu+=dt;const hijauUtara=lampu%18<8,hijauTimur=lampu%18>=9&&lampu%18<17,p=me.position,h=S.min/60,aktif=h<5?.25:h<21.5?1:.55;
+ warnaLampu(lampu);
  KENDARA.forEach((k,i)=>{const J=k.J,m=J.s>0?k.awal+k.t:k.awal+k.pj-k.t;let batas=1e9;k.g.visible=i%4<aktif*4;if(!k.g.visible)return;
   /* antre di belakang kendaraan lain */
   for(const o of KENDARA)if(o!==k&&o.J===J&&o.g.visible){const d=(o.t-k.t+k.pj)%k.pj;batas=Math.min(batas,d-(k.motor?2.2:4))}
