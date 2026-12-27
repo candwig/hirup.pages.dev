@@ -5,6 +5,8 @@
 | Data peta `PAGARSIH` (geometri jalan + bangunan) | openstreetmap.org, diekspor Map2Model | kontributor OSM; ekspor oleh Candra | **ODbL 1.0** — atribusi wajib; basis data turunan wajib dibagikan dengan lisensi sama | Ya, dengan syarat ODbL dipenuhi | 2026-12-25 |
 | three.js r128 (`three.min.js`) | threejs.org / cdnjs | three.js authors | MIT | Ya | 2026-12-25 |
 | Seluruh geometri bangunan, props, karakter, shader | dibuat di dalam `main.html` | Candra (+ bantuan AI) | milik proyek | Ya | 2026-12-25 |
+| `assets/sampah-berserakan.glb` + `.blend` | dibuat di Blender 5.2 lewat `tools/blender-sampah.py` | Candra (+ bantuan AI) | milik proyek | Ya | 2026-12-27 |
+| `assets/bangunan.js` (port generator bangunan) | diturunkan dari `assets/Bangunan/bandung_3d_building_generator.html` milik proyek | Candra (+ bantuan AI) | milik proyek | Ya | 2026-12-27 |
 | `gerobak.zip` / `gerobak.glb` | **belum dicatat** | belum dicatat | belum diketahui | **jangan dipakai sebelum dicatat** | — |
 | `map2model-*.3mf` | ekspor Map2Model dari data OSM | Map2Model | mengikuti ODbL data sumbernya | Ya, dengan syarat ODbL | 2026-12-25 |
 | Font | font sistem (`system-ui`, `-apple-system`) | OS masing-masing | tidak didistribusikan | Ya | 2026-12-25 |

@@ -28,7 +28,10 @@ await kirim('Log.enable');
 await kirim('Network.enable');
 // service worker akan menyajikan main.html dari cache lama; lewati supaya yang dipotret kode terbaru
 await kirim('Network.setBypassServiceWorker', { bypass: true });
+await kirim('Network.setCacheDisabled', { cacheDisabled: true });
+await kirim('Network.clearBrowserCache');
 await kirim('Page.enable');
+await kirim('Page.reload', { ignoreCache: true });
 await kirim('Emulation.setDeviceMetricsOverride', { width: 414, height: 896, deviceScaleFactor: 1, mobile: true });
 await new Promise(r => setTimeout(r, Number(waitMs)));
 if (js) { await kirim('Runtime.evaluate', { expression: js, awaitPromise: false }); await new Promise(r => setTimeout(r, Number(afterMs))); }

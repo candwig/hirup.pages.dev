@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bandung Building Generator — 3D Game Asset Tool</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; overflow: hidden; font-family: 'Inter', sans-serif; background: #121715; color: #e6ece8; }
+    .hud-pill { background: rgba(20, 26, 23, 0.82); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    .chip { background: #1b221e; border: 1px solid #2d3832; color: #c7d3cb; }
+    .chip.active { background: #3b5749; border-color: #628a76; color: #ffffff; }
+    input[type="range"] { accent-color: #84a99c; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="flex flex-col md:flex-row h-full w-full">
+  <!-- Viewport Container -->
+  <div id="canvas-wrap" class="relative flex-1 h-[58vh] md:h-full w-full bg-[#171e1b]">
+    <!-- Top-left Stats & Mode -->
+    <div class="fixed top-3 left-3 z-10 flex flex-wrap items-center gap-2 hud-pill rounded-xl px-3 py-2 text-[11px]">
+      <div class="flex items-center gap-1">
+        <button id="mode-single" class="chip active px-2.5 py-1 rounded-lg font-medium cursor-pointer">Single</button>
+        <button id="mode-strip" class="chip px-2.5 py-1 rounded-lg font-medium cursor-pointer">Mini Block</button>
+      </div>
+      <span class="text-slate-500">|</span>
+      <span id="stat-meshes" class="font-mono text-[#9cc2b5]">0 meshes</span>
+      <span id="stat-tris" class="font-mono text-amber-200/90">0 tris</span>
+    </div>
+
+    <!-- Top-right Camera Presets -->
+    <div class="fixed top-3 right-3 md:right-[336px] z-10 flex items-center gap-1 hud-pill rounded-xl p-1">
+      <button data-cam="orbit" class="cam-btn text-[10px] font-medium px-2 py-1 rounded-lg bg-[#3b5749] text-white cursor-pointer">3/4</button>
+      <button data-cam="front" class="cam-btn text-[10px] font-medium px-2 py-1 rounded-lg text-[#b9c4bd] hover:bg-white/10 cursor-pointer">Depan</button>
+      <button data-cam="side" class="cam-btn text-[10px] font-medium px-2 py-1 rounded-lg text-[#b9c4bd] hover:bg-white/10 cursor-pointer">Samping</button>
+      <button data-cam="top" class="cam-btn text-[10px] font-medium px-2 py-1 rounded-lg text-[#b9c4bd] hover:bg-white/10 cursor-pointer">Atas</button>
+    </div>
+
+    <!-- Bottom-left Toast -->
+    <div id="toast" class="hidden fixed bottom-4 left-3 z-20 bg-[#2d4a3c] border border-[#628a76] text-[#f0f7f3] text-xs font-medium px-3 py-2 rounded-xl shadow-lg"></div>
+  </div>
+
+  <!-- Right Sidebar Controls -->
+  <aside class="w-full md:w-[324px] h-[42vh] md:h-full overflow-y-auto bg-[#141917] border-t md:border-t-0 md:border-l border-[#26302b] p-3.5 flex flex-col gap-3 shrink-0">
+    <div>
+      <h1 class="text-sm font-bold text-white tracking-tight">Bandung Building Generator</h1>
+      <p class="text-[11px] text-slate-400">Procedural 3D asset + export .GLB</p>
+    </div>
+
+    <!-- Tipe Bangunan -->
+    <div>
+      <div class="flex items-center justify-between mb-1.5">
+        <label for="sel-type" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Tipe Bangunan (10 Khas Bandung)</label>
+        <label class="flex items-center gap-1 text-[10px] text-slate-300 cursor-pointer">
+          <input type="checkbox" id="lock-type" class="accent-[#84a99c]"> Lock Tipe
+        </label>
+      </div>
+      <select id="sel-type" class="w-full bg-[#222b30] border border-slate-600/40 rounded-lg px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#84a99c]">
+        <option value="rumah">Rumah (Gang House)</option>
+        <option value="ruko">Ruko (Shophouse)</option>
+        <option value="warung">Warung / Kios Kopi</option>
+        <option value="usaha">Usaha (Bengkel / Laundry)</option>
+        <option value="sekolah">Sekolah (SD/SMP Negeri)</option>
+        <option value="masjid">Masjid / Mushola</option>
+        <option value="puskesmas">Puskesmas</option>
+        <option value="kosan">Kosan (Boarding House)</option>
+        <option value="posronda">Pos Ronda / Balai RW</option>
+        <option value="minimarket">Minimarket / Toko Modern</option>
+      </select>
+    </div>
+
+    <!-- Seed & Randomizer -->
+    <div>
+      <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Seed &amp; Acak Semua Parameter</label>
+      <div class="flex gap-1.5">
+        <input id="inp-seed" type="number" value="1042" class="w-24 bg-[#222b30] border border-slate-600/40 rounded-lg px-2.5 py-1.5 text-xs font-mono text-amber-200 focus:outline-none focus:border-[#84a99c]" />
+        <button id="btn-random" class="flex-1 bg-[#8f5b3f] hover:bg-[#a1684a] text-white text-xs font-semibold rounded-lg py-1.5 px-2 transition cursor-pointer">
+          Acak Semua
+        </button>
+      </div>
+    </div>
+
+    <!-- Modular Dimensions -->
+    <div class="space-y-2.5 pt-1 border-t border-slate-700/50">
+      <div>
+        <div class="flex justify-between text-[11px] mb-1">
+          <span class="text-slate-300">Lebar (Width)</span>
+          <span id="val-width" class="font-mono text-[#9cc2b5]">5.5 m</span>
+        </div>
+        <input id="rng-width" type="range" min="3.0" max="18.0" step="0.5" value="5.5" class="w-full" />
+      </div>
+      <div>
+        <div class="flex justify-between text-[11px] mb-1">
+          <span class="text-slate-300">Kedalaman (Depth)</span>
+          <span id="val-depth" class="font-mono text-[#9cc2b5]">5.0 m</span>
+        </div>
+        <input id="rng-depth" type="range" min="4.0" max="14.0" step="0.5" value="5.0" class="w-full" />
+      </div>
+      <div>
+        <div class="flex justify-between text-[11px] mb-1">
+          <span class="text-slate-300">Jumlah Lantai</span>
+          <span id="val-floors" class="font-mono text-[#9cc2b5]">1</span>
+        </div>
+        <input id="rng-floors" type="range" min="1" max="4" step="1" value="1" class="w-full" />
+      </div>
+      <div>
+        <div class="flex justify-between text-[11px] mb-1">
+          <span class="text-slate-300">Tingkat Pelapukan</span>
+          <span id="val-weather" class="font-mono text-[#9cc2b5]">55%</span>
+        </div>
+        <input id="rng-weather" type="range" min="0" max="1" step="0.05" value="0.55" class="w-full" />
+      </div>
+    </div>
+
+    <!-- Roof & Palette -->
+    <div class="grid grid-cols-2 gap-2">
+      <div>
+        <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Roof Style</label>
+        <select id="sel-roof" class="w-full bg-[#222b30] border border-slate-600/40 rounded-lg px-2 py-1.5 text-[11px] text-slate-100">
+          <option value="gable">Gable Genteng</option>
+          <option value="limas">Limas / Hipped</option>
+          <option value="flat">Flat Parapet</option>
+          <option value="zinc">Zinc / Seng</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Color Palette</label>
+        <select id="sel-palette" class="w-full bg-[#222b30] border border-slate-600/40 rounded-lg px-2 py-1.5 text-[11px] text-slate-100">
+          <option value="mint">Bandung Mint</option>
+          <option value="cream">Cream Warm</option>
+          <option value="ochre">Pale Ochre</option>
+          <option value="teal">Muted Teal</option>
+          <option value="terracotta">Dusty Terracotta</option>
+          <option value="gray">Weathered Gray</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Prop Toggles -->
+    <div>
+      <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Detail &amp; Props</div>
+      <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+        <label class="flex items-center gap-2 bg-[#1c2320] border border-[#2c3832] rounded-lg px-2 py-1.5 cursor-pointer">
+          <input id="prop-kanopi" type="checkbox" checked class="accent-[#84a99c]" /> Kanopi
+        </label>
+        <label class="flex items-center gap-2 bg-[#1c2320] border border-[#2c3832] rounded-lg px-2 py-1.5 cursor-pointer">
+          <input id="prop-pagar" type="checkbox" checked class="accent-[#84a99c]" /> Pagar/Balkon
+        </label>
+        <label class="flex items-center gap-2 bg-[#1c2320] border border-[#2c3832] rounded-lg px-2 py-1.5 cursor-pointer">
+          <input id="prop-ac" type="checkbox" checked class="accent-[#84a99c]" /> AC &amp; Pipa
+        </label>
+        <label class="flex items-center gap-2 bg-[#1c2320] border border-[#2c3832] rounded-lg px-2 py-1.5 cursor-pointer">
+          <input id="prop-pot" type="checkbox" checked class="accent-[#84a99c]" /> Tanaman
+        </label>
+        <label class="flex items-center gap-2 bg-[#1c2320] border border-[#2c3832] rounded-lg px-2 py-1.5 cursor-pointer">
+          <input id="prop-toren" type="checkbox" class="accent-[#84a99c]" /> Toren Air
+        </label>
+        <label class="flex items-center gap-2 bg-[#1c2320] border border-[#2c3832] rounded-lg px-2 py-1.5 cursor-pointer">
+          <input id="prop-kabel" type="checkbox" checked class="accent-[#84a99c]" /> Kabel Gang
+        </label>
+        <label class="flex items-center gap-2 bg-[#1c2320] border border-[#2c3832] rounded-lg px-2 py-1.5 cursor-pointer col-span-2">
+          <input id="chk-grid" type="checkbox" checked class="accent-[#84a99c]" /> Show Grid Floor
+        </label>
+      </div>
+    </div>
+
+    <!-- Export Actions -->
+    <div class="pt-1 space-y-2 mt-auto">
+      <button id="btn-export-glb" class="w-full py-2.5 rounded-xl bg-[#9c6142] hover:bg-[#855136] text-white text-xs font-semibold shadow-md transition-colors cursor-pointer">
+        Export Active (.glb)
+      </button>
+      <button id="btn-export-json" class="w-full py-2 rounded-xl bg-[#26302a] hover:bg-[#313e36] border border-[#3a4a41] text-[#d6dfd9] text-xs font-medium transition-colors cursor-pointer">
+        Download Config (.json)
+      </button>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+    function mulberry32(a) {
+      return function () {
+        let t = (a += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const TYPE_DEFAULTS = {
+      rumah:      { w: 5.5, d: 5.0, f: 1, minW: 3.5, maxW: 9.0,  minD: 4.0, maxD: 8.5,  minF: 1, maxF: 2, label: 'Rumah Gang' },
+      ruko:       { w: 4.5, d: 5.5, f: 2, minW: 3.5, maxW: 7.5,  minD: 5.0, maxD: 11.0, minF: 2, maxF: 4, label: 'Ruko' },
+      warung:     { w: 4.5, d: 4.5, f: 1, minW: 3.0, maxW: 6.5,  minD: 4.0, maxD: 6.5,  minF: 1, maxF: 2, label: 'Warung / Kios' },
+      usaha:      { w: 6.0, d: 6.0, f: 1, minW: 4.5, maxW: 10.0, minD: 5.0, maxD: 9.5,  minF: 1, maxF: 2, label: 'Usaha / Bengkel' },
+      sekolah:    { w: 12.0, d: 6.5, f: 2, minW: 8.5, maxW: 18.0, minD: 5.5, maxD: 9.5,  minF: 1, maxF: 3, label: 'Sekolah' },
+      masjid:     { w: 7.5, d: 7.5, f: 1, minW: 6.0, maxW: 12.0, minD: 6.0, maxD: 12.0, minF: 1, maxF: 2, label: 'Masjid / Mushola' },
+      puskesmas:  { w: 9.5, d: 6.0, f: 2, minW: 7.5, maxW: 14.0, minD: 5.5, maxD: 9.0,  minF: 1, maxF: 3, label: 'Puskesmas' },
+      kosan:      { w: 6.0, d: 8.5, f: 2, minW: 4.5, maxW: 11.0, minD: 6.5, maxD: 14.0, minF: 2, maxF: 4, label: 'Kosan' },
+      posronda:   { w: 4.0, d: 4.0, f: 1, minW: 3.0, maxW: 5.5,  minD: 3.5, maxD: 5.5,  minF: 1, maxF: 1, label: 'Pos Ronda' },
+      minimarket: { w: 8.0, d: 6.5, f: 1, minW: 6.0, maxW: 12.0, minD: 5.5, maxD: 10.5, minF: 1, maxF: 2, label: 'Minimarket' },
+    };
+
+    const PALETTES = {
+      mint:       { name: 'mint',       hex: '#9eb5ad', wall: '#9eb5ad', wallAlt: '#b7c7bf', trim: '#7f8c86', roof: '#9c563c' },
+      cream:      { name: 'cream',      hex: '#d6d0c0', wall: '#d6d0c0', wallAlt: '#c9c1af', trim: '#8f897d', roof: '#995339' },
+      ochre:      { name: 'ochre',      hex: '#cfc09e', wall: '#cfc09e', wallAlt: '#bfa984', trim: '#877961', roof: '#8f4d35' },
+      teal:       { name: 'teal',       hex: '#7fa1a3', wall: '#7fa1a3', wallAlt: '#a3b8b9', trim: '#5f7375', roof: '#9a543c' },
+      terracotta: { name: 'terracotta', hex: '#c29988', wall: '#c29988', wallAlt: '#d1b5a7', trim: '#87695c', roof: '#8a4832' },
+      gray:       { name: 'gray',       hex: '#a8ada9', wall: '#a8ada9', wallAlt: '#bdc2be', trim: '#6f7571', roof: '#7d4b3a' },
+    };
+
+    const state = {
+      mode: 'single',
+      type: 'rumah',
+      seed: 1042,
+      width: 5.5,
+      depth: 5.0,
+      floors: 1,
+      weathering: 0.55,
+      roof: 'gable',
+      palette: 'mint',
+      paletteHex: '#9eb5ad',
+      props: { kanopi: true, pagar: true, ac: true, pot: true, toren: false, kabel: true },
+    };
+
+    function addNoise(ctx, w, h, amount = 12) {
+      const img = ctx.getImageData(0, 0, w, h);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const n = (Math.random() - 0.5) * amount;
+        d[i] = Math.max(0, Math.min(255, d[i] + n));
+        d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
+        d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    function makePlasterTex(hex, wear = 0.45) {
+      const s = 256;
+      const c = document.createElement('canvas'); c.width = c.height = s;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = hex; ctx.fillRect(0, 0, s, s);
+      for (let i = 0; i < Math.floor(8 + wear * 22); i++) {
+        const x = Math.random() * s, y = Math.random() * s, r = 12 + Math.random() * 42;
+        const g = ctx.createRadialGradient(x, y, 1, x, y, r);
+        g.addColorStop(0, `rgba(85,82,70,${0.06 + wear * 0.12})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      if (wear > 0.1) {
+        const damp = ctx.createLinearGradient(0, s * 0.65, 0, s);
+        damp.addColorStop(0, 'rgba(58,66,52,0)');
+        damp.addColorStop(1, `rgba(52,60,46,${wear * 0.4})`);
+        ctx.fillStyle = damp;
+        ctx.fillRect(0, s * 0.65, s, s * 0.35);
+      }
+      addNoise(ctx, s, s, 8 + wear * 12);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      return t;
+    }
+
+    function makeBumpTex(wear = 0.45, repeatX = 2, repeatY = 2) {
+      const s = 256;
+      const c = document.createElement('canvas'); c.width = c.height = s;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, s, s);
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * s, y = Math.random() * s;
+        const v = Math.floor(95 + Math.random() * 75);
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect(x, y, 2 + Math.random() * 5, 2 + Math.random() * 5);
+      }
+      for (let i = 0; i < Math.floor(wear * 14); i++) {
+        ctx.strokeStyle = 'rgba(40,40,40,0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        let x = Math.random() * s, y = Math.random() * s;
+        ctx.moveTo(x, y);
+        for (let k = 0; k < 3; k++) {
+          x += (Math.random() - 0.5) * 28;
+          y += (Math.random() - 0.5) * 28;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(repeatX, repeatY);
+      return t;
+    }
+
+    function makeGentengTex(hex = '#995339', wear = 0.45) {
+      const s = 256;
+      const c = document.createElement('canvas'); c.width = c.height = s;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = hex; ctx.fillRect(0, 0, s, s);
+      const cols = 8, rows = 8, cw = s / cols, rh = s / rows;
+      for (let r = 0; r < rows; r++) {
+        for (let col = 0; col < cols; col++) {
+          const x = col * cw, y = r * rh;
+          ctx.fillStyle = (r + col) % 2 === 0 ? 'rgba(255,215,180,0.08)' : 'rgba(30,14,8,0.14)';
+          ctx.fillRect(x, y, cw, rh);
+          ctx.fillStyle = 'rgba(35,16,10,0.35)';
+          ctx.fillRect(x, y + rh - 3, cw, 3);
+          if (Math.random() < wear * 0.3) {
+            ctx.fillStyle = 'rgba(65,80,48,0.28)';
+            ctx.fillRect(x + 2, y + rh - 8, cw * 0.6, 5);
+          }
+        }
+      }
+      addNoise(ctx, s, s, 8);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(2, 1.5);
+      return t;
+    }
+
+    function makeZincTex(wear = 0.45) {
+      const s = 256;
+      const c = document.createElement('canvas'); c.width = c.height = s;
+      const ctx = c.getContext('2d');
+      const ridges = 16, rw = s / ridges;
+      for (let i = 0; i < ridges; i++) {
+        const x = i * rw;
+        const g = ctx.createLinearGradient(x, 0, x + rw, 0);
+        g.addColorStop(0, '#6a7274'); g.addColorStop(0.5, '#b6bebf'); g.addColorStop(1, '#586062');
+        ctx.fillStyle = g; ctx.fillRect(x, 0, rw, s);
+      }
+      for (let i = 0; i < Math.floor(wear * 18); i++) {
+        const rx = Math.random() * s, ry = Math.random() * s, rl = 20 + Math.random() * 65;
+        ctx.fillStyle = `rgba(128,66,36,${0.2 + wear * 0.3})`;
+        ctx.fillRect(rx, ry, 5 + Math.random() * 7, rl);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      return t;
+    }
+
+    function makeRollingDoorTex() {
+      const s = 128;
+      const c = document.createElement('canvas'); c.width = c.height = s;
+      const ctx = c.getContext('2d');
+      const n = 16, sh = s / n;
+      for (let i = 0; i < n; i++) {
+        const y = i * sh;
+        const g = ctx.createLinearGradient(0, y, 0, y + sh);
+        g.addColorStop(0, '#5a6266'); g.addColorStop(0.5, '#99a2a5'); g.addColorStop(1, '#3f4649');
+        ctx.fillStyle = g; ctx.fillRect(0, y, s, sh);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    const sharedMats = {
+      rolling: new THREE.MeshStandardMaterial({ map: makeRollingDoorTex(), roughness: 0.5, metalness: 0.62 }),
+      wood: new THREE.MeshStandardMaterial({ color: 0x7c5a40, roughness: 0.82 }),
+      woodDark: new THREE.MeshStandardMaterial({ color: 0x523927, roughness: 0.85 }),
+      glass: new THREE.MeshStandardMaterial({ color: 0x38494c, roughness: 0.16, metalness: 0.35 }),
+      glassBright: new THREE.MeshStandardMaterial({ color: 0xdcebf0, emissive: 0xfff1d6, emissiveIntensity: 0.35, roughness: 0.2 }),
+      concrete: new THREE.MeshStandardMaterial({ color: 0x8e8c84, roughness: 0.95 }),
+      stone: new THREE.MeshStandardMaterial({ color: 0x9c998f, roughness: 0.92 }),
+      metal: new THREE.MeshStandardMaterial({ color: 0x3b4042, roughness: 0.5, metalness: 0.7 }),
+      roster: new THREE.MeshStandardMaterial({ color: 0xd4cfc0, roughness: 0.9 }),
+      domeGreen: new THREE.MeshStandardMaterial({ color: 0x628a74, roughness: 0.48, metalness: 0.2 }),
+      tealAccent: new THREE.MeshStandardMaterial({ color: 0x4b8783, roughness: 0.76 }),
+      redAccent: new THREE.MeshStandardMaterial({ color: 0xb84a42, roughness: 0.68 }),
+      acWhite: new THREE.MeshStandardMaterial({ color: 0xd8d5cc, roughness: 0.65 }),
+      toren: new THREE.MeshStandardMaterial({ color: 0xc26e3a, roughness: 0.52 }),
+      pot: new THREE.MeshStandardMaterial({ color: 0x9a5b42, roughness: 0.86 }),
+      leaf: new THREE.MeshStandardMaterial({ color: 0x52734d, roughness: 0.78 }),
+      brass: new THREE.MeshStandardMaterial({ color: 0xb68d52, roughness: 0.4, metalness: 0.7 }),
+      bulb: new THREE.MeshStandardMaterial({ color: 0xffe9b5, emissive: 0xffc66e, emissiveIntensity: 0.75, roughness: 0.3 }),
+      wire: new THREE.MeshBasicMaterial({ color: 0x222527 }),
+    };
+
+    function box(w, h, d, mat, x = 0, y = 0, z = 0) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      return m;
+    }
+
+    function createRoof(style, w, d, mats) {
+      const g = new THREE.Group();
+      if (style === 'flat') {
+        g.add(box(w + 0.16, 0.22, d + 0.16, mats.trim, 0, 0.11, 0));
+        g.add(box(w + 0.16, 0.34, 0.16, mats.wallAlt, 0, 0.34, d / 2));
+        g.add(box(w + 0.16, 0.34, 0.16, mats.wallAlt, 0, 0.34, -d / 2));
+        return g;
+      }
+      if (style === 'zinc') {
+        const slope = box(w + 0.45, 0.1, d + 0.65, mats.zinc, 0, 0.22, 0.08);
+        slope.rotation.x = 0.15;
+        g.add(slope);
+        return g;
+      }
+      if (style === 'limas') {
+        const h = Math.min(2.1, Math.max(1.1, d * 0.26));
+        const r = Math.max(w, d) * 0.72;
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 4), mats.roof);
+        cone.rotation.y = Math.PI / 4;
+        cone.scale.set((w + 0.6) / (r * 1.414), 1, (d + 0.6) / (r * 1.414));
+        cone.position.y = h / 2;
+        cone.castShadow = true; cone.receiveShadow = true;
+        g.add(cone);
+        return g;
+      }
+      const h = Math.min(2.0, Math.max(1.0, d * 0.25));
+      const slopeLen = Math.hypot((d + 0.5) / 2, h);
+      const ang = Math.atan2(h, (d + 0.5) / 2);
+      const f = box(w + 0.45, 0.12, slopeLen, mats.roof, 0, h / 2, (d + 0.5) / 4); f.rotation.x = ang;
+      const b = box(w + 0.45, 0.12, slopeLen, mats.roof, 0, h / 2, -(d + 0.5) / 4); b.rotation.x = -ang;
+      const ridge = box(w + 0.5, 0.16, 0.2, mats.woodDark, 0, h + 0.04, 0);
+      g.add(f, b, ridge);
+      return g;
+    }
+
+    function createWindow(w = 1.0, h = 1.15, hasShutters = true) {
+      const g = new THREE.Group();
+      g.add(box(w + 0.16, h + 0.16, 0.12, sharedMats.woodDark, 0, 0, 0));
+      g.add(box(w + 0.24, 0.08, 0.2, sharedMats.stone, 0, -h / 2 - 0.08, 0.04)); // sill
+      g.add(box(w, h, 0.14, sharedMats.glass, 0, 0, 0.01));
+      g.add(box(0.05, h, 0.16, sharedMats.woodDark, 0, 0, 0.02));
+      g.add(box(w, 0.04, 0.16, sharedMats.woodDark, 0, 0.05, 0.02));
+      // Teralis besi vertikal
+      for (let i = -2; i <= 2; i++) {
+        g.add(box(0.022, h - 0.06, 0.022, sharedMats.metal, (i / 2) * (w * 0.42), 0, 0.095));
+      }
+      if (hasShutters) {
+        const sw = w * 0.45;
+        const lP = new THREE.Group(); lP.position.set(-w / 2, 0, 0.07);
+        const lMesh = box(sw, h - 0.04, 0.04, sharedMats.wood, sw / 2, 0, 0);
+        lP.add(lMesh);
+        for (let r = -3; r <= 3; r++) {
+          lP.add(box(sw * 0.84, 0.025, 0.055, sharedMats.woodDark, sw / 2, r * (h * 0.12), 0.005));
+        }
+        lP.rotation.y = -0.8;
+        const rP = new THREE.Group(); rP.position.set(w / 2, 0, 0.07);
+        const rMesh = box(sw, h - 0.04, 0.04, sharedMats.wood, -sw / 2, 0, 0);
+        rP.add(rMesh);
+        for (let r = -3; r <= 3; r++) {
+          rP.add(box(sw * 0.84, 0.025, 0.055, sharedMats.woodDark, -sw / 2, r * (h * 0.12), 0.005));
+        }
+        rP.rotation.y = 0.8;
+        g.add(lP, rP);
+      }
+      return g;
+    }
+
+    function createRosterGrid(cols = 3, rows = 2, cell = 0.24) {
+      const g = new THREE.Group();
+      const w = cols * cell, h = rows * cell;
+      g.add(box(w + 0.06, 0.05, 0.14, sharedMats.roster, 0, h / 2, 0));
+      g.add(box(w + 0.06, 0.05, 0.14, sharedMats.roster, 0, -h / 2, 0));
+      for (let c = 0; c <= cols; c++) {
+        g.add(box(0.05, h, 0.14, sharedMats.roster, -w / 2 + c * cell, 0, 0));
+      }
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(cell * 0.26, 0.024, 6, 12), sharedMats.roster);
+          ring.position.set(-w / 2 + (c + 0.5) * cell, -h / 2 + (r + 0.5) * cell, 0);
+          ring.castShadow = true;
+          g.add(ring);
+        }
+      }
+      return g;
+    }
+
+    function createMeterPLN() {
+      const g = new THREE.Group();
+      g.add(box(0.26, 0.36, 0.14, sharedMats.stone, 0, 0, 0));
+      g.add(box(0.18, 0.14, 0.03, sharedMats.glass, 0, 0.06, 0.07));
+      g.add(box(0.05, 0.06, 0.04, sharedMats.metal, -0.05, -0.09, 0.07));
+      g.add(box(0.03, 0.7, 0.03, sharedMats.metal, 0, 0.52, -0.03));
+      return g;
+    }
+
+    function createBirdcage() {
+      const g = new THREE.Group();
+      g.add(box(0.015, 0.36, 0.015, sharedMats.metal, 0, 0.28, 0));
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.12, 10), sharedMats.woodDark);
+      cone.position.y = 0.09;
+      g.add(cone);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        g.add(box(0.012, 0.26, 0.012, sharedMats.wood, Math.cos(a) * 0.13, -0.08, Math.sin(a) * 0.13));
+      }
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.05, 10), sharedMats.brass);
+      base.position.y = -0.22;
+      g.add(base);
+      return g;
+    }
+
+    function createPlant(scale = 1) {
+      const g = new THREE.Group();
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 0.28, 8), sharedMats.pot);
+      pot.position.y = 0.14; pot.castShadow = true;
+      g.add(pot);
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.36, 5), sharedMats.leaf);
+        leaf.position.set(Math.cos(a) * 0.07, 0.34, Math.sin(a) * 0.07);
+        leaf.rotation.z = -Math.cos(a) * 0.4; leaf.rotation.x = Math.sin(a) * 0.4;
+        g.add(leaf);
+      }
+      g.scale.setScalar(scale);
+      return g;
+    }
+
+    function buildStructure(cfg) {
+      const rand = mulberry32(cfg.seed);
+      const pal = PALETTES[cfg.palette] || PALETTES.mint;
+      const wear = cfg.weathering;
+      const wallBump = makeBumpTex(wear, 3, 2);
+      const roofBump = makeBumpTex(wear * 0.7, 4, 3);
+      const mats = {
+        wall: new THREE.MeshStandardMaterial({ map: makePlasterTex(pal.wall, wear), bumpMap: wallBump, bumpScale: 0.035 + wear * 0.04, roughness: 0.92 }),
+        wallAlt: new THREE.MeshStandardMaterial({ map: makePlasterTex(pal.wallAlt, wear * 0.8), bumpMap: wallBump, bumpScale: 0.03, roughness: 0.91 }),
+        trim: new THREE.MeshStandardMaterial({ color: pal.trim, bumpMap: wallBump, bumpScale: 0.02, roughness: 0.9 }),
+        roof: new THREE.MeshStandardMaterial({ map: makeGentengTex(pal.roof, wear), bumpMap: roofBump, bumpScale: 0.05, roughness: 0.85 }),
+        zinc: new THREE.MeshStandardMaterial({ map: makeZincTex(wear), bumpMap: roofBump, bumpScale: 0.04, roughness: 0.56, metalness: 0.5 }),
+      };
+
+      const g = new THREE.Group();
+      const w = cfg.width, d = cfg.depth, floors = cfg.floors, fh = 3.0;
+      const t = cfg.type;
+
+      // Base slab + plinth trim
+      g.add(box(w + 0.36, 0.24, d + 0.36, sharedMats.concrete, 0, 0.12, 0));
+      g.add(box(w + 0.08, 0.42, d * 0.88, sharedMats.stone, 0, 0.42, -0.15));
+
+      const totalH = floors * fh;
+      const wallMat = rand() > 0.5 ? mats.wall : mats.wallAlt;
+      g.add(box(w, totalH, d * 0.85, wallMat, 0, 0.2 + totalH / 2, -0.15));
+
+      // Corner pilasters (kolom sudut)
+      [-w / 2, w / 2].forEach((px) => {
+        [-d * 0.425 - 0.15, d * 0.425 - 0.15].forEach((pz) => {
+          g.add(box(0.22, totalH, 0.22, mats.trim, px, 0.2 + totalH / 2, pz));
+        });
+      });
+
+      // Openings & archetype details
+      if (t === 'ruko' || t === 'usaha' || t === 'minimarket') {
+        const doorW = Math.min(w * 0.72, 4.2);
+        const matDoor = t === 'minimarket' ? sharedMats.glassBright : sharedMats.rolling;
+        g.add(box(doorW, 2.25, 0.14, matDoor, 0, 1.32, d * 0.425 - 0.15));
+        g.add(box(doorW + 0.24, 0.14, 0.22, sharedMats.metal, 0, 2.48, d * 0.425 - 0.12));
+        g.add(box(0.14, 2.3, 0.22, sharedMats.metal, -doorW / 2 - 0.06, 1.34, d * 0.425 - 0.12));
+        g.add(box(0.14, 2.3, 0.22, sharedMats.metal, doorW / 2 + 0.06, 1.34, d * 0.425 - 0.12));
+        if (t === 'minimarket') {
+          g.add(box(doorW * 0.9, 0.36, 0.12, sharedMats.tealAccent, 0, 2.75, d * 0.425 - 0.05));
+          g.add(box(doorW * 0.82, 0.16, 0.14, sharedMats.bulb, 0, 2.75, d * 0.425 + 0.02));
+        }
+        if (t === 'usaha') {
+          // Tire stack & workbench hint
+          for (let ti = 0; ti < 3; ti++) {
+            const tire = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.1, 8, 14), sharedMats.metal);
+            tire.rotation.x = Math.PI / 2;
+            tire.position.set(-w * 0.42, 0.34 + ti * 0.18, d * 0.48);
+            tire.castShadow = true;
+            g.add(tire);
+          }
+        }
+      } else {
+        // Wooden door + frame + transom + roster
+        g.add(box(1.06, 2.15, 0.16, sharedMats.woodDark, -w * 0.18, 1.28, d * 0.425 - 0.15));
+        g.add(box(0.86, 1.98, 0.12, sharedMats.wood, -w * 0.18, 1.24, d * 0.425 - 0.12));
+        g.add(box(0.05, 0.16, 0.06, sharedMats.brass, -w * 0.18 + 0.32, 1.15, d * 0.425 - 0.03));
+        const win = createWindow(Math.min(1.25, w * 0.26), 1.18, true);
+        win.position.set(w * 0.22, 1.58, d * 0.425 - 0.15);
+        g.add(win);
+        if (w >= 4.5) {
+          const roster = createRosterGrid(3, 2, 0.24);
+          roster.position.set(-w * 0.4, 2.15, d * 0.425 - 0.12);
+          g.add(roster);
+        }
+        if (t === 'rumah') {
+          const cage = createBirdcage();
+          cage.position.set(0.05, 2.42, d * 0.48);
+          g.add(cage);
+        }
+      }
+
+      // Meteran PLN di sisi fasad
+      if (t !== 'posronda') {
+        const meter = createMeterPLN();
+        meter.position.set(w * 0.44, 1.45, d * 0.425 - 0.06);
+        g.add(meter);
+      }
+
+      // Upper floors windows, balconies & laundry
+      for (let f = 1; f < floors; f++) {
+        const fy = 0.2 + f * fh;
+        g.add(box(w + 0.22, 0.2, d * 0.9, sharedMats.stone, 0, fy, -0.15));
+        const cols = Math.max(2, Math.floor(w / 2.2));
+        for (let c = 0; c < cols; c++) {
+          const wx = -w * 0.34 + (c / Math.max(1, cols - 1)) * (w * 0.68);
+          const win = createWindow(1.05, 1.15, t === 'rumah' || t === 'kosan');
+          win.position.set(wx, fy + 1.48, d * 0.425 - 0.15);
+          g.add(win);
+        }
+        if (cfg.props.pagar && (t === 'ruko' || t === 'kosan')) {
+          g.add(box(w + 0.14, 0.14, 0.92, sharedMats.stone, 0, fy + 0.06, d * 0.425 + 0.35));
+          g.add(box(w + 0.14, 0.08, 0.1, sharedMats.stone, 0, fy + 0.92, d * 0.425 + 0.78));
+          const balCount = Math.max(4, Math.floor(w * 2.6));
+          for (let b = 0; b <= balCount; b++) {
+            const bx = -w * 0.48 + (b / balCount) * (w * 0.96);
+            g.add(box(0.06, 0.82, 0.06, sharedMats.roster, bx, fy + 0.5, d * 0.425 + 0.78));
+          }
+          if (t === 'kosan') {
+            // Jemuran kain sederhana di balkon kosan
+            const clothMat = new THREE.MeshStandardMaterial({ color: rand() > 0.5 ? 0x6b8696 : 0xb58a6d, roughness: 0.9 });
+            g.add(box(0.32, 0.52, 0.03, clothMat, -w * 0.2, fy + 0.65, d * 0.425 + 0.76));
+            g.add(box(0.28, 0.46, 0.03, sharedMats.acWhite, w * 0.18, fy + 0.68, d * 0.425 + 0.76));
+          }
+        }
+      }
+
+      // Archetype landmarks
+      if (t === 'masjid') {
+        const domeR = Math.min(1.45, w * 0.19);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(domeR, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.6), sharedMats.domeGreen);
+        dome.position.set(0, 0.2 + totalH + 1.05, -0.15);
+        dome.castShadow = true;
+        g.add(dome);
+        g.add(box(0.08, 0.72, 0.08, sharedMats.brass, 0, 0.2 + totalH + 2.02, -0.15));
+        // Menara kecil di samping
+        g.add(box(0.75, totalH + 2.4, 0.75, mats.wallAlt, -w * 0.48, 0.2 + (totalH + 2.4) / 2, d * 0.32));
+        const mDome = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.6), sharedMats.domeGreen);
+        mDome.position.set(-w * 0.48, 0.2 + totalH + 2.45, d * 0.32);
+        g.add(mDome);
+      } else if (t === 'puskesmas') {
+        g.add(box(0.18, 0.64, 0.08, sharedMats.redAccent, 0, 0.2 + totalH - 0.48, d * 0.43));
+        g.add(box(0.64, 0.18, 0.08, sharedMats.redAccent, 0, 0.2 + totalH - 0.48, d * 0.43));
+        g.add(box(1.6, 0.08, 0.45, sharedMats.wood, 0, 0.62, d * 0.56));
+      } else if (t === 'sekolah') {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.055, 5.2, 10), sharedMats.acWhite);
+        pole.position.set(-w * 0.44, 2.7, d * 0.58);
+        pole.castShadow = true;
+        g.add(pole);
+        g.add(box(0.92, 0.25, 0.025, sharedMats.redAccent, -w * 0.44 + 0.48, 5.12, d * 0.58));
+        g.add(box(0.92, 0.25, 0.025, sharedMats.acWhite, -w * 0.44 + 0.48, 4.86, d * 0.58));
+      } else if (t === 'posronda') {
+        g.add(box(w * 0.72, 0.08, 0.45, sharedMats.wood, 0, 0.65, d * 0.52));
+        const kentongan = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.52, 10), sharedMats.woodDark);
+        kentongan.rotation.z = Math.PI / 2;
+        kentongan.position.set(w * 0.36, 2.15, d * 0.35);
+        g.add(kentongan);
+      }
+
+      // Canopy + tiang penyangga + lampu teras
+      if (cfg.props.kanopi && t !== 'posronda') {
+        const canopy = box(w + 0.42, 0.09, 1.25, mats.zinc, 0, 2.78, d * 0.48);
+        canopy.rotation.x = 0.2;
+        g.add(canopy);
+        g.add(box(0.11, 2.65, 0.11, sharedMats.woodDark, -w * 0.45, 1.45, d * 0.76));
+        g.add(box(0.11, 2.65, 0.11, sharedMats.woodDark, w * 0.45, 1.45, d * 0.76));
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), sharedMats.bulb);
+        lamp.position.set(0, 2.65, d * 0.58);
+        g.add(lamp);
+      }
+
+      // AC & Downpipe
+      if (cfg.props.ac && t !== 'posronda') {
+        g.add(box(0.68, 0.46, 0.28, sharedMats.acWhite, w * 0.38, 2.15, d * 0.45));
+        const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 12), sharedMats.metal);
+        fan.rotation.x = Math.PI / 2;
+        fan.position.set(w * 0.34, 2.15, d * 0.59);
+        g.add(fan);
+        g.add(box(0.09, totalH + 0.25, 0.09, sharedMats.metal, w * 0.49, 0.2 + totalH / 2, d * 0.38));
+      }
+
+      // Toren + rangka besi
+      if (cfg.props.toren && t !== 'posronda') {
+        const ty = 0.2 + totalH;
+        g.add(box(1.05, 0.08, 1.05, sharedMats.metal, w * 0.25, ty + 0.42, -0.15));
+        [-0.45, 0.45].forEach((ox) => [-0.45, 0.45].forEach((oz) => {
+          g.add(box(0.06, 0.45, 0.06, sharedMats.metal, w * 0.25 + ox, ty + 0.22, -0.15 + oz));
+        }));
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.35, 0.88, 16), sharedMats.toren);
+        tank.position.set(w * 0.25, ty + 0.9, -0.15);
+        tank.castShadow = true;
+        g.add(tank);
+      }
+
+      // Plants
+      if (cfg.props.pot) {
+        const p1 = createPlant(0.95); p1.position.set(-w * 0.42, 0.2, d * 0.52);
+        const p2 = createPlant(1.05); p2.position.set(w * 0.42, 0.2, d * 0.52);
+        g.add(p1, p2);
+      }
+
+      // Roof + lisplang
+      const roof = createRoof(cfg.roof, w + 0.28, d * 0.95, mats);
+      roof.position.set(0, 0.2 + totalH, -0.15);
+      g.add(roof);
+      if (cfg.roof !== 'flat') {
+        g.add(box(w + 0.36, 0.22, 0.08, sharedMats.woodDark, 0, 0.2 + totalH + 0.14, d * 0.46));
+        g.add(box(w + 0.36, 0.22, 0.08, sharedMats.woodDark, 0, 0.2 + totalH + 0.14, -d * 0.76));
+      }
+
+      return g;
+    }
+
+    // Three.js Setup
+    const wrap = document.getElementById('canvas-wrap');
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    wrap.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xcfd5cf);
+    scene.fog = new THREE.Fog(0xcfd5cf, 22, 65);
+
+    const camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 140);
+    camera.position.set(9.5, 7.2, 12.5);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 2.2, 0);
+
+    scene.add(new THREE.HemisphereLight(0xeef2ee, 0x7b786c, 1.15));
+    const sun = new THREE.DirectionalLight(0xfff5e4, 1.45);
+    sun.position.set(12, 18, 12);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    scene.add(sun);
+
+    const grid = new THREE.GridHelper(48, 48, 0x4b5c53, 0x2c3631);
+    scene.add(grid);
+
+    const activeGroup = new THREE.Group();
+    scene.add(activeGroup);
+
+    const toastEl = document.getElementById('toast');
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+    }
+
+    function updateStats(obj) {
+      let meshes = 0, tris = 0;
+      obj.traverse((n) => {
+        if (n.isMesh && n.geometry) {
+          meshes++;
+          const pos = n.geometry.attributes.position;
+          if (pos) tris += n.geometry.index ? n.geometry.index.count / 3 : pos.count / 3;
+        }
+      });
+      document.getElementById('stat-meshes').textContent = `${meshes} meshes`;
+      document.getElementById('stat-tris').textContent = `${Math.round(tris).toLocaleString()} tris`;
+    }
+
+    function rebuildScene() {
+      while (activeGroup.children.length > 0) {
+        const child = activeGroup.children.pop();
+        child.traverse((n) => {
+          if (n.isMesh && n.geometry) n.geometry.dispose();
+        });
+      }
+
+      if (state.mode === 'single') {
+        activeGroup.add(buildStructure(state));
+      } else {
+        const keys = Object.keys(TYPE_DEFAULTS);
+        const r = mulberry32(state.seed + 77);
+        let offsetX = -12;
+        for (let i = 0; i < 4; i++) {
+          const t = keys[Math.floor(r() * keys.length)];
+          const def = TYPE_DEFAULTS[t];
+          const rw = +(def.minW + r() * (def.maxW - def.minW)).toFixed(1);
+          const rd = +(def.minD + r() * (def.maxD - def.minD)).toFixed(1);
+          const rf = def.minF + Math.floor(r() * (def.maxF - def.minF + 1));
+          const pKeys = Object.keys(PALETTES);
+          const pKey = pKeys[Math.floor(r() * pKeys.length)];
+          const bCfg = {
+            ...state,
+            type: t,
+            seed: state.seed + i * 37,
+            width: Math.min(rw, 8.5),
+            depth: Math.min(rd, 8.0),
+            floors: rf,
+            palette: pKey,
+          };
+          const b = buildStructure(bCfg);
+          b.position.x = offsetX + bCfg.width / 2;
+          offsetX += bCfg.width + 0.5;
+          activeGroup.add(b);
+        }
+      }
+      updateStats(activeGroup);
+    }
+
+    // Bindings
+    document.getElementById('sel-type').addEventListener('change', (e) => { state.type = e.target.value; rebuildScene(); });
+    document.getElementById('inp-seed').addEventListener('change', (e) => { state.seed = parseInt(e.target.value, 10) || 1; rebuildScene(); });
+    document.getElementById('sel-roof').addEventListener('change', (e) => { state.roof = e.target.value; rebuildScene(); });
+    document.getElementById('sel-palette').addEventListener('change', (e) => { state.palette = e.target.value; rebuildScene(); });
+
+    const bindRange = (id, key, valId, suffix, isInt = false) => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        const v = isInt ? parseInt(e.target.value, 10) : parseFloat(e.target.value);
+        state[key] = v;
+        document.getElementById(valId).textContent = key === 'weathering' ? `${Math.round(v * 100)}%` : `${v}${suffix}`;
+        rebuildScene();
+      });
+    };
+    bindRange('rng-width', 'width', 'val-width', ' m');
+    bindRange('rng-depth', 'depth', 'val-depth', ' m');
+    bindRange('rng-floors', 'floors', 'val-floors', '', true);
+    bindRange('rng-weather', 'weathering', 'val-weather', '%');
+
+    ['kanopi', 'pagar', 'ac', 'pot', 'toren', 'kabel'].forEach((k) => {
+      document.getElementById(`prop-${k}`).addEventListener('change', (e) => {
+        state.props[k] = e.target.checked;
+        rebuildScene();
+      });
+    });
+
+    document.getElementById('chk-grid').addEventListener('change', (e) => { grid.visible = e.target.checked; });
+
+    document.getElementById('mode-single').addEventListener('click', (e) => {
+      state.mode = 'single';
+      e.target.classList.add('active');
+      document.getElementById('mode-strip').classList.remove('active');
+      rebuildScene();
+      camera.position.set(9.5, 7.2, 12.5);
+      controls.target.set(0, 2.2, 0);
+    });
+
+    document.getElementById('mode-strip').addEventListener('click', (e) => {
+      state.mode = 'strip';
+      e.target.classList.add('active');
+      document.getElementById('mode-single').classList.remove('active');
+      rebuildScene();
+      camera.position.set(0, 11, 26);
+      controls.target.set(0, 2.2, 0);
+    });
+
+    document.getElementById('btn-random').addEventListener('click', () => {
+      state.seed = Math.floor(Math.random() * 99999) + 1;
+      document.getElementById('inp-seed').value = state.seed;
+
+      if (!document.getElementById('lock-type').checked) {
+        const keys = Object.keys(TYPE_DEFAULTS);
+        state.type = keys[Math.floor(Math.random() * keys.length)];
+        document.getElementById('sel-type').value = state.type;
+      }
+
+      const d = TYPE_DEFAULTS[state.type];
+      state.width = +(d.minW + Math.random() * (d.maxW - d.minW)).toFixed(1);
+      state.depth = +(d.minD + Math.random() * (d.maxD - d.minD)).toFixed(1);
+      state.floors = d.minF + Math.floor(Math.random() * (d.maxF - d.minF + 1));
+      state.weathering = +(0.15 + Math.random() * 0.8).toFixed(2);
+
+      const pKeys = Object.keys(PALETTES);
+      state.palette = pKeys[Math.floor(Math.random() * pKeys.length)];
+      document.getElementById('sel-palette').value = state.palette;
+
+      ['kanopi', 'pagar', 'ac', 'pot', 'toren', 'kabel'].forEach((k) => {
+        const val = Math.random() > 0.3;
+        state.props[k] = val;
+        document.getElementById(`prop-${k}`).checked = val;
+      });
+
+      document.getElementById('rng-width').value = state.width;
+      document.getElementById('rng-depth').value = state.depth;
+      document.getElementById('rng-floors').value = state.floors;
+      document.getElementById('rng-weather').value = state.weathering;
+      document.getElementById('val-width').textContent = `${state.width} m`;
+      document.getElementById('val-depth').textContent = `${state.depth} m`;
+      document.getElementById('val-floors').textContent = state.floors;
+      document.getElementById('val-weather').textContent = `${Math.round(state.weathering * 100)}%`;
+
+      rebuildScene();
+    });
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const c = btn.dataset.cam;
+        if (c === 'orbit') camera.position.set(9.5, 7.2, 12.5);
+        if (c === 'front') camera.position.set(0, 3.6, 15.5);
+        if (c === 'side') camera.position.set(15.5, 4.0, 0);
+        if (c === 'top') camera.position.set(0, 22, 2);
+        controls.target.set(0, 2.2, 0);
+        controls.update();
+      });
+    });
+
+    document.getElementById('btn-export-glb').addEventListener('click', () => {
+      const exporter = new GLTFExporter();
+      exporter.parse(
+        activeGroup,
+        (res) => {
+          const blob = new Blob([res], { type: 'application/octet-stream' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `bandung_${state.mode === 'strip' ? 'block' : state.type}_${state.seed}.glb`;
+          a.click();
+          URL.revokeObjectURL(url);
+          toast(`Exported: ${a.download}`);
+        },
+        () => toast('Export GLB gagal.'),
+        { binary: true }
+      );
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bandung_${state.type}_${state.seed}_config.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast(`Saved: ${a.download}`);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = wrap.clientWidth / wrap.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    });
+
+    rebuildScene();
+    (function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    })();
+  </script>
+</body>
+</html>

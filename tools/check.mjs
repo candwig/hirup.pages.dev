@@ -531,7 +531,7 @@ t('uraiPeta menolak data rusak', () => {
   eq(uraiPeta('{"j":"tong"}'), null, 'bukan array harus null');
   eq(uraiPeta('[]'), null, 'array kosong harus null');
   eq(uraiPeta('[{"j":"naga","x":1,"z":2}]'), null, 'jenis tak dikenal harus null');
-  ok(JENIS_EDIT.includes('ronda') && JENIS_EDIT.includes('spanduk'), 'jenis wajib ada');
+  ok(['ronda','spanduk','bakso','nasgor','pecel','sate','bubur','cuanki'].every(j => JENIS_EDIT.includes(j)), 'jenis wajib ada');
 });
 
 t('uraiPeta menyaring dan membatasi, petaTeks bolak-balik', () => {
