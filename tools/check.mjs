@@ -14,7 +14,7 @@ if (a < 0 || b < 0) {
 
 const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
   'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini',
-  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet', 'PEDAGANG', 'bukaPedagang', 'QUEST', 'ACT', 'EVENT', 'statusQuest', 'terimaQuest', 'klaimQuest', 'jalankanLangkah', 'lakukan', 'interaksi', 'mulaiEvent', 'gagalQuest', 'levelRelasi', 'hargaKini', 'lapor', 'questAktif'];
+  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet', 'PEDAGANG', 'bukaPedagang', 'QUEST', 'ACT', 'EVENT', 'statusQuest', 'terimaQuest', 'klaimQuest', 'jalankanLangkah', 'lakukan', 'interaksi', 'mulaiEvent', 'gagalQuest', 'levelRelasi', 'hargaKini', 'lapor', 'questAktif', 'EGG', 'temuEgg'];
 
 let D;
 try {
@@ -626,6 +626,14 @@ t('data quest sah', () => {
     ok(l[0] !== 'beli' || ITEM[l[1]], id + ' barang');
   }
   for (let i = 0; i < 40; i++) { const s = fresh(); maju(s, 1440 * 3); ok(Object.keys(D.EVENT).filter(e => (s.ev[e] || 0) > s.day * 1440 + s.min).length <= 3, 'event'); }
+});
+
+t('easter egg sekali saja, jam terbatas, bonus lengkap', () => {
+  const s = fresh();
+  ok(D.temuEgg(s, 0) === 10000 && D.temuEgg(s, 0) === 0, 'dobel');
+  s.min = 720; eq(D.temuEgg(s, 6), 0, 'di luar jam');
+  for (let i = 1; i < D.EGG.length; i++) { s.min = i === 6 ? 0 : 360; D.temuEgg(s, i); }
+  eq(s.uang, B.awal + D.EGG.length * 10000 + 100000, 'total');
 });
 
 // --- hasil

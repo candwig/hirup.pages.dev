@@ -18,3 +18,7 @@ Sumber desain: Activity & Quest Design Document v1.0. Data dan aturan ada di blo
 - Aktivitas langsung melompati waktu, belum bisa diinterupsi.
 - Bengkel, Laundry, Pos RT hanya tanda, belum ada bangunan.
 - Balancing belum diuji pemain.
+
+## Wilayah luar kosan
+- 8 tempat (`WILAYAH`), 8 NPC, 8 kegiatan, side quest Q016-Q025.
+- 8 easter egg (`EGG`), dua hanya muncul pada jam tertentu. Rp10.000 per temuan, bonus Rp100.000.
