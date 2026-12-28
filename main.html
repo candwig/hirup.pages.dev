@@ -690,7 +690,7 @@ TOKO_GEN.forEach((t,i)=>{const type=BAN.tipeToko(t.nama),cfg=BAN.config(type,500
 /* lahan kosong diisi rumah dempet; jalan, trotoar, dan tempat khusus dibiarkan */
 const LOT=LOT_SEHAT.map(L=>({x:L.x,z:L.z,a:L.a,w:L.w,d:L.dl,i:L.i,tepiJalan:L.tepiJalan,poi:POI_POLI.get(L.i)}));
 const jalan=(x,z)=>lega(x,z)||Math.abs(x-jxT[Math.round((z+124)*4)])<8.3||Math.abs(z-zpT[Math.round((x+115)*4)])<4.5;
-const BULAT=[[67.3,5.6,2.4],...PINTU.map(p=>[p.x,p.z,2.2]),...HALTE.map(([x,z])=>[x,z,4]),...PETA.l.map(([x,z])=>[x,z,.6]),/* lapak pecel lele, bubur, dan sampah serakan di sekitar warteg */
+const BULAT=[[67.5,10.2,1.6],...PINTU.map(p=>[p.x,p.z,2.2]),...HALTE.map(([x,z])=>[x,z,4]),...PETA.l.map(([x,z])=>[x,z,.6]),/* lapak pecel lele, bubur, dan sampah serakan di sekitar warteg */
  [WT[0]-3.5,WT[1]-6.8,2.6],[WT[0]-3.5,WT[1]+8.6,2.6],[WT[0]-8,WT[1]+9.5,3],[K[0]+6,K[1]-4,1.2],[K[0]-7,K[1]+3,1.2],[K[0]+2,K[1]+8,1.2]];
 const larang=(x,z)=>x<-111||x>113||z<-120||z>115||(Math.abs(x-K[0])<4.6&&z>K[1]-4.5&&z<K[1]+5.5)||(z>-38&&z<-8&&x>jx0(z)-16&&x<jx0(z)-4);
 const TAPAK_TOKO=TOKO_GEN.flatMap(t=>[{x:t.x,z:t.z,a:t.a,w:t.w+.3,d:t.d+.3},{x:t.x+Math.sin(t.a)*(t.d/2+2),z:t.z+Math.cos(t.a)*(t.d/2+2),a:t.a,w:t.w,d:4}]);
@@ -707,7 +707,7 @@ BAN.padatkan(LOT,jalan,larang,TAPAK_TOKO,BULAT).forEach((L,n)=>{const{x,z,a,w,d,
 const POI_JADI=[];
 const WARNA_POI={sekolah:0xb4533b,toko:0x2c5d9c,bank:0x3b4a6b,atm:0x5f6b70,klinik:0x2f7a52,masjid:0x2f7a52,puskesmas:0x2f7a52,kantor:0x8a5a3a,madrasah:0x2f7a52};
 for(const q of POI_LOT)POI_JADI.push({...q.poi,x:q.x,z:q.z});
-{const X=67.3,Z=5.6,merah=0xc8332b,putih=0xf4f1e6;for(const u of[-1.25,1.25]){for(let k=0;k<5;k++)box(.42,.5,.42,k%2?putih:merah,X+u,.25+k*.5,Z);padat(X+u,Z,.21,.21,0)}
+{const X=67.5,Z=10.2,merah=0xc8332b,putih=0xf4f1e6;for(const u of[-1.25,1.25]){for(let k=0;k<5;k++)box(.42,.5,.42,k%2?putih:merah,X+u,.25+k*.5,Z);padat(X+u,Z,.21,.21,0)}
  for(let k=0;k<=12;k++){const a=Math.PI*k/12;box(.38,.3,.3,k%4<2?merah:putih,X-Math.cos(a)*1.25,2.5+Math.sin(a)*.75,Z)}
  label('Gg. Pa Oyon',X,3.75,Z).scale.set(2.4,.6,1)}
 HALTE.forEach(([x,z])=>{PINTU.push({x,z,e:dunia('halte',x,z,()=>{for(const k of[-1.3,1.3])box(.12,2.3,.12,0x2e3a38,x,1.15,z+k);box(1.5,.15,3.2,0x2c5d9c,x,2.35,z);box(.5,.12,2.4,0x6b4a2f,x,.55,z);label('Halte Bus',x,3.1,z).scale.set(2.4,.6,1);padat(x,z,.5,1.5,0)})})});
