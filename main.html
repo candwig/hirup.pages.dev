@@ -1719,7 +1719,10 @@ function cariPedagang(){let h=null,d=2.6;for(const e of PROP){if(!PEDAGANG[e.j]|
 function aturPedagang(){for(const e of PROP){if(!PEDAGANG[e.j])continue;const buka=bukaPedagang(e.j,S.min);
  for(const o of e.g.children){if(o.userData.penjual)o.visible=buka;else if(o.userData.tutup)o.visible=!buka}}}
 /* berdiri di tanda oranye: tempat menang atas NPC */
-function cari(){const jarak=q=>Math.hypot(q.x-me.position.x,q.z-me.position.z);let tempat=null,d=1;SPOT.forEach(q=>{if(q.ambil)return;const u=jarak(q)/(q.r||3);if(u<d){d=u;tempat=q}});if(tempat&&jarak(tempat)<1.2)return tempat;
+function cari(){const jarak=q=>Math.hypot(q.x-me.position.x,q.z-me.position.z);let tempat=null,d=1;
+ /* serah terima menang atas menu tempat, pedagang, dan NPC: tujuan paket bisa bangunan mana saja */
+ const k=S.kirim;if(k){const q=k.ke<0?SPOT_ANTAR:SPOT[k.ke];if(q&&jarak(q)<(q.r||3))return k.ke<0?SPOT_ANTAR:SPOT_PAKET}
+ SPOT.forEach(q=>{if(q.ambil)return;const u=jarak(q)/(q.r||3);if(u<d){d=u;tempat=q}});if(tempat&&jarak(tempat)<1.2)return tempat;
  const ped=cariPedagang();if(ped)return ped;
  let orangDekat=null,e=2.8;NPC.forEach(p=>{const u=jarak(p.g.position);if(u<e){e=u;orangDekat={kunci:p.n,t:'Ngobrol: '+p.n,f:()=>ngobrol(p)}}});return orangDekat||tempat}
 SPOT.forEach(s=>box(1.6,.08,1.6,0xf2b134,s.x,.08,s.z));
@@ -1854,6 +1857,7 @@ function opsiAntar(){const sisa=sisaAntar(S);return ['Antar pesanan ke alamat ('
  arahkan('+'+rp(upahAntar(j))+'.');hud();save()},sisa<=0||!!S.kirim||S.energi<=0]}
 const SPOT_ANTAR={x:0,z:0,t:'Serahkan pesanan',r:2.4,ambil:true,f:()=>{const u=serahKirim(S);toast('Pesanan diterima. +'+rp(u));hud();save()}};
 SPOT.push(SPOT_ANTAR);
+const SPOT_PAKET={t:'Serahkan paket',f:()=>{const u=serahKirim(S);toast('Paket diterima. +'+rp(u));hud();save()}};
 /* foto */
 const FOTO=[['Perempatan Pagarsih-Jamika',jx0(0)+7,zPG(0)+7],['Teras kontrakan',K[0]+4,K[1]+4],['Warteg Teh Rina',WT[0]+4,WT[1]+3],['Pasar malam',PM[0]-5,PM[1]+4],['Pagarsih barat',-80,zPG(-80)+6],['Pagarsih timur',85,zPG(85)-6],['Gang utara',-25,-80],['Gang selatan',-20,85]].map(([nama,ax,az],i)=>{
  const[x,z]=terdekat(ax,az,diJalan),[a,b]=arah([x,z],[1.2]);
