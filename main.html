@@ -1829,14 +1829,13 @@ function cariPedagang(){let h=null,d=2.6;for(const e of PROP){if(!PEDAGANG[e.j]|
  return h&&{t:(bukaPedagang(h.j,S.min)?'Beli: ':'Tutup: ')+PEDAGANG[h.j][0],f:()=>menuPedagang(h.j)}}
 function aturPedagang(){for(const e of PROP){if(!PEDAGANG[e.j])continue;const buka=bukaPedagang(e.j,S.min);
  for(const o of e.g.children){if(o.userData.penjual)o.visible=buka;else if(o.userData.tutup)o.visible=!buka}}}
-/* berdiri di tanda oranye: tempat menang atas NPC */
+/* berdiri di bawah tanda quest: tempat menang atas NPC */
 function cari(){const jarak=q=>Math.hypot(q.x-me.position.x,q.z-me.position.z);let tempat=null,d=1;
  /* serah terima menang atas menu tempat, pedagang, dan NPC: tujuan paket bisa bangunan mana saja */
  const k=S.kirim;if(k){const q=k.ke<0?SPOT_ANTAR:SPOT[k.ke];if(q&&jarak(q)<(q.r||3))return k.ke<0?SPOT_ANTAR:SPOT_PAKET}
  SPOT.forEach(q=>{if(q.ambil)return;const u=jarak(q)/(q.r||3);if(u<d){d=u;tempat=q}});if(tempat&&jarak(tempat)<1.2)return tempat;
  const ped=cariPedagang();if(ped)return ped;
  let orangDekat=null,e=2.8;NPC.forEach(p=>{const u=jarak(p.g.position);if(u<e){e=u;orangDekat={kunci:p.n,t:'Ngobrol: '+p.n,f:()=>ngobrol(p)}}});return orangDekat||tempat}
-SPOT.forEach(s=>box(1.6,.08,1.6,0xf2b134,s.x,.08,s.z));
 /* [7] planar reflection: genangan memantulkan dunia. Kamera cermin, resolusi setengah. */
 const GENANG_Y=.14,PANTUL=new THREE.WebGLRenderTarget(256,512),camP=cam.clone(),matP=new THREE.Matrix4(),potong=[new THREE.Plane(new THREE.Vector3(0,1,0),-GENANG_Y-.02)];
 const matAir=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{peta:{value:PANTUL.texture},matP:{value:matP},waktu:{value:0},siang:{value:1}},
@@ -1947,7 +1946,7 @@ const keJalan=(x,z)=>terdekat(x,z,p=>lapang(p[0],p[1])&&SPOT.every(q=>Math.hypot
 NPC.forEach(n=>n.j.forEach(a=>[a[1],a[2]]=keJalan(a[1],a[2])));
 PASAR.forEach(g=>{const[x,z]=keJalan(g.position.x,g.position.z);g.position.set(x,0,z)});
 LAPAK_POS.forEach((q,i)=>{[q[0],q[1]]=keJalan(q[0],q[1]);LAPAK_G[i].position.set(q[0],0,q[1])});aturLapak();
-function spotBaru(x,z,t,f,warna,r=2){const q={x,z,t,f,r};SPOT.push(q);box(1.1,.06,1.1,warna,x,.07,z);return q}
+function spotBaru(x,z,t,f,warna,r=2){const q={x,z,t,f,r};SPOT.push(q);return q}
 function papan(t,x,y,z){const l=label(t,x,y,z);l.scale.set(2.4,.6,1);sprit.push(l)}
 /* jajanan: gerobak kecil di gang, baru dikenal setelah didatangi */
 const GANG=[['jajan_cuanki','Cuanki Mang Asep',-45,45],['jajan_surabi','Surabi Ma Ecih',55,60],['jajan_batagor','Batagor Kang Ade',-55,-50],['jajan_bandros','Bandros Pak Uu',50,-55],['jajan_cireng','Cireng Teh Neng',10,75]].map(([id,nama,ax,az])=>{
@@ -2135,7 +2134,7 @@ const WILAYAH=[
  const p=NPC.find(n=>n.n===npc),siang=jauh(2.2),malam=jauh(3.6);
  p.j=[jd(0,malam,'istirahat'),jd(6,siang,'di '+nama),jd(21,malam,'beres-beres')];
  p.g.position.set(siang[0],0,siang[1]);return{nama,x,z}});
-/* easter egg: tanpa tanda oranye, ketemu hanya kalau didekati */
+/* easter egg: tanpa tanda quest, ketemu hanya kalau didekati */
 const EGG_DUNIA=[[-70,-72],[72,-28],[-92,38],[90,62],[30,-88],[-36,90],[68,84],[-80,-22]].map(([ax,az],i)=>{
  const[x,z]=terdekat(ax,az,q=>lapang(q[0],q[1])&&SPOT.every(v=>Math.hypot(v.x-q[0],v.z-q[1])>3)),n=scene.children.length;
  if(i===0){bola(.18,0xf2a03d,x,.2,z,scene,.7);bola(.11,0xf2a03d,x+.17,.28,z,scene)}
@@ -2283,6 +2282,34 @@ return{tick,redup}})();
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(3.6,.68,1);
   const ty=q.j==='masjid'?10:q.j==='bank'?8.2:q.j==='puskesmas'?7.4:(q.j==='sekolah'||q.j==='madrasah')?8.2:6.2;
   s.position.set(q.x,ty,q.z);scene.add(s);sprit.push(s)}}
+/* --- tanda quest: ! ada tugas, ? tempat serah, wajik biru tempat biasa --- */
+const TEX_TANDA=Object.fromEntries(['!','?','*'].map(k=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+ g.lineJoin='round';g.lineWidth=14;g.strokeStyle='#3a2410';
+ if(k==='*'){g.beginPath();g.moveTo(64,28);g.lineTo(92,64);g.lineTo(64,100);g.lineTo(36,64);g.closePath();g.fillStyle='#6fd0ff';g.stroke();g.fill()}
+ else{g.font='900 112px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.strokeText(k,64,70);g.fillStyle='#ffd21f';g.fillText(k,64,70)}
+ return[k,new THREE.CanvasTexture(c)]}));
+const TANDA=MODE_EDIT?[]:[...SPOT.filter(q=>!EGG_DUNIA.some(e=>e.q===q)),...NPC].map(a=>{
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_TANDA['*'],depthTest:false,transparent:true}));s.renderOrder=10;s.visible=false;scene.add(s);return{a,s,jenis:''}});
+let tandaT=0;
+function jenisTanda(a){
+ if(a.cur){const i=NPC.indexOf(a);
+  if(i<4&&S.titip&&S.titip.i===i&&S.tas[S.titip.item])return '?';
+  for(const id of questAktif(S)){const l=langkahKini(S,id);if(l&&l[1]===a.n)return '?'}
+  for(const id in QUEST)if(QUEST[id].dari===a.n&&statusQuest(S,id)==='tersedia')return '!';
+  return ''}
+ if(a.ambil)return '';
+ const k=S.kirim;if(a===SPOT_ANTAR||a===SPOT_PEMILIK||(k&&k.ke>=0&&SPOT[k.ke]===a))return '?';
+ for(const id of questAktif(S)){const l=langkahKini(S,id);if(l&&l[1]===a.t)return '?'}
+ const t=TETANGGA.find(v=>a.t==='Tetangga: '+v.nama);
+ if(t)return !S.titip?'!':S.titip.i===t.i&&S.tas[S.titip.item]?'?':'';
+ return a===SPOT_DOMPET?'!':'*'}
+function aturTanda(dt,now){tandaT-=dt;const cek=tandaT<=0;if(cek)tandaT=.3;
+ for(let n=0;n<TANDA.length;n++){const m=TANDA[n],a=m.a,p=a.g?a.g.position:a;
+  if(cek){m.jenis=jenisTanda(a);if(m.jenis){m.s.material.map=TEX_TANDA[m.jenis];const u=m.jenis==='*'?.55:1.2;m.s.scale.set(u,u,1)}}
+  const d=Math.hypot(p.x-me.position.x,p.z-me.position.z);
+  /* tempat biasa hanya muncul saat dekat supaya layar tidak penuh */
+  m.s.visible=!!m.jenis&&d<(m.jenis==='*'?18:40)&&(!a.g||a.g.visible);
+  if(m.s.visible)m.s.position.set(p.x,3.3+Math.sin(now/260+n)*.14,p.z)}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;
   if(FPS){fpsN++;fpsT+=dt;if(fpsT>=.5){fpsV=Math.round(fpsN/fpsT);fpsN=0;fpsT=0}}
   if(!paused){t+=dt;acc+=dt;if(acc>=1){acc-=1;const k=maju(S,1);if(k.length)kabari(k);if(S.day!==hariDunia)aturHari();if(S.kenyang===20&&S.hAcc<2)toast('Mulai lapar.');if(S.energi===20&&S.eAcc<1)toast('Mulai capek.')}
@@ -2299,7 +2326,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   /* titik bidik dikunci ke kisi texel di bidang cahaya supaya tepi bayangan tidak merayap saat berjalan */
   const d=new THREE.Vector3(ox,oy,9).normalize(),kanan=new THREE.Vector3(0,1,0).cross(d).normalize(),atas=d.clone().cross(kanan),t=36/1024,p=sun.target.position.copy(me.position);
   p.addScaledVector(kanan,-(p.dot(kanan)%t)).addScaledVector(atas,-(p.dot(atas)%t));sun.position.set(p.x+ox,p.y+oy,p.z+9)}
- HID.mendung();rimbun(now);sinari();tabur();kamera(dt);cullStatis(dt);matAir.uniforms.waktu.value=now/1000;KABUT.waktu.value=now/1000;
+ HID.mendung();rimbun(now);sinari();tabur();kamera(dt);cullStatis(dt);aturTanda(dt,now);matAir.uniforms.waktu.value=now/1000;KABUT.waktu.value=now/1000;
  {const h=S.min/60,pagi=Math.max(0,1-Math.abs(h-6.5)/2.5),malam=h>=18.5||h<5?1:h>17?(h-17)/1.5:0;KABUT.tebal.value=KABUT_ON?Math.max(.04,pagi*.6,malam*.28):0;KABUT.sorot.value=malam;sorotLampu.visible=malam>0}matAir.uniforms.siang.value=Math.max(.15,Math.min(1,(terang-.45)/.55));cam.updateMatrixWorld();renderPantul();
  /* profil sedang: peta bayangan digambar tiap dua frame */
  R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=QN==='tinggi'||(bingkaiBayang^=1)===1;R.render(scene,cam);FOKUS();KACA_MALAM.color.setHex(terang<.75&&HID2.redup()>.5?0xffe6a0:0x3d5f71);NYALA(Math.max(0,Math.min(1,(.75-terang)/.3))*HID2.redup());if(!MODE_EDIT)GRADE();
