@@ -393,7 +393,7 @@ function load(){const a=ambil('hirup_save'),d=urai(a);if(sah(d))return rapikan(d
 /* dunia */
 const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'low-power'});
 R.setPixelRatio(Math.min(devicePixelRatio,Q[0]));$('game').prepend(R.domElement);
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.3,160);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.3,120);
 scene.background=new THREE.Color(0x9fd3e0);scene.fog=new THREE.Fog(0x9fd3e0,45,115);
 /* kapur (langit), sore (horizon), aspal (pantulan) */
 const hemi=new THREE.HemisphereLight(0xf2eee3,0x2f3438,.7),horizon=new THREE.AmbientLight(0xf2a03d,.18),sun=new THREE.DirectionalLight(0xffe2b8,.85);sun.position.set(14,22,6);scene.add(hemi,horizon,sun,sun.target);
@@ -1599,7 +1599,7 @@ function pejalan(dt){const p=me.position,n=ramai();WARGA.forEach((w,i)=>{const g
  g.rotation.y=w.a;w.fase+=langkah*5/g.scale.x;g.userData.kaki.forEach((k,j)=>k.rotation.x=langkah?Math.sin(w.fase+j*Math.PI)*(j<2?.5:.3)*(j===3?-1:1):0);
  if(!w.balon&&w.diam>0&&Math.random()<dt*1.1){w.balon=balon(KATA[(i+S.day)%KATA.length]);
   w.balon.position.set(0,2.15,0);g.add(w.balon);sprit.push(w.balon);w.balonT=3.5}
- if(w.balon){w.balonT-=dt;if(w.balonT<=0){w.balon.visible=false;g.remove(w.balon);w.balon=null}}})}
+ if(w.balon){w.balonT-=dt;if(w.balonT<=0){g.remove(w.balon);sprit.splice(sprit.indexOf(w.balon),1);w.balon=null}}})}
 /* kendaraan: satu mesh gabungan per unit */
 /* bodi kendaraan: profil samping di-extrude satu geometri.
    Kap, kaca miring, atap, dan rumah roda jadi bentuk sungguhan — bukan tumpukan kotak. */
