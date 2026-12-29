@@ -2307,8 +2307,8 @@ const TEX_TANDA=Object.fromEntries(['!','?','*'].map(k=>{const c=document.create
  if(k==='*'){g.beginPath();g.moveTo(64,28);g.lineTo(92,64);g.lineTo(64,100);g.lineTo(36,64);g.closePath();g.fillStyle='#6fd0ff';g.stroke();g.fill()}
  else{g.font='900 112px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.strokeText(k,64,70);g.fillStyle='#ffd21f';g.fillText(k,64,70)}
  return[k,new THREE.CanvasTexture(c)]}));
-const CINCIN_G=()=>{const g=new THREE.RingGeometry(.6,.95,28);g.rotateX(-Math.PI/2);return g};
-const CINCIN=Object.fromEntries([['!',0xffd21f],['?',0xffd21f],['*',0x6fd0ff]].map(([k,c])=>[k,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})]));
+const CINCIN_G=()=>{const g=new THREE.RingGeometry(.65,1.05,28);g.rotateX(-Math.PI/2);return g};
+const CINCIN=Object.fromEntries([['!',0xffd21f],['?',0xffd21f],['*',0x6fd0ff]].map(([k,c])=>[k,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})]));
 const TANDA=MODE_EDIT?[]:[...SPOT.filter(q=>!EGG_DUNIA.some(e=>e.q===q)),...NPC].map(a=>{
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_TANDA['*'],depthTest:false,transparent:true}));s.renderOrder=10;s.visible=false;scene.add(s);
  const ring=new THREE.Mesh(geo('cincin',CINCIN_G),CINCIN['*']);ring.visible=false;scene.add(ring);return{a,s,ring,jenis:''}});
