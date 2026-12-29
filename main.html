@@ -1552,7 +1552,7 @@ const NPC=[
 ,{n:'Mas Bowo',c:0x2f3438,luar:true,j:[jd(0,K,'di tempatnya')],k:['Mau model apa?', 'Potong dua senti, bayar penuh.']}
 ,{n:'Bu Wati',c:0x4e7c9b,luar:true,j:[jd(0,K,'di tempatnya')],k:['Baca dulu, gratis.', 'Anak-anak rajin hari ini.']}
 ];
-NPC.forEach(p=>{p.g=orang(p.c,0x4a4658,GAYA[p.n]);siluet(p.g,HANTU_NPC);label(p.n,0,2.35,0,p.g).scale.set(1.25,.34,1);p.cur=()=>p.j.filter(a=>S.min/60>=a[0]).pop()});
+NPC.forEach(p=>{p.g=orang(p.c,0x4a4658,GAYA[p.n]);siluet(p.g,HANTU_NPC);label(p.n,0,2.35,0,p.g).scale.set(1.25,.34,1);p.cur=()=>p.j.filter(a=>S.min/60>=a[0]).pop();p.rm=[p.j[0][1],p.j[0][2]]});
 
 /* aksi */
 let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)}
@@ -1710,13 +1710,14 @@ const PASAR=Array.from({length:4},(_,i)=>{const gr=orang(BAJU[(i*3)%BAJU.length]
  gr.rotation.y=a+Math.PI;gr.visible=false;return gr});
 function ambience(dt){const jam=S.min/60,buka=jam>=17&&jam<22;
  PASAR.forEach(q=>q.visible=buka);
+ KEL.gr.visible=jam>=6&&jam<21;
  KEL.x+=dt*1.05;if(KEL.x>100)KEL.x=-100;
  KEL.gr.position.set(KEL.x,0,zPG(KEL.x)+5);
  KEL.t-=dt;
  if(KEL.t<=0){KEL.t=16;
   if(!KEL.b){KEL.b=balon('Bakso! Bakso!');KEL.b.position.set(0,2.4,0);KEL.gr.add(KEL.b);sprit.push(KEL.b)}
   KEL.b.visible=true;setTimeout(()=>{if(KEL.b)KEL.b.visible=false},4200)}}
-const ramai=()=>{const h=S.min/60;const n=h<4.5?2:h<6?14:h<9?38:h<11.5?24:h<13?32:h<16?18:h<19?38:h<21.5?24:6;return HID.hujan()>.4?Math.ceil(n*.6):n};
+const ramai=()=>{const h=S.min/60;const n=h<4.5?0:h<6?6:h<9?20:h<11.5?12:h<13?16:h<16?10:h<19?20:h<21.5?12:2;return HID.hujan()>.4?Math.ceil(n*.6):n};
 function pejalan(dt){const p=me.position,n=ramai();WARGA.forEach((w,i)=>{const g=w.g,q=g.position;
  if(!g.visible){if(i<n)lahir(w,w.sudah?26:6);w.sudah=1;return}
  const jauh=Math.hypot(q.x-p.x,q.z-p.z);if(jauh>55||(i>=n&&jauh>30)){g.visible=false;return}
@@ -1851,9 +1852,9 @@ function cari(){const jarak=q=>Math.hypot(q.x-me.position.x,q.z-me.position.z);l
  const pro=PRO.dekat();if(pro)return pro;
  /* serah terima menang atas menu tempat, pedagang, dan NPC: tujuan paket bisa bangunan mana saja */
  const k=S.kirim;if(k){const q=k.ke<0?SPOT_ANTAR:SPOT[k.ke];if(q&&jarak(q)<(q.r||3))return k.ke<0?SPOT_ANTAR:SPOT_PAKET}
- SPOT.forEach(q=>{if(q.ambil)return;const u=jarak(q)/(q.r||3);if(u<d){d=u;tempat=q}});if(tempat&&jarak(tempat)<1.2)return tempat;
+ SPOT.forEach(q=>{if(q.ambil||(q.tetangga&&jamMalam()))return;const u=jarak(q)/(q.r||3);if(u<d){d=u;tempat=q}});if(tempat&&jarak(tempat)<1.2)return tempat;
  const ped=cariPedagang();if(ped)return ped;
- let orangDekat=null,e=2.8;NPC.forEach(p=>{const u=jarak(p.g.position);if(u<e){e=u;orangDekat={kunci:p.n,t:'Ngobrol: '+p.n,f:()=>ngobrol(p)}}});return orangDekat||tempat}
+ let orangDekat=null,e=2.8;NPC.forEach(p=>{if(!p.g.visible)return;const u=jarak(p.g.position);if(u<e){e=u;orangDekat={kunci:p.n,t:'Ngobrol: '+p.n,f:()=>ngobrol(p)}}});return orangDekat||tempat}
 /* [7] planar reflection: genangan memantulkan dunia. Kamera cermin, resolusi setengah. */
 const GENANG_Y=.14,PANTUL=new THREE.WebGLRenderTarget(256,512),camP=cam.clone(),matP=new THREE.Matrix4(),potong=[new THREE.Plane(new THREE.Vector3(0,1,0),-GENANG_Y-.02)];
 const matAir=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{peta:{value:PANTUL.texture},matP:{value:matP},waktu:{value:0},siang:{value:1}},
@@ -1961,7 +1962,7 @@ const diJalan=p=>lapang(p[0],p[1])&&lengang(p)&&!!arah(p,[1.2]);
 const diGang=p=>Math.abs(p[0]-jx0(p[1]))>9&&Math.abs(p[1]-zPG(p[0]))>9&&lapang(p[0],p[1])&&lengang(p)&&!!arah(p,[1.2,2.4]);
 /* jadwal NPC, pengunjung pasar, dan lapak lama ikut digeser ke jalan */
 const keJalan=(x,z)=>terdekat(x,z,p=>lapang(p[0],p[1])&&SPOT.every(q=>Math.hypot(q.x-p[0],q.z-p[1])>1.8));
-NPC.forEach(n=>n.j.forEach(a=>[a[1],a[2]]=keJalan(a[1],a[2])));
+NPC.forEach(n=>{n.j.forEach(a=>[a[1],a[2]]=keJalan(a[1],a[2]));n.rm=[n.j[0][1],n.j[0][2]]});
 PASAR.forEach(g=>{const[x,z]=keJalan(g.position.x,g.position.z);g.position.set(x,0,z)});
 LAPAK_POS.forEach((q,i)=>{[q[0],q[1]]=keJalan(q[0],q[1]);LAPAK_G[i].position.set(q[0],0,q[1])});aturLapak();
 function spotBaru(x,z,t,f,warna,r=2){const q={x,z,t,f,r};SPOT.push(q);return q}
@@ -1977,12 +1978,12 @@ const GANG=[['jajan_cuanki','Cuanki Mang Asep',-45,45],['jajan_surabi','Surabi M
 /* tetangga: berdiri dekat kontrakan, titip beli jajanan gang */
 const TETANGGA=[[-12,6],[13,9],[-6,-13],[17,-8]].map(([dx,dz],n)=>{const i=4+n,[nama,item,upah]=TITIP[i],[x,z]=terdekat(K[0]+dx,K[1]+dz,diJalan),[a,b]=arah([x,z],[1.2]);
  const g=orang([0x9b4f96,0x4e7c9b,0xe8859a,0x8a9094][n],0x3b4a6b);g.position.set(x+a*1.2,0,z+b*1.2);g.rotation.y=Math.atan2(-a,-b);papan(nama,x+a*1.2,2.2,z+b*1.2);
- spotBaru(x,z,'Tetangga: '+nama,()=>{const o=[],punya=S.tas[item]>0,penjual=GANG.find(g=>g.id===item);
+ const sq=spotBaru(x,z,'Tetangga: '+nama,()=>{const o=[],punya=S.tas[item]>0,penjual=GANG.find(g=>g.id===item);
   if(S.titip&&S.titip.i===i)o.push(['Serahkan '+ITEM[item][0]+' (+'+rp(upah)+')',()=>{const u=serahTitip(S);toast('Diterima. +'+rp(u));hud();save()},!punya]);
   else if(!S.titip)o.push(['Belikan '+ITEM[item][0]+' (upah '+rp(upah)+')',()=>{mintaTitip(S,i);arahkan('Titipan dicatat.');hud();save()}]);
   o.push(['Pamit']);
-  menu(nama,'"Titip '+ITEM[item][0]+', dong." Dijual '+penjual.nama+' di gang. Harga '+rp(ITEM[item][1])+'.'+(S.titip&&S.titip.i!==i?'\nSelesaikan titipan lain dulu.':''),o)},0x4e7c9b);
- return{i,nama,x,z}});
+  menu(nama,'"Titip '+ITEM[item][0]+', dong." Dijual '+penjual.nama+' di gang. Harga '+rp(ITEM[item][1])+'.'+(S.titip&&S.titip.i!==i?'\nSelesaikan titipan lain dulu.':''),o)},0x4e7c9b);sq.tetangga=1;
+ return{i,nama,x,z,g}});
 /* alamat antar */
 const ALAMAT=(()=>{const out=[];for(const p of TERJANGKAU){if(out.length>=14)break;const[x,z]=p;
  if(Math.hypot(x-WT[0],z-WT[1])>25&&diJalan(p)&&out.every(a=>Math.hypot(a.x-x,a.z-z)>18))out.push({x,z,nama:(Math.abs(z-zPG(x))<12?'Jl. Pagarsih':Math.abs(x-jx0(z))<12?'Jl. Jamika':'Gg. Satibi')+' No. '+(out.length*7+3)})}return out})();
@@ -2151,7 +2152,7 @@ const WILAYAH=[
  /* warga berdiri di sisi seberang tanda, malam bergeser sedikit */
  const jauh=(r)=>terdekat(x-a*r,z-b*r,q=>lapang(q[0],q[1])&&SPOT.every(v=>Math.hypot(v.x-q[0],v.z-q[1])>1.8));
  const p=NPC.find(n=>n.n===npc),siang=jauh(2.2),malam=jauh(3.6);
- p.j=[jd(0,malam,'istirahat'),jd(6,siang,'di '+nama),jd(21,malam,'beres-beres')];
+ p.j=[jd(0,malam,'istirahat'),jd(6,siang,'di '+nama),jd(21,malam,'beres-beres')];p.rm=[malam[0],malam[1]];
  p.g.position.set(siang[0],0,siang[1]);return{nama,x,z}});
 /* easter egg: tanpa tanda quest, ketemu hanya kalau didekati */
 const EGG_DUNIA=[[-70,-72],[72,-28],[-92,38],[90,62],[30,-88],[-36,90],[68,84],[-80,-22]].map(([ax,az],i)=>{
@@ -2327,7 +2328,7 @@ function jenisTanda(a){
  const k=S.kirim;if(a===SPOT_ANTAR||a===SPOT_PEMILIK||(k&&k.ke>=0&&SPOT[k.ke]===a))return '?';
  for(const id of questAktif(S)){const l=langkahKini(S,id);if(l&&l[1]===a.t)return '?'}
  const t=TETANGGA.find(v=>a.t==='Tetangga: '+v.nama);
- if(t)return !S.titip?'!':S.titip.i===t.i&&S.tas[S.titip.item]?'?':'';
+ if(t)return jamMalam()?'':!S.titip?'!':S.titip.i===t.i&&S.tas[S.titip.item]?'?':'';
  return a===SPOT_DOMPET?'!':'*'}
 function aturTanda(dt,now){tandaT-=dt;const cek=tandaT<=0;if(cek)tandaT=.3;
  const denyut=1+.03*Math.sin(now/500);
@@ -2338,6 +2339,26 @@ function aturTanda(dt,now){tandaT-=dt;const cek=tandaT<=0;if(cek)tandaT=.3;
   m.s.visible=!!m.jenis&&d<(m.jenis==='*'?18:40)&&(!a.g||a.g.visible);
   m.ring.visible=m.s.visible;
   if(m.s.visible){m.s.position.set(p.x,3.3+Math.sin(now/260+n)*.14,p.z);m.ring.position.set(p.x,.06,p.z);m.ring.scale.setScalar(denyut)}}}
+/* NPC berjalan sesuai jadwal, sesekali menyusuri sekitar, pulang dan menghilang saat malam/subuh */
+function jamMalam(){const h=S.min/60;return S.prolog<0&&(h>=21||h<5.5)}
+function gerakNpc(p,dt,now){const g=p.g,pos=g.position,malam=jamMalam();
+ let tx,tz;if(malam){tx=p.rm[0];tz=p.rm[1]}else{const a=p.cur();tx=a[1];tz=a[2]}
+ let dx=tx-pos.x,dz=tz-pos.z,d=Math.hypot(dx,dz);
+ if(tx!==p.tx||tz!==p.tz){p.tx=tx;p.tz=tz;p.wt=null;p.jeda=.4}
+ if(!malam&&!p.wt&&d>14){pos.set(tx,0,tz);d=0;dx=0;dz=0}
+ if(malam&&d<.6){g.visible=false;return}
+ if(!g.visible)g.visible=true;
+ let langkah=0;
+ if(d>.4){if(!paused){const v=Math.min(d,B.warga*dt);pos.x+=dx/d*v;pos.z+=dz/d*v;langkah=v;g.rotation.y=Math.atan2(dx,dz)}}
+ else if(!malam){
+  if(p.wt){const wx=p.wt[0]-pos.x,wz=p.wt[1]-pos.z,wd=Math.hypot(wx,wz);
+   if(wd<.15){p.wt=null;p.jeda=1.5+Math.random()*3}
+   else if(!paused){const v=Math.min(wd,B.warga*.8*dt);pos.x+=wx/wd*v;pos.z+=wz/wd*v;langkah=v;g.rotation.y=Math.atan2(wx,wz)}}
+  else{p.jeda=(p.jeda||0)-dt;
+   if(p.jeda<=0){const a=Math.random()*6.283,r=1.2+Math.random()*2.6,x=tx+Math.sin(a)*r,z=tz+Math.cos(a)*r;
+    if(bebas(x,z))p.wt=[x,z];else p.jeda=.5}}}
+ const kaki=g.userData&&g.userData.kaki;
+ if(kaki){p.fase=(p.fase||0)+langkah*5;kaki.forEach((k,i)=>k.rotation.x=langkah?Math.sin(p.fase+i*Math.PI)*.5:0)}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;
   if(FPS){fpsN++;fpsT+=dt;if(fpsT>=.5){fpsV=Math.round(fpsN/fpsT);fpsN=0;fpsT=0}}
   if(!paused){t+=dt;acc+=dt;if(acc>=1){acc-=1;const k=S.prolog>=0&&S.min>=1320?[]:maju(S,1);if(k.length)kabari(k);if(S.day!==hariDunia)aturHari();if(S.kenyang===20&&S.hAcc<2)toast('Mulai lapar.');if(S.energi===20&&S.eAcc<1)toast('Mulai capek.')}
@@ -2345,7 +2366,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   let x=jx+((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0),z=jy+((keys.KeyS||keys.ArrowDown)?1:0)-((keys.KeyW||keys.ArrowUp)?1:0),l=Math.hypot(x,z);
   if(l>.1){if(l>1){x/=l;z/=l}const c=Math.cos(yaw),n=Math.sin(yaw),wx=x*c+z*n;z=z*c-x*n;x=wx;const v=laju(S)*dt,p=me.position;if(bebas(p.x+x*v,p.z))p.x+=x*v;if(bebas(p.x,p.z+z*v))p.z+=z*v;me.rotation.y=Math.atan2(x,z);me.userData.kaki.forEach((k,i)=>k.rotation.x=Math.sin(t*8+i*Math.PI)*.6);S.x=p.x;S.z=p.z}else me.userData.kaki.forEach(k=>k.rotation.x=0);
   jalanAktivitas();PRO.tick();dekat=cari();hudT+=dt;if(hudT>.3){hudT=0;hud()}}
- NPC.forEach(p=>{const a=p.cur(),g=p.g.position;if(Math.hypot(a[1]-g.x,a[2]-g.z)>14)g.set(a[1],0,a[2]);const dx=a[1]-g.x,dz=a[2]-g.z,d=Math.hypot(dx,dz);if(d>.2&&!paused){const v=Math.min(d,B.warga*dt);g.x+=dx/d*v;g.z+=dz/d*v;p.g.rotation.y=Math.atan2(dx,dz)}});
+ NPC.forEach(p=>gerakNpc(p,dt,now));TETANGGA.forEach(t=>t.g.visible=!jamMalam());
  $('mini').hidden=paused;if(!paused)miniPeta(now);$('act').hidden=paused||!dekat;if(dekat)$('act').textContent=dekat.t;
  const jam=S.min/60,terang=Math.max(.45,Math.min(1,jam<12?(jam-4)/3:(20-jam)/3));
  langit.setHex(0x34405c).lerp(new THREE.Color(jam>15&&jam<19?0xf2c48a:0xbfdbe0),(terang-.45)/.55);scene.background.copy(langit);scene.fog.color.copy(langit);LANGIT_U.siang.value=Math.max(0,Math.min(1,(terang-.45)/.55));hemi.intensity=.36*terang+.28;lampuMat.color.setHex(terang<.75&&!PRO.gelap()?0xfff1a8:0x9a9a90);sun.intensity=1.25*(terang-.3);
