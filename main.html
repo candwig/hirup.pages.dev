@@ -379,7 +379,9 @@ function temuEgg(s,i){if(s.egg.includes(i)||!eggMuncul(i,s.min))return 0;s.egg.p
 /*END*/
 let S=fresh(),paused=true,sibuk=false,rusak=false;
 /* pengukur fps untuk uji HP: buka main?fps=1 */
-const FPS=/[?&]fps=1/.test(location.search);let fpsV=0,fpsN=0,fpsT=0;
+const FPS=/[?&]fps=1/.test(location.search);let fpsV=0,fpsN=0,fpsT=0,fpsDraw=0,fpsTri=0;
+/* uji lag: ?mati=pantul,fokus,sampah mematikan bagian itu */
+const MATI=(new URLSearchParams(location.search).get('mati')||'').split(',');
 const rp=n=>'Rp'+n.toLocaleString('id-ID');
 const jamTeks=m=>String(Math.floor(m/60)).padStart(2,'0')+'.'+String(m%60).padStart(2,'0');
 const ambil=k=>{try{return localStorage.getItem(k)}catch(e){return null}},taruh=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -1871,7 +1873,13 @@ const NYALA=(()=>{const src=new THREE.Scene(),mat={},hitam=new THREE.MeshBasicMa
   scene.background=bg;sprit.forEach(o=>o.visible=true);HANTU_AKU.visible=HANTU_NPC.visible=matSorot.visible=true;R.shadowMap.autoUpdate=true;
   blur(A,B,1,0);blur(B,C,0,1);blur(C,D,1,0);blur(D,E,0,1);
   gabung.uniforms.s.value=kuat;R.autoClear=false;lewat(gabung,null);R.autoClear=true}})();
-function renderPantul(){if(!Q[2])return;if(!GENANG.some(g=>Math.hypot(g.position.x-me.position.x,g.position.z-me.position.z)<17))return;
+const FRUS_P=new THREE.Frustum(),M_P=new THREE.Matrix4();
+function renderPantul(){if(!Q[2]||MATI.includes('pantul'))return;
+ /* hanya kalau ada genangan yang dekat DAN masuk layar */
+ FRUS_P.setFromProjectionMatrix(M_P.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+ if(!GENANG.some(g=>Math.hypot(g.position.x-me.position.x,g.position.z-me.position.z)<17&&FRUS_P.intersectsObject(g)))return;
+ /* profil sedang: bergantian dengan bayangan, supaya tidak dua-duanya di satu frame */
+ if(QN==='sedang'&&!bingkaiBayang)return;
  const w=$('game').clientWidth,h=$('game').clientHeight,tw=Math.round(w*.6),th=Math.round(h*.6);if(PANTUL.width!==tw||PANTUL.height!==th)PANTUL.setSize(tw,th);
  camP.copy(cam);camP.position.y=2*GENANG_Y-cam.position.y;camP.lookAt(fokus.x,2*GENANG_Y-fokus.y,fokus.z);camP.updateMatrixWorld();
  matP.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(camP.projectionMatrix).multiply(camP.matrixWorldInverse);
@@ -1882,7 +1890,7 @@ const use=()=>{if(!paused&&dekat){konteks=dekat.kunci||dekat.t;dekat.f();konteks
 $('act').onclick=use;$('hp').onclick=()=>{if(!paused)hp()};
 
 function hud(){const c=(t,low)=>'<span class="chip'+(low?' low':'')+'">'+t+'</span>';const sisa=8-S.day>0?8-S.day:7-((S.day-1)%7);
-const tj=tujuan();$('hud').innerHTML=(tj?'<span class="chip arah">➤ '+tj.t+' · '+Math.round(jarakRute(tj))+' m</span>':'')+c(DISTRIK.nama+' · Hari '+S.day+' · '+jamTeks(S.min))+c(rp(S.uang))+c('Kenyang '+S.kenyang,S.kenyang<=20)+NEED.filter(([k])=>S[k]<=30).map(([k,n])=>c(n+' '+S[k],true)).join('')+questAktif(S).slice(0,1).map(id=>c('★ '+langkahKini(S,id)[3])).join('')+c('Energi '+S.energi,S.energi<=20)+(S.hutang?c('Hutang '+rp(S.hutang),true):'')+'<span id="goal">'+c('Sewa '+rp(B.sewa)+' · '+sisa+' hari lagi',sisa<=2&&S.uang<B.sewa)+'</span>'+(FPS?c(fpsV+' fps · '+QN+' · '+Math.min(devicePixelRatio,Q[0])+'x'):'')}
+const tj=tujuan();$('hud').innerHTML=(tj?'<span class="chip arah">➤ '+tj.t+' · '+Math.round(jarakRute(tj))+' m</span>':'')+c(DISTRIK.nama+' · Hari '+S.day+' · '+jamTeks(S.min))+c(rp(S.uang))+c('Kenyang '+S.kenyang,S.kenyang<=20)+NEED.filter(([k])=>S[k]<=30).map(([k,n])=>c(n+' '+S[k],true)).join('')+questAktif(S).slice(0,1).map(id=>c('★ '+langkahKini(S,id)[3])).join('')+c('Energi '+S.energi,S.energi<=20)+(S.hutang?c('Hutang '+rp(S.hutang),true):'')+'<span id="goal">'+c('Sewa '+rp(B.sewa)+' · '+sisa+' hari lagi',sisa<=2&&S.uang<B.sewa)+'</span>'+(FPS?c(fpsV+' fps · '+QN+' · '+Math.min(devicePixelRatio,Q[0])+'x')+c(fpsDraw+' draw · '+Math.round(fpsTri/1000)+'k segitiga · x '+Math.round(me.position.x)+' z '+Math.round(me.position.z)):'')}
 
 /* input */
 let keys={},jx=0,jy=0,jid=null;
@@ -1915,6 +1923,7 @@ const vSp=new THREE.Vector3();
 function resize(){const w=$('game').clientWidth,h=$('game').clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?66:52;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 let bingkaiBayang=0;
+if(FPS)R.info.autoReset=false;
 function setKualitas(n){QN=kualitas(n);Q=Q_PILIH[QN];taruh('hirup_kualitas',QN);
  R.setPixelRatio(Math.min(devicePixelRatio,Q[0]));resize();
  R.shadowMap.enabled=!!Q[1];sun.castShadow=!!Q[1];
@@ -2293,7 +2302,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  HID.mendung();rimbun(now);sinari();tabur();kamera(dt);cullStatis(dt);matAir.uniforms.waktu.value=now/1000;KABUT.waktu.value=now/1000;
  {const h=S.min/60,pagi=Math.max(0,1-Math.abs(h-6.5)/2.5),malam=h>=18.5||h<5?1:h>17?(h-17)/1.5:0;KABUT.tebal.value=KABUT_ON?Math.max(.04,pagi*.6,malam*.28):0;KABUT.sorot.value=malam;sorotLampu.visible=malam>0}matAir.uniforms.siang.value=Math.max(.15,Math.min(1,(terang-.45)/.55));cam.updateMatrixWorld();renderPantul();
  /* profil sedang: peta bayangan digambar tiap dua frame */
- R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=QN==='tinggi'||(bingkaiBayang^=1)===1;R.render(scene,cam);FOKUS();KACA_MALAM.color.setHex(terang<.75&&HID2.redup()>.5?0xffe6a0:0x3d5f71);NYALA(Math.max(0,Math.min(1,(.75-terang)/.3))*HID2.redup());if(!MODE_EDIT)GRADE()}
+ R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=QN==='tinggi'||(bingkaiBayang^=1)===1;R.render(scene,cam);FOKUS();KACA_MALAM.color.setHex(terang<.75&&HID2.redup()>.5?0xffe6a0:0x3d5f71);NYALA(Math.max(0,Math.min(1,(.75-terang)/.3))*HID2.redup());if(!MODE_EDIT)GRADE();
+ if(FPS){fpsDraw=R.info.render.calls;fpsTri=R.info.render.triangles;R.info.reset()}}
 NPC.forEach(p=>{const a=p.cur();p.g.position.set(a[1],0,a[2])});
 /* rumput dan semak instanced di kaki tembok; dipotong per petak karena r128 tidak menghitung sebaran instance saat culling */
 const RIMBUN=[],WAKTU_DAUN={value:0};
@@ -2345,7 +2355,7 @@ const FOKUS=(()=>{const kam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),panggung
   fragmentShader:'uniform sampler2D t;uniform float kuat;varying vec2 v;void main(){gl_FragColor=vec4(texture2D(t,v).rgb,kuat);}'}),
  bidang=new THREE.Mesh(new THREE.PlaneGeometry(2,2),kabur);bidang.frustumCulled=false;panggung.add(bidang);let salinan=null;
  const gambar=(m,target)=>{bidang.material=m;R.setRenderTarget(target);R.render(panggung,kam)};
- return function(){if(QN==='rendah'||MODE_EDIT)return;R.getDrawingBufferSize(ukuran);const w=ukuran.x,h=ukuran.y;
+ return function(){if(QN==='rendah'||MODE_EDIT||MATI.includes('fokus'))return;R.getDrawingBufferSize(ukuran);const w=ukuran.x,h=ukuran.y;
   if(!salinan||salinan.image.width!==w||salinan.image.height!==h){if(salinan)salinan.dispose();salinan=new THREE.DataTexture(null,w,h,THREE.RGBFormat);salinan.minFilter=salinan.magFilter=THREE.LinearFilter;salinan.needsUpdate=true;R.initTexture(salinan);
    const a=Math.max(4,w>>2),b=Math.max(4,h>>2);A.setSize(a,b);B.setSize(a,b)}
   R.copyFramebufferToTexture(nol,salinan);
@@ -2572,6 +2582,7 @@ tempatAdegan('cuanki',GANG[0].x,GANG[0].z,gerobakCuanki);
 tempatAdegan('cakwe',MM[0],MM[1],gerobakCakwe);
 /* sampah serakan dari Blender (assets/sampah-berserakan.glb): 1 mesh dipakai ulang di beberapa titik */
 new THREE.GLTFLoader().load('assets/sampah-berserakan.glb',g=>{
+ if(MATI.includes('sampah'))return;
  g.scene.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshLambertMaterial({color:hangat(o.material.color.getHex())});o.castShadow=true}});
  SAMPAH_GLB=g.scene;
  [[WT[0],WT[1]],[CT[0],CT[1]],[KP[0],KP[1]],[PM[0],PM[1]],[HALTE[0][0],HALTE[0][1]],[HALTE[1][0],HALTE[1][1]],
