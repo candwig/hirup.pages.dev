@@ -121,3 +121,8 @@ Catatan angka: kolom "total energi" di tabel gig dan shift adalah yang diuji di 
 | Mini-game | tidak ada | 5 ronde, bonus ≤ 20% |
 | Tidur | 1–10 jam | 1–10 jam (sama) |
 | Sewa | hari 8, tiap 7 hari | sama |
+
+## Prolog (malam pertama)
+- Mulai 18.40, kenyang 30, energi 55. Jam berjalan berhenti di 22.00.
+- Menit per langkah: kenalan 10, periksa kamar 10, warteg 5, beli 5, makan 15, kasur 15, kabari rumah 10.
+- Selesai: tidur sampai 07.00 hari 2.

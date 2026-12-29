@@ -14,7 +14,7 @@ if (a < 0 || b < 0) {
 
 const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
   'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini',
-  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet', 'PEDAGANG', 'bukaPedagang', 'QUEST', 'ACT', 'EVENT', 'statusQuest', 'terimaQuest', 'klaimQuest', 'jalankanLangkah', 'lakukan', 'interaksi', 'mulaiEvent', 'gagalQuest', 'levelRelasi', 'hargaKini', 'lapor', 'questAktif', 'EGG', 'temuEgg'];
+  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet', 'PEDAGANG', 'bukaPedagang', 'QUEST', 'ACT', 'EVENT', 'statusQuest', 'terimaQuest', 'klaimQuest', 'jalankanLangkah', 'lakukan', 'interaksi', 'mulaiEvent', 'gagalQuest', 'levelRelasi', 'hargaKini', 'lapor', 'questAktif', 'EGG', 'temuEgg', 'PROLOG', 'prologKini', 'mulaiProlog', 'majuProlog', 'tidurProlog'];
 
 let D;
 try {
@@ -634,6 +634,32 @@ t('easter egg sekali saja, jam terbatas, bonus lengkap', () => {
   s.min = 720; eq(D.temuEgg(s, 6), 0, 'di luar jam');
   for (let i = 1; i < D.EGG.length; i++) { s.min = i === 6 ? 0 : 360; D.temuEgg(s, i); }
   eq(s.uang, B.awal + D.EGG.length * 10000 + 100000, 'total');
+});
+
+// --- prolog
+t('prolog: urutan penuh berakhir di hari 2 jam 07.00', () => {
+  const s = fresh();
+  eq(s.prolog, -1, 'save baru tanpa prolog');
+  D.mulaiProlog(s);
+  ok(!D.majuProlog(s, 'kamar'), 'langkah boleh diloncati');
+  for (const id of ['kos', 'euis', 'kamar', 'warung']) ok(D.majuProlog(s, id, 5), id);
+  eq(D.prologKini(s)[1], 'beli', 'harus beli');
+  eq(beliItem(s, 'food_mie_instan'), '', 'beli gagal');
+  ok(pakai(s, 'food_mie_instan'), 'makan gagal');
+  for (const id of ['kasur', 'rumah']) ok(D.majuProlog(s, id, 10), id);
+  ok(D.tidurProlog(s), 'tidur');
+  eq(s.prolog, -1, 'prolog belum selesai'); eq(s.day, 2, 'hari'); eq(s.min, 420, 'jam');
+});
+
+t('prolog: sudah punya makanan, langkah beli dilewati', () => {
+  const s = fresh(); D.mulaiProlog(s); s.tas.food_mie_instan = 1;
+  for (const id of ['kos', 'euis', 'kamar', 'warung']) D.majuProlog(s, id);
+  eq(D.prologKini(s)[1], 'makan', 'harus langsung makan');
+});
+
+t('prolog: save lama diisi -1', () => {
+  const s = fresh(); delete s.prolog;
+  eq(rapikan(s).prolog, -1, 'prolog');
 });
 
 // --- hasil

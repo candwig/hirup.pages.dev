@@ -107,3 +107,5 @@ Setiap perubahan field baru = naikkan `v` dan tambah jalur migrasi + tes di `too
 DevTools → Application → Local Storage → `http://localhost:8080`:
 - salin `hirup_save` sebelum mengubah kode yang menyentuh save;
 - untuk menguji kerusakan: ubah `"v":2` menjadi `"v":1`, muat ulang, pastikan game memakai `hirup_save_bak` dan tidak menghapus data.
+
+- `prolog` (integer): indeks langkah prolog, `-1` = tidak ada. Save lama diisi `-1` oleh `rapikan()`.
