@@ -2342,20 +2342,19 @@ function aturTanda(dt,now){tandaT-=dt;const cek=tandaT<=0;if(cek)tandaT=.3;
 /* NPC berjalan sesuai jadwal, sesekali menyusuri sekitar, pulang dan menghilang saat malam/subuh */
 function jamMalam(){const h=S.min/60;return S.prolog<0&&(h>=21||h<5.5)}
 function gerakNpc(p,dt,now){const g=p.g,pos=g.position,malam=jamMalam();
- let tx,tz;if(malam){tx=p.rm[0];tz=p.rm[1]}else{const a=p.cur();tx=a[1];tz=a[2]}
+ let sx,sz;if(malam){sx=p.rm[0];sz=p.rm[1]}else{const a=p.cur();sx=a[1];sz=a[2]}
+ if(malam!==p.malam||sx!==p.tx||sz!==p.tz){p.malam=malam;p.tx=sx;p.tz=sz;p.wt=null;p.jeda=.4}
+ if(!malam&&!p.wt&&Math.hypot(sx-pos.x,sz-pos.z)>14)pos.set(sx,0,sz);
+ let tx=sx,tz=sz;if(!malam&&p.wt){tx=p.wt[0];tz=p.wt[1]}
  let dx=tx-pos.x,dz=tz-pos.z,d=Math.hypot(dx,dz);
- if(tx!==p.tx||tz!==p.tz){p.tx=tx;p.tz=tz;p.wt=null;p.jeda=.4}
- if(!malam&&!p.wt&&d>14){pos.set(tx,0,tz);d=0;dx=0;dz=0}
  if(malam&&d<.6){g.visible=false;return}
  if(!g.visible)g.visible=true;
  let langkah=0;
- if(d>.4){if(!paused){const v=Math.min(d,B.warga*dt);pos.x+=dx/d*v;pos.z+=dz/d*v;langkah=v;g.rotation.y=Math.atan2(dx,dz)}}
+ if(d>.25){if(!paused){const v=Math.min(d,B.warga*(p.wt&&!malam?.8:1)*dt);pos.x+=dx/d*v;pos.z+=dz/d*v;langkah=v;g.rotation.y=Math.atan2(dx,dz)}}
  else if(!malam){
-  if(p.wt){const wx=p.wt[0]-pos.x,wz=p.wt[1]-pos.z,wd=Math.hypot(wx,wz);
-   if(wd<.15){p.wt=null;p.jeda=1.5+Math.random()*3}
-   else if(!paused){const v=Math.min(wd,B.warga*.8*dt);pos.x+=wx/wd*v;pos.z+=wz/wd*v;langkah=v;g.rotation.y=Math.atan2(wx,wz)}}
+  if(p.wt){p.wt=null;p.jeda=1.5+Math.random()*3}
   else{p.jeda=(p.jeda||0)-dt;
-   if(p.jeda<=0){const a=Math.random()*6.283,r=1.2+Math.random()*2.6,x=tx+Math.sin(a)*r,z=tz+Math.cos(a)*r;
+   if(p.jeda<=0){const a=Math.random()*6.283,r=1.2+Math.random()*2.6,x=sx+Math.sin(a)*r,z=sz+Math.cos(a)*r;
     if(bebas(x,z))p.wt=[x,z];else p.jeda=.5}}}
  const kaki=g.userData&&g.userData.kaki;
  if(kaki){p.fase=(p.fase||0)+langkah*5;kaki.forEach((k,i)=>k.rotation.x=langkah?Math.sin(p.fase+i*Math.PI)*.5:0)}}
