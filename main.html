@@ -2307,8 +2307,11 @@ const TEX_TANDA=Object.fromEntries(['!','?','*'].map(k=>{const c=document.create
  if(k==='*'){g.beginPath();g.moveTo(64,28);g.lineTo(92,64);g.lineTo(64,100);g.lineTo(36,64);g.closePath();g.fillStyle='#6fd0ff';g.stroke();g.fill()}
  else{g.font='900 112px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.strokeText(k,64,70);g.fillStyle='#ffd21f';g.fillText(k,64,70)}
  return[k,new THREE.CanvasTexture(c)]}));
-const CINCIN_G=()=>{const g=new THREE.RingGeometry(.34,.54,28);g.rotateX(-Math.PI/2);return g};
-const CINCIN=Object.fromEntries([['!',0xffd21f],['?',0xffd21f],['*',0x6fd0ff]].map(([k,c])=>[k,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})]));
+const CINCIN_G=()=>new THREE.PlaneGeometry(1.4,1.4).rotateX(-Math.PI/2);
+const CINCIN=Object.fromEntries([['!','#ffd21f'],['?','#ffd21f'],['*','#6fd0ff']].map(([k,col])=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+ g.strokeStyle=col;g.shadowColor=col;g.lineWidth=4;g.beginPath();g.arc(64,64,44,0,Math.PI*2);g.stroke();
+ g.shadowBlur=18;g.stroke();g.shadowBlur=8;g.stroke();
+ return[k,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})]}));
 const TANDA=MODE_EDIT?[]:[...SPOT.filter(q=>!EGG_DUNIA.some(e=>e.q===q)),...NPC].map(a=>{
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_TANDA['*'],depthTest:false,transparent:true}));s.renderOrder=10;s.visible=false;scene.add(s);
  const ring=new THREE.Mesh(geo('cincin',CINCIN_G),CINCIN['*']);ring.visible=false;scene.add(ring);return{a,s,ring,jenis:''}});
@@ -2327,7 +2330,7 @@ function jenisTanda(a){
  if(t)return !S.titip?'!':S.titip.i===t.i&&S.tas[S.titip.item]?'?':'';
  return a===SPOT_DOMPET?'!':'*'}
 function aturTanda(dt,now){tandaT-=dt;const cek=tandaT<=0;if(cek)tandaT=.3;
- const denyut=1+.08*Math.sin(now/300);
+ const denyut=1+.03*Math.sin(now/500);
  for(let n=0;n<TANDA.length;n++){const m=TANDA[n],a=m.a,p=a.g?a.g.position:a;
   if(cek){m.jenis=jenisTanda(a);if(m.jenis){m.s.material.map=TEX_TANDA[m.jenis];m.ring.material=CINCIN[m.jenis];const u=m.jenis==='*'?.55:1.2;m.s.scale.set(u,u,1)}}
   const d=Math.hypot(p.x-me.position.x,p.z-me.position.z);
