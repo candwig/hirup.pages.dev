@@ -2307,8 +2307,11 @@ const TEX_TANDA=Object.fromEntries(['!','?','*'].map(k=>{const c=document.create
  if(k==='*'){g.beginPath();g.moveTo(64,28);g.lineTo(92,64);g.lineTo(64,100);g.lineTo(36,64);g.closePath();g.fillStyle='#6fd0ff';g.stroke();g.fill()}
  else{g.font='900 112px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.strokeText(k,64,70);g.fillStyle='#ffd21f';g.fillText(k,64,70)}
  return[k,new THREE.CanvasTexture(c)]}));
+const CINCIN_G=()=>{const g=new THREE.RingGeometry(.6,.95,28);g.rotateX(-Math.PI/2);return g};
+const CINCIN=Object.fromEntries([['!',0xffd21f],['?',0xffd21f],['*',0x6fd0ff]].map(([k,c])=>[k,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})]));
 const TANDA=MODE_EDIT?[]:[...SPOT.filter(q=>!EGG_DUNIA.some(e=>e.q===q)),...NPC].map(a=>{
- const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_TANDA['*'],depthTest:false,transparent:true}));s.renderOrder=10;s.visible=false;scene.add(s);return{a,s,jenis:''}});
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_TANDA['*'],depthTest:false,transparent:true}));s.renderOrder=10;s.visible=false;scene.add(s);
+ const ring=new THREE.Mesh(geo('cincin',CINCIN_G),CINCIN['*']);ring.visible=false;scene.add(ring);return{a,s,ring,jenis:''}});
 let tandaT=0;
 function jenisTanda(a){
  if(S.prolog>=0)return PRO.tanda(a);
@@ -2324,12 +2327,14 @@ function jenisTanda(a){
  if(t)return !S.titip?'!':S.titip.i===t.i&&S.tas[S.titip.item]?'?':'';
  return a===SPOT_DOMPET?'!':'*'}
 function aturTanda(dt,now){tandaT-=dt;const cek=tandaT<=0;if(cek)tandaT=.3;
+ const denyut=1+.08*Math.sin(now/300);
  for(let n=0;n<TANDA.length;n++){const m=TANDA[n],a=m.a,p=a.g?a.g.position:a;
-  if(cek){m.jenis=jenisTanda(a);if(m.jenis){m.s.material.map=TEX_TANDA[m.jenis];const u=m.jenis==='*'?.55:1.2;m.s.scale.set(u,u,1)}}
+  if(cek){m.jenis=jenisTanda(a);if(m.jenis){m.s.material.map=TEX_TANDA[m.jenis];m.ring.material=CINCIN[m.jenis];const u=m.jenis==='*'?.55:1.2;m.s.scale.set(u,u,1)}}
   const d=Math.hypot(p.x-me.position.x,p.z-me.position.z);
   /* tempat biasa hanya muncul saat dekat supaya layar tidak penuh */
   m.s.visible=!!m.jenis&&d<(m.jenis==='*'?18:40)&&(!a.g||a.g.visible);
-  if(m.s.visible)m.s.position.set(p.x,3.3+Math.sin(now/260+n)*.14,p.z)}}
+  m.ring.visible=m.s.visible;
+  if(m.s.visible){m.s.position.set(p.x,3.3+Math.sin(now/260+n)*.14,p.z);m.ring.position.set(p.x,.06,p.z);m.ring.scale.setScalar(denyut)}}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;
   if(FPS){fpsN++;fpsT+=dt;if(fpsT>=.5){fpsV=Math.round(fpsN/fpsT);fpsN=0;fpsT=0}}
   if(!paused){t+=dt;acc+=dt;if(acc>=1){acc-=1;const k=S.prolog>=0&&S.min>=1320?[]:maju(S,1);if(k.length)kabari(k);if(S.day!==hariDunia)aturHari();if(S.kenyang===20&&S.hAcc<2)toast('Mulai lapar.');if(S.energi===20&&S.eAcc<1)toast('Mulai capek.')}
