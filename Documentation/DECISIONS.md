@@ -5,7 +5,8 @@
 | W-01 | Satu file `main.html`, tanpa build, tanpa framework, tanpa dependency npm | Decided |
 | W-02 | three.js tetap r128 (2021). Tidak di-upgrade selama dokumentasi dan MVP; upgrade = task sendiri dengan uji ulang seluruh shader | Decided |
 | W-03 | Aturan domain tinggal di blok `/*DOMAIN*/` dalam `main.html`; tes memotong blok itu, tidak menyalin kode | Decided |
-| W-04 | Save di `localStorage`. Tanpa backend, tanpa cloud save, tanpa akun | Decided |
+| W-04 | Save di `localStorage`. Tanpa backend, tanpa cloud save, tanpa akun | Diubah 2026-12-31: sinkron **opsional** lewat kode 8 huruf (`/api/simpan`, D1 `hirup-sinkron`); tanpa akun, tanpa login |
+| W-19 | Sinkron: kode 8 huruf = kunci (disimpan sebagai SHA-256 di D1), `rev` naik tiap tulis, konflik 409 → pemain pilih save server atau timpa. TTL 30 hari tanpa akses. Tanpa merge. Batas body 32 KB | Decided 2026-12-31 |
 | W-05 | Distribusi: Cloudflare Worker `hirup-games` → `https://hirup-games.dwigunacandra7.workers.dev/`. Deploy dengan `npx wrangler deploy` memakai `wrangler.jsonc`. Domain sendiri nanti = custom domain di Worker yang sama | Decided |
 | W-06 | Tanpa IAP dan tanpa iklan di MVP | Decided |
 | W-07 | Halaman depan + devlog + kredit = HTML statis + `assets/site.css`, tanpa generator | Decided |

@@ -9,6 +9,8 @@ JSON di `localStorage`. Hanya fitur yang benar-benar ada yang disimpan.
 | `hirup_save_bak` | salinan save utama terakhir yang valid |
 | `hirup_save_rusak` | save yang gagal validasi, diparkir untuk diperiksa pemilik |
 | `hirup2` | **warisan versi 1**, hanya dibaca saat migrasi |
+| `hirup_kode` | kode sinkron 8 huruf perangkat ini (kosong/tidak ada = sinkron mati) — bukan bagian save |
+| `hirup_rev` | rev server terakhir yang diketahui untuk kode itu — bukan bagian save |
 
 Kunci di luar save (pengaturan kualitas nanti) memakai kunci sendiri, jangan di dalam save.
 

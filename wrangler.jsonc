@@ -1,8 +1,17 @@
 {
   "name": "hirup-games",
   "compatibility_date": "2026-12-25",
+  "main": "worker.js",
   "assets": {
     "directory": ".",
-    "html_handling": "auto-trailing-slash"
-  }
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hirup-sinkron",
+      "database_id": "1afdbacf-e088-4470-86c1-04bc41c393eb"
+    }
+  ]
 }

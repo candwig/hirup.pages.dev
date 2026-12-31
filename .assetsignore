@@ -16,6 +16,8 @@ tools
 wrangler.jsonc
 .assetsignore
 .gitignore
+worker.js
+sinkron.sql
 *.3mf
 gerobak.zip
 gerobak.png

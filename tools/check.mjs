@@ -14,7 +14,7 @@ if (a < 0 || b < 0) {
 
 const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
   'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini',
-  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet', 'PEDAGANG', 'bukaPedagang', 'QUEST', 'ACT', 'EVENT', 'statusQuest', 'terimaQuest', 'klaimQuest', 'jalankanLangkah', 'lakukan', 'interaksi', 'mulaiEvent', 'gagalQuest', 'levelRelasi', 'hargaKini', 'lapor', 'questAktif', 'EGG', 'temuEgg', 'PROLOG', 'prologKini', 'mulaiProlog', 'majuProlog', 'tidurProlog'];
+  'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'rapiKode', 'HURUF_KODE', 'bedaRev', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet', 'PEDAGANG', 'bukaPedagang', 'QUEST', 'ACT', 'EVENT', 'statusQuest', 'terimaQuest', 'klaimQuest', 'jalankanLangkah', 'lakukan', 'interaksi', 'mulaiEvent', 'gagalQuest', 'levelRelasi', 'hargaKini', 'lapor', 'questAktif', 'EGG', 'temuEgg', 'PROLOG', 'prologKini', 'mulaiProlog', 'majuProlog', 'tidurProlog'];
 
 let D;
 try {
@@ -662,6 +662,24 @@ t('prolog: sudah punya makanan, langkah beli dilewati', () => {
 t('prolog: save lama diisi -1', () => {
   const s = fresh(); delete s.prolog;
   eq(rapikan(s).prolog, -1, 'prolog');
+});
+
+// --- sinkron: kode & rev
+t('rapiKode: normalisasi, tolak yang tidak sah', () => {
+  eq(D.rapiKode(' abcd-2345 '), 'ABCD2345', 'huruf kecil, spasi, strip');
+  eq(D.rapiKode('abcd2345'), 'ABCD2345', 'huruf kecil');
+  eq(D.rapiKode('ABCD234'), '', 'kependekan');
+  eq(D.rapiKode('ABCD23456'), '', 'kepanjangan');
+  eq(D.rapiKode('ABCD234I'), '', 'I tidak ada di alfabet');
+  eq(D.rapiKode('ABCD234O'), '', 'O tidak ada di alfabet');
+  eq(D.rapiKode('ABCD2340'), '', '0 tidak ada di alfabet');
+  eq(D.rapiKode(null), '', 'null');
+});
+
+t('bedaRev: rev server lebih tinggi = server menang', () => {
+  eq(D.bedaRev(2, 3), 'server', 'naik');
+  eq(D.bedaRev(3, 2), 'lokal', 'turun');
+  eq(D.bedaRev(2, 2), 'sama', 'sama');
 });
 
 // --- hasil

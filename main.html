@@ -92,6 +92,11 @@ function pakai(s,id){if(!s.tas[id])return false;const [,,k,e]=ITEM[id];if(!--s.t
 /* validasi dan migrasi save */
 const sah=d=>d&&d.v===2&&['day','min','uang','hutang','kenyang','energi','nid'].every(k=>Number.isInteger(d[k])&&d[k]>=0)&&Array.isArray(d.buku);
 function migrasi(o){if(!o||!Number.isFinite(o.uang)||!Number.isFinite(o.day))return null;const n=v=>Math.max(0,Math.round(v)||0);return Object.assign(fresh(),{day:n(o.day),min:n(o.min)%1440,uang:n(o.uang),hutang:n(o.hutang),kenyang:Math.min(100,n(o.kenyang)),energi:Math.min(100,n(o.energi)),kerja:!!o.kerja,barista:!!o.kerja,x:o.x,z:o.z})}
+/* kode sinkron: 8 karakter tanpa huruf/angka kembar (0/O, 1/I) */
+const HURUF_KODE='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',PANJANG_KODE=8;
+const rapiKode=k=>{const t=String(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return t.length===PANJANG_KODE&&[...t].every(c=>HURUF_KODE.includes(c))?t:''};
+/* rev server lebih tinggi = server menang; tidak ada merge */
+const bedaRev=(lok,serv)=>serv>lok?'server':serv<lok?'lokal':'sama';
 /* bonus mini game: maks 20% upah, kelipatan Rp500 */
 const bonusMini=(upah,benar,total)=>Math.floor(upah*.2*benar/total/500)*500;
 /* profil kualitas: [devicePixelRatio maks, bayangan, genangan+pantulan] */
@@ -412,6 +417,26 @@ const save=()=>{if(sibuk||!bermain)return;const lama=ambil('hirup_save');if(sah(
 setInterval(()=>{if(!document.hidden)save()},10000);
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 function load(){const a=ambil('hirup_save'),d=urai(a);if(sah(d))return rapikan(d);const b=urai(ambil('hirup_save_bak'));if(a){rusak=true;taruh('hirup_save_rusak',a)}if(sah(b))return rapikan(b);return migrasi(urai(ambil('hirup2')))}
+/* --- kode sinkron: save dicerminkan ke Worker /api/simpan, kunci = kode 8 huruf --- */
+let kodeSinkron=ambil('hirup_kode')||'',revSinkron=+(ambil('hirup_rev')||0),sinkronSibuk=false,sinkronGagal=false;
+const catatKode=(k,rev)=>{kodeSinkron=k;revSinkron=rev;taruh('hirup_kode',k);taruh('hirup_rev',String(rev))};
+async function apiSinkron(jalur,metode,body){try{const r=await fetch('/api/simpan'+jalur,{method:metode||'GET',headers:body?{'content-type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});return{r,j:await r.json().catch(()=>null)}}catch(e){return{r:null,j:null}}}
+const salinTeks=t=>{navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('Kode disalin.'),()=>toast('Gagal menyalin. Catat manual.'))};
+async function buatKode(){const {r,j}=await apiSinkron('','POST',{isi:JSON.stringify(S)});if(!r||!r.ok||!j){toast('Gagal membuat kode. Coba lagi.');return}catatKode(j.kode,j.rev);menu('Kode sinkron',j.kode+'\nCatat kode ini. Di perangkat lain: HP → Sinkron → Masuk dengan kode.\nSiapa pun yang punya kode bisa membuka save ini.',[['Salin kode',()=>salinTeks(j.kode)],['Tutup',menuSinkron]])}
+function masukKode(){const k=rapiKode(prompt('Kode sinkron (8 huruf/angka):'));if(!k){toast('Kode harus 8 huruf/angka.');return}
+ const ambilIni=async()=>{const {r,j}=await apiSinkron('/'+k);if(!r||r.status===404){toast('Kode tidak ditemukan.');return}if(!r.ok||!j||!sah(urai(j.isi))){toast('Save di server tidak sah.');return}taruh('hirup_save',j.isi);catatKode(k,j.rev);toast('Save diambil. Memuat ulang…');location.reload()};
+ if(ambil('hirup_save'))menu('Ambil save dari kode?','Save di perangkat ini akan diganti save dari kode '+k+'.',[['Ya, ganti',ambilIni],['Batal',menuSinkron]]);else ambilIni()}
+async function sinkronkan(){if(!kodeSinkron||!bermain||sibuk||sinkronSibuk)return;sinkronSibuk=true;try{const {r,j}=await apiSinkron('/'+kodeSinkron,'PUT',{isi:JSON.stringify(S),rev:revSinkron});
+ if(!r){if(!sinkronGagal)toast('Sinkron tertunda: tidak ada internet.');sinkronGagal=true;return}sinkronGagal=false;
+ if(r.ok&&j&&j.rev){revSinkron=j.rev;taruh('hirup_rev',String(j.rev));return}
+ if(r.status===409&&j&&sah(urai(j.isi))&&bedaRev(revSinkron,j.rev)==='server'&&!paused){menu('Save lebih baru di server','Perangkat lain bermain lebih jauh (rev '+j.rev+'). Save di perangkat ini rev '+revSinkron+'. Pakai yang mana?',[['Pakai save server',()=>{taruh('hirup_save',j.isi);taruh('hirup_rev',String(j.rev));location.reload()}],['Timpa dengan perangkat ini',async()=>{const u=await apiSinkron('/'+kodeSinkron,'PUT',{isi:JSON.stringify(S),rev:j.rev});if(u.r&&u.r.ok&&u.j){revSinkron=u.j.rev;taruh('hirup_rev',String(u.j.rev));toast('Save perangkat ini menang.')}else toast('Gagal menimpa save server.')}]]);return}
+ /* rev lokal lebih tinggi (server mundur): tulis ulang dengan rev server */
+ if(r.status===409&&j&&Number.isInteger(j.rev)){const u=await apiSinkron('/'+kodeSinkron,'PUT',{isi:JSON.stringify(S),rev:j.rev});if(u.r&&u.r.ok&&u.j){revSinkron=u.j.rev;taruh('hirup_rev',String(u.j.rev))}}
+ }catch(e){}finally{sinkronSibuk=false}}
+function menuSinkron(){const opsi=!bermain?[['Masuk dengan kode',masukKode]]:kodeSinkron?[['Salin kode '+kodeSinkron,()=>salinTeks(kodeSinkron)],['Masuk dengan kode lain',masukKode],['Matikan sinkron di perangkat ini',()=>{kodeSinkron='';revSinkron=0;taruh('hirup_kode','');taruh('hirup_rev','0');toast('Sinkron dimatikan di perangkat ini. Save server tetap ada.')}]]:[['Buat kode',buatKode],['Masuk dengan kode',masukKode]];
+ menu('Sinkron','Progres dicerminkan ke server lewat kode 8 huruf. Tanpa akun. Siapa pun yang punya kode bisa membuka save ini.'+(kodeSinkron?'\nKode perangkat ini: '+kodeSinkron+' (rev '+revSinkron+')':'\nBelum ada kode di perangkat ini.'),[...opsi,['Tutup']])}
+setInterval(sinkronkan,30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sinkronkan()});
 
 /* dunia */
 const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'low-power'});
@@ -1854,7 +1879,7 @@ function tidur(){menu('Tidur','',[['Tidur',()=>{const j=+$('lama').value,k=maju(
  const p=$('box').querySelector('p'),r=document.createElement('input');r.type='range';r.id='lama';r.min=1;r.max=10;r.value=8;r.setAttribute('aria-label','Lama tidur dalam jam');const ket=()=>p.textContent='Lama tidur: '+r.value+' jam';r.oninput=ket;ket();p.after(r)}
 function hp(){if(prologKini(S))return PRO.hp();
  const isi=Object.keys(S.tas).filter(id=>ITEM[id]&&S.tas[id]>0).map(id=>['Makan '+ITEM[id][0]+' ('+S.tas[id]+')',()=>makan(id)]);
- menu('HP','Hari '+S.day+', jam '+jamTeks(S.min)+'\nSaldo '+rp(S.uang)+(S.hutang?'\nHutang '+rp(S.hutang):'')+'\nTas '+isiTas(S)+'/'+TAS_MAKS,[...isi,['Jurnal quest',jurnal],['Kegiatan',kegiatan],['Kondisi',kondisi],['Aktivitas',aktivitas],['Riwayat uang',()=>menu('Riwayat uang',S.buku.slice(0,10).map(b=>'H'+b.day+' '+b.ket+' '+(b.masuk?'+':'-')+rp(b.n)).join('\n')||'Belum ada transaksi.',[['Tutup']])],['Tutup']])}
+ menu('HP','Hari '+S.day+', jam '+jamTeks(S.min)+'\nSaldo '+rp(S.uang)+(S.hutang?'\nHutang '+rp(S.hutang):'')+'\nTas '+isiTas(S)+'/'+TAS_MAKS,[...isi,['Jurnal quest',jurnal],['Kegiatan',kegiatan],['Kondisi',kondisi],['Aktivitas',aktivitas],['Sinkron',menuSinkron],['Riwayat uang',()=>menu('Riwayat uang',S.buku.slice(0,10).map(b=>'H'+b.day+' '+b.ket+' '+(b.masuk?'+':'-')+rp(b.n)).join('\n')||'Belum ada transaksi.',[['Tutup']])],['Tutup']])}
 /* definisi distrik (WORLD_DESIGN) */
 const DISTRIK={id:'pagarsih',nama:'Pagarsih',terhubung:['Pasar Baru','Dipati Ukur','Braga','Gedebage']};
 function halte(){menu('Halte Bus','Kamu di '+DISTRIK.nama+'. Distrik lain belum dibuka.\nBotol: '+S.botol+' ('+rp(HARGA_BOTOL)+'/botol).',
@@ -2980,7 +3005,7 @@ return{buka,sinema,tick,dekat:dekat_,hp:hpProlog,
  tanda:a=>{const s=sasaran();return s&&s.a===a?'!':''}}})();
 
 function intro(){document.getElementById('peta').hidden=true;const d=load();const mulai=()=>{bermain=true;if(S.x==null||!bebas(S.x,S.z)){S.x=K[0]-1.5;S.z=K[1]-3.6}sync();document.getElementById('peta').hidden=false;NPC.forEach(p=>{const a=p.cur();p.g.position.set(a[1],0,a[2])})};
-menu('Hirup',(rusak?'Save utama rusak. Salinannya disimpan.\n':'')+'Peta: © OpenStreetMap contributors (ODbL), Map2Model.\nBesok masih ada. Kamu ngontrak dekat perempatan Pagarsih-Jamika. Lamar kerja di warung, makan, bayar sewa '+rp(B.sewa)+' tiap 7 hari.\nGerak: joystick/WASD. Kamera: joystick kanan atau Q/E. Aksi: tombol oranye/F.',[...(d?[['Lanjut hari '+d.day,()=>{S=Object.assign(fresh(),d);mulai()}]]:[]),['Mulai baru',()=>{const baru=()=>{S=fresh();mulai();PRO.buka()};if(d)menu('Mulai baru?','Progres hari '+d.day+' akan hilang.',[['Ya, mulai dari awal',baru],['Batal',intro]]);else baru()}],['Kualitas: '+QN+' (tap untuk ganti)',()=>{setKualitas({rendah:'sedang',sedang:'tinggi',tinggi:'rendah'}[QN]);intro()}],['Editor peta',keEditor]])}
+menu('Hirup',(rusak?'Save utama rusak. Salinannya disimpan.\n':'')+'Peta: © OpenStreetMap contributors (ODbL), Map2Model.\nBesok masih ada. Kamu ngontrak dekat perempatan Pagarsih-Jamika. Lamar kerja di warung, makan, bayar sewa '+rp(B.sewa)+' tiap 7 hari.\nGerak: joystick/WASD. Kamera: joystick kanan atau Q/E. Aksi: tombol oranye/F.',[...(d?[['Lanjut hari '+d.day,()=>{S=Object.assign(fresh(),d);mulai()}]]:[]),['Mulai baru',()=>{const baru=()=>{S=fresh();mulai();PRO.buka()};if(d)menu('Mulai baru?','Progres hari '+d.day+' akan hilang.',[['Ya, mulai dari awal',baru],['Batal',intro]]);else baru()}],['Kualitas: '+QN+' (tap untuk ganti)',()=>{setKualitas({rendah:'sedang',sedang:'tinggi',tinggi:'rendah'}[QN]);intro()}],['Sinkron',menuSinkron],['Editor peta',keEditor]])}
 /* intro tidak boleh menimpa save lama */
 /* tempatkan props besar di lahan yang benar-benar kosong (bebas() sudah siap di sini) */
 const kosong=(x,z)=>bebas(x,z)&&Math.abs(z-zPG(x))>5.2&&Math.abs(x-jx0(z))>5.2;

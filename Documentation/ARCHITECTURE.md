@@ -50,6 +50,8 @@ Baris bisa bergeser; nama fungsi penanda lebih stabil daripada nomor.
 | `assets/site.css` | satu CSS untuk halaman di luar game |
 | `assets/*.js` | hanya untuk pustaka pihak ketiga (three r128) dan, kalau perlu, data peta |
 | `tools/check.mjs` | tes domain |
+| `worker.js` | Worker script: rute `/api/simpan` untuk kode sinkron (dipanggil sebelum aset lewat `run_worker_first`) |
+| `sinkron.sql` | skema tabel D1 `simpan` (jalankan sekali lewat `wrangler d1 execute`) |
 
 Game tidak memuat `site.css`; halaman situs tidak memuat three atau canvas.
 
