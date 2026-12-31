@@ -38,7 +38,7 @@ Fitur tidak selesai karena kode ditulis. Harus ada bukti: `node tools/check.mjs`
 
 ## Vertical slice (10 langkah, manual)
 1. Buka halaman, pilih "Mulai baru".
-2. Bangun di kamar kontrakan, hari 1 jam 07.00, saldo Rp2.000.000.
+2. Bangun di kamar kontrakan, hari 1 jam 07.00, saldo Rp50.000.
 3. Keluar, jalan ke warung.
 4. Beli nasi warteg, lihat saldo turun Rp15.000 dan kenyang naik.
 5. Ambil gig cuci piring, selesaikan 5 ronde, terima upah.

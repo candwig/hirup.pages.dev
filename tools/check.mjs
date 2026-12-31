@@ -160,22 +160,24 @@ const toDay = (s, day) => maju(s, (day - 1) * 1440 - (s.min + (s.day - 1) * 1440
 
 t('sewa dipotong sekali pada hari 8', () => {
   const s = fresh();
+  s.uang = 500000;
   const kabar = maju(s, 7 * 1440 - 420);
   eq(s.day, 8, 'belum hari 8');
-  eq(s.uang, B.awal - B.sewa, 'sewa tidak dipotong tepat sekali');
+  eq(s.uang, 500000 - B.sewa, 'sewa tidak dipotong tepat sekali');
   eq(s.hutang, 0, 'hutang muncul padahal saldo cukup');
   ok(kabar.includes('Sewa dibayar.'), 'tidak ada kabar sewa');
 });
 
 t('sewa berikutnya hari 15 dan 22', () => {
   const s = fresh();
+  s.uang = 500000;
   maju(s, 7 * 1440 - 420);
   maju(s, 7 * 1440);
   eq(s.day, 15, 'belum hari 15');
-  eq(s.uang, B.awal - B.sewa * 2, 'potongan sewa hari 15 salah');
+  eq(s.uang, 500000 - B.sewa * 2, 'potongan sewa hari 15 salah');
   maju(s, 7 * 1440);
   eq(s.day, 22, 'belum hari 22');
-  eq(s.uang, B.awal - B.sewa * 3, 'potongan sewa hari 22 salah');
+  eq(s.uang, 500000 - B.sewa * 3, 'potongan sewa hari 22 salah');
 });
 
 t('saldo kurang: tidak dipotong, jadi hutang', () => {

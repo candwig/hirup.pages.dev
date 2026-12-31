@@ -18,7 +18,7 @@ Kunci di luar save (pengaturan kualitas nanti) memakai kunci sendiri, jangan di 
   "v": 2,
   "day": 1,
   "min": 420,
-  "uang": 2000000,
+  "uang": 50000,
   "hutang": 0,
   "kenyang": 80,
   "energi": 100,

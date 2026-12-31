@@ -24,7 +24,7 @@ Satu-satunya sumber angka gameplay. Semua nilai di bawah **disalin dari `main.ht
 Decay memakai akumulator integer (`hAcc`, `eAcc`, `sAcc`) di `maju()`; tidak bergantung frame rate. Tidur dipilih 1–10 jam.
 
 ## Uang
-- Saldo awal: **Rp2.000.000**.
+- Saldo awal: **Rp50.000** (sengaja tipis: harus cari kerja sebelum sewa hari 8).
 - Semua nilai integer rupiah. Tidak ada pecahan, tidak ada float untuk uang.
 
 | id | Nama | Harga | Kenyang | Energi |
