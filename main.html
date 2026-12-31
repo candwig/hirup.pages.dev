@@ -395,19 +395,22 @@ function majuProlog(s,id,menit=0){const l=prologKini(s);if(!l||l[1]!==id)return 
  if(prologKini(s)&&prologKini(s)[1]==='beli'&&isiTas(s)>0)s.prolog++;return true}
 function tidurProlog(s){if(!majuProlog(s,'tidur'))return false;s.prolog=-1;maju(s,1440-s.min+420,true);return true}
 /*END*/
-let S=fresh(),paused=true,sibuk=false,rusak=false;
+let S=fresh(),paused=true,sibuk=false,rusak=false,bermain=false,gagalSimpan=false;
 /* pengukur fps untuk uji HP: buka main?fps=1 */
 const FPS=/[?&]fps=1/.test(location.search);let fpsV=0,fpsN=0,fpsT=0,fpsDraw=0,fpsTri=0;
 /* uji lag: ?mati=pantul,fokus,sampah mematikan bagian itu */
 const MATI=(new URLSearchParams(location.search).get('mati')||'').split(',');
 const rp=n=>'Rp'+n.toLocaleString('id-ID');
 const jamTeks=m=>String(Math.floor(m/60)).padStart(2,'0')+'.'+String(m%60).padStart(2,'0');
-const ambil=k=>{try{return localStorage.getItem(k)}catch(e){return null}},taruh=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const ambil=k=>{try{return localStorage.getItem(k)}catch(e){return null}},taruh=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
 const urai=t=>{try{return JSON.parse(t)}catch(e){return null}};
 /* kualitas tersimpan di kunci sendiri, bukan di dalam save */
 const kl=ambil('hirup_kualitas');
 let QN=kl?kualitas(kl):profilAwal(devicePixelRatio,Math.min(innerWidth,innerHeight),matchMedia('(pointer:coarse)').matches),Q=Q_PILIH[QN];
-const save=()=>{if(sibuk)return;const lama=ambil('hirup_save');if(sah(urai(lama)))taruh('hirup_save_bak',lama);taruh('hirup_save',JSON.stringify(S))};
+const save=()=>{if(sibuk||!bermain)return;const lama=ambil('hirup_save');if(sah(urai(lama)))taruh('hirup_save_bak',lama);if(!taruh('hirup_save',JSON.stringify(S))&&!gagalSimpan){gagalSimpan=true;toast('Progres tidak bisa disimpan di browser ini.')}};
+/* di HP tab sering dibunuh tanpa aksi apa pun: simpan berkala dan saat ditinggal */
+setInterval(()=>{if(!document.hidden)save()},10000);
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 function load(){const a=ambil('hirup_save'),d=urai(a);if(sah(d))return rapikan(d);const b=urai(ambil('hirup_save_bak'));if(a){rusak=true;taruh('hirup_save_rusak',a)}if(sah(b))return rapikan(b);return migrasi(urai(ambil('hirup2')))}
 
 /* dunia */
@@ -2976,8 +2979,8 @@ return{buka,sinema,tick,dekat:dekat_,hp:hpProlog,
  tujuan:()=>{const s=sasaran();return s?[{id:'prolog',x:s.x,z:s.z,t:s.nama}]:prologKini(S)?[]:null},
  tanda:a=>{const s=sasaran();return s&&s.a===a?'!':''}}})();
 
-function intro(){document.getElementById('peta').hidden=true;const d=load();const mulai=()=>{if(S.x==null||!bebas(S.x,S.z)){S.x=K[0]-1.5;S.z=K[1]-3.6}sync();document.getElementById('peta').hidden=false;NPC.forEach(p=>{const a=p.cur();p.g.position.set(a[1],0,a[2])})};
-menu('Hirup',(rusak?'Save utama rusak. Salinannya disimpan.\n':'')+'Peta: © OpenStreetMap contributors (ODbL), Map2Model.\nBesok masih ada. Kamu ngontrak dekat perempatan Pagarsih-Jamika. Lamar kerja di warung, makan, bayar sewa '+rp(B.sewa)+' tiap 7 hari.\nGerak: joystick/WASD. Kamera: joystick kanan atau Q/E. Aksi: tombol oranye/F.',[...(d?[['Lanjut hari '+d.day,()=>{S=Object.assign(fresh(),d);mulai()}]]:[]),['Mulai baru',()=>{S=fresh();mulai();PRO.buka()}],['Kualitas: '+QN+' (tap untuk ganti)',()=>{setKualitas({rendah:'sedang',sedang:'tinggi',tinggi:'rendah'}[QN]);intro()}],['Editor peta',keEditor]])}
+function intro(){document.getElementById('peta').hidden=true;const d=load();const mulai=()=>{bermain=true;if(S.x==null||!bebas(S.x,S.z)){S.x=K[0]-1.5;S.z=K[1]-3.6}sync();document.getElementById('peta').hidden=false;NPC.forEach(p=>{const a=p.cur();p.g.position.set(a[1],0,a[2])})};
+menu('Hirup',(rusak?'Save utama rusak. Salinannya disimpan.\n':'')+'Peta: © OpenStreetMap contributors (ODbL), Map2Model.\nBesok masih ada. Kamu ngontrak dekat perempatan Pagarsih-Jamika. Lamar kerja di warung, makan, bayar sewa '+rp(B.sewa)+' tiap 7 hari.\nGerak: joystick/WASD. Kamera: joystick kanan atau Q/E. Aksi: tombol oranye/F.',[...(d?[['Lanjut hari '+d.day,()=>{S=Object.assign(fresh(),d);mulai()}]]:[]),['Mulai baru',()=>{const baru=()=>{S=fresh();mulai();PRO.buka()};if(d)menu('Mulai baru?','Progres hari '+d.day+' akan hilang.',[['Ya, mulai dari awal',baru],['Batal',intro]]);else baru()}],['Kualitas: '+QN+' (tap untuk ganti)',()=>{setKualitas({rendah:'sedang',sedang:'tinggi',tinggi:'rendah'}[QN]);intro()}],['Editor peta',keEditor]])}
 /* intro tidak boleh menimpa save lama */
 /* tempatkan props besar di lahan yang benar-benar kosong (bebas() sudah siap di sini) */
 const kosong=(x,z)=>bebas(x,z)&&Math.abs(z-zPG(x))>5.2&&Math.abs(x-jx0(z))>5.2;

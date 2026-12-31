@@ -77,12 +77,14 @@ Save dipakai hanya kalau **semua** benar:
 Tidak diperiksa (celah yang diketahui): `kenyang`/`energi` ≤ 100, `min` < 1440, id item di `tas` dikenal, panjang `buku` ≤ 100. Save yang disunting tangan bisa lolos. Risiko: tampilan aneh, bukan kehilangan data. Kalau diperketat, naikkan `v` dan tulis migrasi.
 
 ## 4. Tulis (`save()`)
-1. Kalau `sibuk` (sedang mini-game): **tidak menulis** apa pun.
+1. Kalau `sibuk` (sedang mini-game) atau game belum dimulai (masih di layar judul): **tidak menulis** apa pun.
 2. Baca isi `hirup_save` sekarang; kalau valid, salin ke `hirup_save_bak`.
 3. Tulis `hirup_save` = `JSON.stringify(S)`.
 
+Dipanggil setelah tiap aksi, tiap 10 detik selama tab terlihat, dan saat tab disembunyikan/ditutup. "Mulai baru" minta konfirmasi kalau sudah ada save.
+
 Tidak ada berkas sementara: `localStorage.setItem` atomik per kunci, jadi tulisan tidak bisa setengah jadi. Yang tidak dilindungi adalah daya mati **di antara** langkah 2 dan 3 — akibatnya cadangan berisi versi sebelumnya, bukan kerusakan.
-Semua akses dibungkus `try/catch`: kalau `localStorage` penuh atau diblokir, game tetap jalan tanpa menyimpan (dan tidak memberi tahu pemain — calon perbaikan).
+Semua akses dibungkus `try/catch`: kalau `localStorage` penuh atau diblokir, game tetap jalan tanpa menyimpan dan pemain diberi tahu sekali.
 
 ## 5. Baca (`load()`)
 1. `hirup_save` valid → pakai.
