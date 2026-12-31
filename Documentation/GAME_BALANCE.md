@@ -95,6 +95,23 @@ Syarat: energi > 0 dan jatah hari itu belum habis. Kolom "total" = biaya eksplis
 
 Catatan: ambience **tidak boleh** menyentuh uang, waktu, atau kebutuhan. Kalau suatu saat memberi efek (misal bakso bisa dibeli), itu masuk `GAME_BALANCE` sebagai ekonomi, bukan di sini.
 
+## Perabot kamar
+Kamar awal kosong. Beli lewat menu tempat tidur.
+
+| Barang | Harga | Efek |
+|---|---|---|
+| Poster & kalender | 20.000 | senang +5 |
+| Tanaman pot | 25.000 | senang +5 |
+| Rak sepatu | 35.000 | senang +3 |
+| Gorden | 50.000 | senang +5 |
+| Karpet & bantal | 60.000 | senang +8 |
+| Nakas & lampu | 80.000 | senang +5 |
+| Kipas angin | 120.000 | senang +5 tiap tidur |
+| Kasur & dipan | 250.000 | tidur +1 energi per 4 menit (dari 4,8) |
+| Dapur kecil | 350.000 | Masak nasi Rp4.000, kenyang +25, 2x/hari |
+| TV & meja | 400.000 | membuka Nonton TV |
+| Laptop & meja | 1.500.000 | membuka Main game |
+
 ## Sewa
 - Rp140.000 dipotong pada 00:00 hari **8**, lalu tiap 7 hari (15, 22, 29, …).
 - Saldo kurang: tidak ada potongan, `hutang += 140.000`, peringatan muncul.

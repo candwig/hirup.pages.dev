@@ -111,3 +111,5 @@ DevTools → Application → Local Storage → `http://localhost:8080`:
 - untuk menguji kerusakan: ubah `"v":2` menjadi `"v":1`, muat ulang, pastikan game memakai `hirup_save_bak` dan tidak menghapus data.
 
 - `prolog` (integer): indeks langkah prolog, `-1` = tidak ada. Save lama diisi `-1` oleh `rapikan()`.
+
+- `barang` (array): id perabot kamar yang sudah dibeli (`PERABOT`). Opsional; save lama diisi `[]` oleh `rapikan()`, jadi `v` tidak naik.
