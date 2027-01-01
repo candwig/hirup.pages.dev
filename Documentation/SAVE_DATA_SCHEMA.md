@@ -114,4 +114,5 @@ DevTools → Application → Local Storage → `http://localhost:8080`:
 
 - `prolog` (integer): indeks langkah prolog, `-1` = tidak ada. Save lama diisi `-1` oleh `rapikan()`.
 
+- `nama` (maks 12; huruf, angka, spasi, `' . -`), `gender` (`L`/`P`), `rambut` (id `RAMBUT`), `warnaRambut` (indeks 0–4). Save lama: diisi default, layar buat karakter muncul saat "Lanjut". Teks memakai `{nama}`, `{kang}`, `{akang}` lewat `sebut()`.
 - `barang` (array): id perabot kamar yang sudah dibeli (`PERABOT`). Opsional; save lama diisi `[]` oleh `rapikan()`, jadi `v` tidak naik.

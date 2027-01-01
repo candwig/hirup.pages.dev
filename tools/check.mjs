@@ -14,7 +14,7 @@ if (a < 0 || b < 0) {
 
 const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
   'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini',
-  'kalender', 'PERABOT', 'beliPerabot', 'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'rapiKode', 'HURUF_KODE', 'bedaRev', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet', 'PEDAGANG', 'bukaPedagang', 'QUEST', 'ACT', 'EVENT', 'statusQuest', 'terimaQuest', 'klaimQuest', 'jalankanLangkah', 'lakukan', 'interaksi', 'mulaiEvent', 'gagalQuest', 'levelRelasi', 'hargaKini', 'lapor', 'questAktif', 'EGG', 'temuEgg', 'PROLOG', 'prologKini', 'mulaiProlog', 'majuProlog', 'tidurProlog'];
+  'kalender', 'RAMBUT', 'rapiNama', 'rapiProfil', 'sebut', 'PERABOT', 'beliPerabot', 'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'rapiKode', 'HURUF_KODE', 'bedaRev', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet', 'PEDAGANG', 'bukaPedagang', 'QUEST', 'ACT', 'EVENT', 'statusQuest', 'terimaQuest', 'klaimQuest', 'jalankanLangkah', 'lakukan', 'interaksi', 'mulaiEvent', 'gagalQuest', 'levelRelasi', 'hargaKini', 'lapor', 'questAktif', 'EGG', 'temuEgg', 'PROLOG', 'prologKini', 'mulaiProlog', 'majuProlog', 'tidurProlog'];
 
 let D;
 try {
@@ -30,7 +30,7 @@ if (missing.length) {
 }
 
 const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini, Q_PILIH, kualitas, profilAwal, upahKirim, mulaiKirim, serahKirim, ambilBotol, jualBotol, HARGA_BOTOL, BOTOL_MAKS, mintaTitip, serahTitip, TITIP, hargaLapak, beliLapak, rapikan, uraiPeta, petaTeks, JENIS_EDIT, uraiHapus, uraiUbah, pilihPeta, berkasPeta } = D;
-const { PERABOT, beliPerabot, kalender } = D;
+const { PERABOT, beliPerabot, kalender, RAMBUT, rapiNama, rapiProfil, sebut } = D;
 
 let pass = 0;
 const fails = [];
@@ -705,6 +705,22 @@ t('kalender: 28 hari per bulan, 6 bulan per tahun', () => {
   eq(k(28), 'Minggu 28 4 Janbruari 1', 'akhir bulan');
   eq(k(29), 'Senin 1 1 Maril 1', 'ganti bulan');
   eq(k(169), 'Senin 1 1 Janbruari 2', 'ganti tahun');
+});
+
+t('profil: nama dibersihkan, rambut sesuai gender', () => {
+  eq(rapiNama('  <img src=x>  Budi  '), 'img srcx Bud', 'tag tidak dibuang');
+  eq(rapiNama("Siti  Nur'aini"), "Siti Nur'aini", 'nama wajar berubah');
+  eq(rapiNama('   '), '', 'spasi saja');
+  const s = rapiProfil({ gender: 'P', rambut: 'cepak', warnaRambut: 99 });
+  eq(s.rambut, RAMBUT.P[0][0], 'rambut tidak cocok gender');
+  eq(s.warnaRambut, 1, 'warna');
+  eq(s.nama, '', 'nama kosong');
+});
+
+t('sapaan mengikuti nama dan gender', () => {
+  eq(sebut({ nama: 'Budi', gender: 'L' }, '{kang} {nama}, {akang}'), 'Kang Budi, Akang', 'laki-laki');
+  eq(sebut({ nama: 'Sari', gender: 'P' }, '{kang} {nama}, {akang}'), 'Teh Sari, Teteh', 'perempuan');
+  eq(sebut({ nama: '$&', gender: 'L' }, '{nama}'), '$&', 'pola ganti ikut dieksekusi');
 });
 
 console.log('LOLOS ' + pass + ' tes domain');
