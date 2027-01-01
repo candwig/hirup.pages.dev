@@ -14,7 +14,7 @@ if (a < 0 || b < 0) {
 
 const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
   'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini',
-  'PERABOT', 'beliPerabot', 'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'rapiKode', 'HURUF_KODE', 'bedaRev', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet', 'PEDAGANG', 'bukaPedagang', 'QUEST', 'ACT', 'EVENT', 'statusQuest', 'terimaQuest', 'klaimQuest', 'jalankanLangkah', 'lakukan', 'interaksi', 'mulaiEvent', 'gagalQuest', 'levelRelasi', 'hargaKini', 'lapor', 'questAktif', 'EGG', 'temuEgg', 'PROLOG', 'prologKini', 'mulaiProlog', 'majuProlog', 'tidurProlog'];
+  'kalender', 'PERABOT', 'beliPerabot', 'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'rapiKode', 'HURUF_KODE', 'bedaRev', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet', 'PEDAGANG', 'bukaPedagang', 'QUEST', 'ACT', 'EVENT', 'statusQuest', 'terimaQuest', 'klaimQuest', 'jalankanLangkah', 'lakukan', 'interaksi', 'mulaiEvent', 'gagalQuest', 'levelRelasi', 'hargaKini', 'lapor', 'questAktif', 'EGG', 'temuEgg', 'PROLOG', 'prologKini', 'mulaiProlog', 'majuProlog', 'tidurProlog'];
 
 let D;
 try {
@@ -30,7 +30,7 @@ if (missing.length) {
 }
 
 const { B, ITEM, TAS_MAKS, GIG, fresh, tx, maju, laju, alasanShift, sisaGig, selesaiGig, beliItem, pakai, isiTas, sah, migrasi, bonusMini, Q_PILIH, kualitas, profilAwal, upahKirim, mulaiKirim, serahKirim, ambilBotol, jualBotol, HARGA_BOTOL, BOTOL_MAKS, mintaTitip, serahTitip, TITIP, hargaLapak, beliLapak, rapikan, uraiPeta, petaTeks, JENIS_EDIT, uraiHapus, uraiUbah, pilihPeta, berkasPeta } = D;
-const { PERABOT, beliPerabot } = D;
+const { PERABOT, beliPerabot, kalender } = D;
 
 let pass = 0;
 const fails = [];
@@ -696,6 +696,15 @@ t('perabot: bayar sekali, tidak bisa dobel atau utang', () => {
   eq(s.uang, B.awal - PERABOT.poster[1], 'harga salah');
   eq(beliPerabot(s, 'poster'), 'Sudah punya.', 'dobel');
   eq(s.barang.length, 1, 'daftar barang');
+});
+
+t('kalender: 28 hari per bulan, 6 bulan per tahun', () => {
+  const k = d => { const x = kalender(d); return [x.hari, x.tanggal, x.minggu, x.bulan, x.tahun].join(' '); };
+  eq(k(1), 'Senin 1 1 Janbruari 1', 'hari pertama');
+  eq(k(8), 'Senin 8 2 Janbruari 1', 'minggu kedua');
+  eq(k(28), 'Minggu 28 4 Janbruari 1', 'akhir bulan');
+  eq(k(29), 'Senin 1 1 Maril 1', 'ganti bulan');
+  eq(k(169), 'Senin 1 1 Janbruari 2', 'ganti tahun');
 });
 
 console.log('LOLOS ' + pass + ' tes domain');

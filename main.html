@@ -72,6 +72,10 @@ const TAS_MAKS=10;
 const SHIFT={warung:['Jaga warung',60000,240],barista:['Barista',65000,240]};
 /* gig: [nama, upah, menit, energi, jatah per hari] */
 const GIG={galon:['Angkat galon',10000,60,10,3],cuci:['Cuci piring',12000,60,10,2],cetak:['Lipat brosur',25000,120,20,1],lapak:['Jaga lapak',30000,120,25,1]};
+/* kalender: 6 bulan x 4 minggu; diturunkan dari s.day, hari 1 = Senin */
+const HARI=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'],BULAN=['Janbruari','Maril','Meni','Julgus','Septober','Novsember'],HARI_BULAN=28;
+const kalender=day=>{const n=day-1,b=Math.floor(n/HARI_BULAN);return{hari:HARI[n%7],tanggal:n%HARI_BULAN+1,minggu:Math.floor(n%HARI_BULAN/7)+1,bulan:BULAN[b%BULAN.length],tahun:Math.floor(b/BULAN.length)+1}};
+const tglTeks=day=>{const k=kalender(day);return k.hari+', '+k.tanggal+' '+k.bulan};
 /* perabot kamar: [nama, harga, keterangan, senang saat dibeli] */
 const PERABOT={poster:['Poster & kalender',20000,'senang +5',5],tanaman:['Tanaman pot',25000,'senang +5',5],rak:['Rak sepatu',35000,'senang +3',3],gorden:['Gorden',50000,'senang +5',5],karpet:['Karpet & bantal duduk',60000,'senang +8',8],lampu:['Nakas & lampu tidur',80000,'senang +5',5],kipas:['Kipas angin',120000,'bangun tidur senang +5',0],kasur:['Kasur & dipan',250000,'tidur lebih memulihkan',0],dapur:['Dapur kecil',350000,'bisa masak nasi',0],tv:['TV & meja',400000,'bisa nonton TV',0],laptop:['Laptop & meja',1500000,'bisa main game',0]};
 const punya=(s,id)=>s.barang.includes(id);
@@ -1927,7 +1931,7 @@ function tidur(){menu('Tidur','',[['Tidur',()=>{const j=+$('lama').value,k=maju(
  const p=$('box').querySelector('p'),r=document.createElement('input');r.type='range';r.id='lama';r.min=1;r.max=10;r.value=8;r.setAttribute('aria-label','Lama tidur dalam jam');const ket=()=>p.textContent='Lama tidur: '+r.value+' jam';r.oninput=ket;ket();p.after(r)}
 function hp(){if(prologKini(S))return PRO.hp();
  const isi=Object.keys(S.tas).filter(id=>ITEM[id]&&S.tas[id]>0).map(id=>['Makan '+ITEM[id][0]+' ('+S.tas[id]+')',()=>makan(id)]);
- menu('HP','Hari '+S.day+', jam '+jamTeks(S.min)+'\nSaldo '+rp(S.uang)+(S.hutang?'\nHutang '+rp(S.hutang):'')+'\nTas '+isiTas(S)+'/'+TAS_MAKS,[...isi,['Jurnal quest',jurnal],['Kegiatan',kegiatan],['Kondisi',kondisi],['Aktivitas',aktivitas],['Sinkron',menuSinkron],['Riwayat uang',()=>menu('Riwayat uang',S.buku.slice(0,10).map(b=>'H'+b.day+' '+b.ket+' '+(b.masuk?'+':'-')+rp(b.n)).join('\n')||'Belum ada transaksi.',[['Tutup']])],['Tutup']])}
+ menu('HP',tglTeks(S.day)+' · Minggu ke-'+kalender(S.day).minggu+' · Tahun '+kalender(S.day).tahun+'\nHari ke-'+S.day+', jam '+jamTeks(S.min)+'\nSaldo '+rp(S.uang)+(S.hutang?'\nHutang '+rp(S.hutang):'')+'\nTas '+isiTas(S)+'/'+TAS_MAKS,[...isi,['Jurnal quest',jurnal],['Kegiatan',kegiatan],['Kondisi',kondisi],['Aktivitas',aktivitas],['Sinkron',menuSinkron],['Riwayat uang',()=>menu('Riwayat uang',S.buku.slice(0,10).map(b=>'H'+b.day+' '+b.ket+' '+(b.masuk?'+':'-')+rp(b.n)).join('\n')||'Belum ada transaksi.',[['Tutup']])],['Tutup']])}
 /* definisi distrik (WORLD_DESIGN) */
 const DISTRIK={id:'pagarsih',nama:'Pagarsih',terhubung:['Pasar Baru','Dipati Ukur','Braga','Gedebage']};
 function halte(){menu('Halte Bus','Kamu di '+DISTRIK.nama+'. Distrik lain belum dibuka.\nBotol: '+S.botol+' ('+rp(HARGA_BOTOL)+'/botol).',
@@ -2176,7 +2180,7 @@ const use=()=>{if(!paused&&dekat){konteks=dekat.kunci||dekat.t;dekat.f();konteks
 $('act').onclick=use;$('hp').onclick=()=>{if(!paused)hp()};
 
 function hud(){const c=(t,low)=>'<span class="chip'+(low?' low':'')+'">'+t+'</span>';const sisa=8-S.day>0?8-S.day:7-((S.day-1)%7);
-const tj=tujuan();$('hud').innerHTML=(tj?'<span class="chip arah">➤ '+tj.t+' · '+(DALAM?(Math.hypot(tj.x-SPOT[0].x,tj.z-SPOT[0].z)<.5?'di kamar ini':'keluar dulu'):Math.round(jarakRute(tj))+' m')+'</span>':'')+(prologKini(S)?c('Prolog '+prologKini(S)[0]+'/6 · '+prologKini(S)[2]):'')+c(DISTRIK.nama+' · Hari '+S.day+' · '+jamTeks(S.min))+c(rp(S.uang))+c('Kenyang '+S.kenyang,S.kenyang<=20)+NEED.filter(([k])=>S[k]<=30).map(([k,n])=>c(n+' '+S[k],true)).join('')+questAktif(S).slice(0,1).map(id=>c('★ '+langkahKini(S,id)[3])).join('')+c('Energi '+S.energi,S.energi<=20)+(S.hutang?c('Hutang '+rp(S.hutang),true):'')+'<span id="goal">'+c('Sewa '+rp(B.sewa)+' · '+sisa+' hari lagi',sisa<=2&&S.uang<B.sewa)+'</span>'+(FPS?c(fpsV+' fps · '+QN+' · '+Math.min(devicePixelRatio,Q[0])+'x')+c(fpsDraw+' draw · '+Math.round(fpsTri/1000)+'k segitiga · x '+Math.round(me.position.x)+' z '+Math.round(me.position.z)):'')}
+const tj=tujuan();$('hud').innerHTML=(tj?'<span class="chip arah">➤ '+tj.t+' · '+(DALAM?(Math.hypot(tj.x-SPOT[0].x,tj.z-SPOT[0].z)<.5?'di kamar ini':'keluar dulu'):Math.round(jarakRute(tj))+' m')+'</span>':'')+(prologKini(S)?c('Prolog '+prologKini(S)[0]+'/6 · '+prologKini(S)[2]):'')+c(DISTRIK.nama+' · '+jamTeks(S.min))+c(tglTeks(S.day))+c(rp(S.uang))+c('Kenyang '+S.kenyang,S.kenyang<=20)+NEED.filter(([k])=>S[k]<=30).map(([k,n])=>c(n+' '+S[k],true)).join('')+questAktif(S).slice(0,1).map(id=>c('★ '+langkahKini(S,id)[3])).join('')+c('Energi '+S.energi,S.energi<=20)+(S.hutang?c('Hutang '+rp(S.hutang),true):'')+'<span id="goal">'+c('Sewa '+rp(B.sewa)+' · '+sisa+' hari lagi',sisa<=2&&S.uang<B.sewa)+'</span>'+(FPS?c(fpsV+' fps · '+QN+' · '+Math.min(devicePixelRatio,Q[0])+'x')+c(fpsDraw+' draw · '+Math.round(fpsTri/1000)+'k segitiga · x '+Math.round(me.position.x)+' z '+Math.round(me.position.z)):'')}
 
 /* input */
 let keys={},jx=0,jy=0,jid=null;

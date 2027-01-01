@@ -1,6 +1,6 @@
 // Cache seluruh berkas game supaya bisa dibuka tanpa jaringan.
 // Naikkan CACHE setiap deploy, kalau tidak pemain akan terus memakai versi lama.
-const CACHE = 'hirup-v62';
+const CACHE = 'hirup-v63';
 const ASSETS = [
   '/', '/main', '/manifest.json',
   '/assets/three.min.js', '/assets/bangunan.js', '/assets/GLTFLoader.js', '/assets/sampah-berserakan.glb', '/assets/peta-edit.js', '/assets/site.css',

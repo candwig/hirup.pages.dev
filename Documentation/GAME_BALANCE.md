@@ -112,6 +112,9 @@ Kamar awal kosong. Beli lewat menu tempat tidur.
 | TV & meja | 400.000 | membuka Nonton TV |
 | Laptop & meja | 1.500.000 | membuka Main game |
 
+## Kalender
+7 hari = 1 minggu (Senin–Minggu), 4 minggu = 1 bulan, 6 bulan = 1 tahun (168 hari): Janbruari, Maril, Meni, Julgus, Septober, Novsember. Hari 1 = Senin 1 Janbruari. Sewa jatuh tiap Senin. Diturunkan dari `day`, tidak disimpan di save.
+
 ## Sewa
 - Rp140.000 dipotong pada 00:00 hari **8**, lalu tiap 7 hari (15, 22, 29, …).
 - Saldo kurang: tidak ada potongan, `hutang += 140.000`, peringatan muncul.
