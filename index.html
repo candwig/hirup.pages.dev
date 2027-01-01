@@ -13,27 +13,126 @@
 <link rel="stylesheet" href="assets/site.css">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta name="theme-color" content="#f2eee3">
+<meta name="theme-color" content="#1f2427">
+<style>
+/* layar judul (hirup-ui-ux.pen 01) */
+html,body{margin:0}
+[hidden]{display:none!important}
+body.judul{position:relative;min-height:100vh;min-height:100dvh;display:flex;justify-content:center;overflow-x:hidden;background:#1f2427 url(assets/keyart-judul.png) center/cover no-repeat;color:#2f3438;font:14px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
+body.judul::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#1f2427f2 0,#1f242700 39%),linear-gradient(180deg,#1f242700 35.5%,#1f2427e6 64.5%,#1f2427 100%)}
+.j-kolom{position:relative;width:100%;max-width:430px;min-height:100vh;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;padding:max(28px,9vh) 16px max(14px,env(safe-area-inset-bottom))}
+.j-stiker{margin:0 auto;width:min(306px,82%);box-sizing:border-box;padding:16px 18px;background:#faf5e6;border:2.5px solid #2f3438;border-radius:24px;box-shadow:0 5px 12px #1f24273d;transform:rotate(-3deg)}
+.j-stiker img{display:block;width:100%;height:auto;aspect-ratio:266/150;object-fit:cover;border-radius:10px}
+.j-eyebrow{margin:26px 0 0;text-align:center;color:#f2a03d;font-size:11px;font-weight:800;letter-spacing:.6px}
+.j-premis{margin:14px auto 0;width:100%;box-sizing:border-box;background:#faf5e6;border:2.5px solid #2f3438;border-radius:20px;box-shadow:0 5px 12px #1f24273d;padding:18px;display:flex;flex-direction:column;gap:10px}
+.j-lokasi{text-align:center;color:#3f7a52;font-size:10.5px;font-weight:800;letter-spacing:.6px}
+.j-judul{text-align:center;font-size:25px;font-weight:800;line-height:1.12}
+.j-isi{color:#3c4348;font-size:12.5px;font-weight:500;line-height:1.5}
+.j-rusak{margin:0;color:#b4533b;font-size:12px;font-weight:700;text-align:center}
+.j-aksi{margin-top:auto;padding-top:24px;display:flex;flex-direction:column;gap:10px}
+.j-kolom a{text-decoration:none}
+.j-primary{display:flex;align-items:center;justify-content:space-between;width:100%;height:58px;box-sizing:border-box;padding:0 20px;background:#f2a03d;color:#2f3438;border:2.5px solid #2f3438;border-radius:20px;box-shadow:0 3px 6px #1f242738}
+.j-primary-teks{display:flex;flex-direction:column;gap:1px}
+.j-primary b{font-size:17px;font-weight:800}
+.j-primary small{font-size:10.5px;font-weight:600;color:#2f3438cc}
+.j-primary svg{width:18px;height:18px;flex:none;fill:none;stroke:#2f3438;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.j-sekunder{display:flex;gap:10px}
+.j-sekunder-btn{flex:1;height:50px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#faf5e6;color:#2f3438;border:2.5px solid #2f3438;border-radius:20px;box-shadow:0 3px 6px #1f242738;font:700 14px system-ui,sans-serif;cursor:pointer}
+.j-setelan{flex:none;width:56px;height:50px;display:flex;align-items:center;justify-content:center;background:#faf5e6;color:#2f3438;border:2.5px solid #2f3438;border-radius:20px;box-shadow:0 3px 6px #1f242738;cursor:pointer}
+.j-setelan svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.j-info{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.j-chip{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#faf5e6;color:#2f3438;border:2px solid #2f3438;border-radius:14px;box-shadow:0 3px 6px #1f242738;font:700 11px system-ui,sans-serif;cursor:pointer}
+.j-chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.j-kredit{margin-top:8px;text-align:center;color:#f2eee3b3;font-size:9.5px;font-weight:600;line-height:1.5}
+.j-kredit div+div{color:#f2eee380;font-weight:500}
+.j-nav{margin-top:10px;text-align:center;font-size:11px}
+.j-nav a{color:#f2eee3b3;margin:0 8px}
+#modal{position:fixed;inset:0;z-index:9;background:#1f2427cc;display:flex;align-items:center;justify-content:center;padding:16px}
+.j-panel{width:100%;max-width:340px;box-sizing:border-box;background:#faf5e6;border:2.5px solid #2f3438;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.j-panel h1{margin:0;font-size:20px;font-weight:800;color:#2f3438}
+.j-panel p{margin:0;font-size:12px;color:#3c4348;line-height:1.5}
+.j-panel input{box-sizing:border-box;width:100%;padding:10px 12px;font:700 16px system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#2f3438;background:#fffdf5;border:2px solid #3f7a52;border-radius:12px}
+.j-panel .j-primary{justify-content:center}
+.j-panel .j-sekunder-btn{flex:none;width:100%}
+</style>
 </head>
-<body>
-<main class="wrap">
-  <h1 class="logo"><img src="assets/logo-hirup.png" width="880" height="495" alt="Hirup — Besok Masih Ada."></h1>
-
-  <p>Kamu baru ngontrak satu kamar dekat perempatan Pagarsih–Jamika. Uang dua juta, kerja belum ada, sewa datang tiap tujuh hari.</p>
-  <p>Jalan, cari makan, ambil kerja, tidur, ulangi.</p>
-
-  <a class="main" href="main">Main</a>
-
-  <hr>
-
-  <p class="small">Gratis, jalan di browser. Tanpa akun — progres disimpan di perangkatmu sendiri, bisa dipindah ke perangkat lain lewat kode sinkron (opsional).
-  Di HP pakai joystick di layar; di komputer pakai WASD dan Q/E.</p>
-  <p class="small">Peta: © OpenStreetMap contributors (ODbL), Map2Model.</p>
-
-  <nav>
-    <a href="devlog/">Devlog</a>
-    <a href="kredit.html">Kredit &amp; privasi</a>
-  </nav>
-</main>
+<body class="judul">
+<div class="j-kolom">
+  <div class="j-stiker"><img src="assets/logo-hirup.png" width="266" height="150" alt="Hirup — Besok Masih Ada."></div>
+  <div class="j-eyebrow">HIRUP: A BANDUNG LIFE SIM</div>
+  <div class="j-premis">
+    <div class="j-lokasi">PEREMPATAN PAGARSIH–JAMIKA</div>
+    <div class="j-judul">Kamar sempit, kota padat.<br>Besok masih ada.</div>
+    <!-- angka dari B di main.html / GAME_BALANCE.md -->
+    <div class="j-isi">Kamu baru ngontrak satu kamar dekat perempatan. Uang Rp50.000, kerja belum ada, sewa Rp140.000 datang tiap tujuh hari.</div>
+    <p class="j-rusak" id="rusak" hidden>Save utama rusak. Salinannya disimpan.</p>
+  </div>
+  <div class="j-aksi">
+    <a id="lanjut" class="j-primary" href="main?lanjut=1" hidden><span class="j-primary-teks"><b id="lanjut-label"></b><small id="lanjut-info"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <div class="j-sekunder">
+      <a id="baru" class="j-sekunder-btn" href="main?baru=1">Mulai baru</a>
+      <button id="setelan" class="j-setelan" type="button" aria-label="Setelan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button>
+    </div>
+  </div>
+  <div class="j-info">
+    <button id="kualitas" class="j-chip" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0M12 18l4-6"/></svg><span id="kualitas-teks"></span></button>
+    <a class="j-chip" href="main?edit=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Editor peta</a>
+  </div>
+  <div class="j-kredit">
+    <div>Peta: © OpenStreetMap contributors (ODbL), Map2Model.</div>
+    <div>Gratis · tanpa akun · progres tersimpan di perangkat</div>
+  </div>
+  <nav class="j-nav"><a href="devlog/">Devlog</a><a href="kredit.html">Kredit &amp; privasi</a></nav>
+</div>
+<div id="modal" hidden>
+  <div class="j-panel" role="dialog" aria-label="Setelan">
+    <h1>Setelan</h1>
+    <p>Masuk dengan kode sinkron 8 huruf dari perangkat lain. Save di perangkat ini akan diganti.</p>
+    <input id="kode" maxlength="8" placeholder="Kode sinkron" autocomplete="off" autocapitalize="characters" aria-label="Kode sinkron">
+    <button id="ambil" class="j-primary" type="button"><b>Ambil save</b></button>
+    <p id="pesan" hidden></p>
+    <button id="tutup" class="j-sekunder-btn" type="button">Tutup</button>
+  </div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const ambil=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const taruh=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const urai=t=>{try{return JSON.parse(t)}catch(e){return null}};
+const rp=n=>'Rp'+n.toLocaleString('id-ID');
+/* cukup untuk menampilkan ringkasan; validasi penuh ada di main.html */
+const sahSederhana=d=>!!d&&typeof d==='object'&&Number.isInteger(d.day)&&d.day>=1&&Number.isInteger(d.uang)&&d.uang>=0;
+const sisaSewa=day=>8-day>0?8-day:7-((day-1)%7);
+const d=sahSederhana(urai(ambil('hirup_save')))?urai(ambil('hirup_save')):null;
+if(d){$('lanjut').hidden=false;$('lanjut-label').textContent='Lanjut hari '+d.day+(d.nama?', '+d.nama:'');$('lanjut-info').textContent='Hari '+d.day+' · '+rp(d.uang)+' · Sewa '+sisaSewa(d.day)+' hari lagi'}
+$('baru').onclick=e=>{if(d&&!confirm('Progres hari '+d.day+' akan hilang. Mulai dari awal?'))e.preventDefault()};
+/* kualitas: kunci dan urutan sama dengan main.html */
+const URUT={rendah:'sedang',sedang:'tinggi',tinggi:'rendah'};
+const kualitas=s=>URUT[s]?s:'sedang';
+const profilAwal=()=>devicePixelRatio>=2&&Math.min(innerWidth,innerHeight)<=560&&matchMedia('(pointer:coarse)').matches?'rendah':'sedang';
+let qn=kualitas(ambil('hirup_kualitas')||profilAwal());
+const label=()=>{$('kualitas-teks').textContent='Kualitas: '+qn[0].toUpperCase()+qn.slice(1)};
+label();
+$('kualitas').onclick=()=>{qn=URUT[qn];taruh('hirup_kualitas',qn);label()};
+$('setelan').onclick=()=>{$('modal').hidden=false;$('kode').focus()};
+$('tutup').onclick=()=>{$('modal').hidden=true};
+$('kode').onkeydown=e=>{if(e.key==='Enter')$('ambil').click()};
+$('ambil').onclick=async()=>{
+ const t=($('kode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ const pesan=$('pesan');pesan.hidden=false;
+ if(t.length!==8||!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]+$/.test(t)){pesan.textContent='Kode harus 8 huruf/angka.';return}
+ if(d&&!confirm('Save di perangkat ini akan diganti save dari kode '+t+'.')) return;
+ pesan.textContent='Mengambil…';
+ try{
+  const r=await fetch('/api/simpan/'+t),j=await r.json().catch(()=>null);
+  if(r.status===404){pesan.textContent='Kode tidak ditemukan.';return}
+  if(!r.ok||!j||!sahSederhana(urai(j.isi))){pesan.textContent='Save di server tidak sah.';return}
+  taruh('hirup_save',j.isi);taruh('hirup_kode',t);taruh('hirup_rev',String(j.rev||0));
+  location.href='main?lanjut=1';
+ }catch(e){pesan.textContent='Tidak ada internet.'}
+};
+})();
+</script>
 </body>
 </html>
