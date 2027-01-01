@@ -752,8 +752,6 @@ const DAFTAR_LAHAN=[['Lapangan RW',-60,-51.6,7,5],['Taman Kucing',55.2,-64.8,5,4
  ['Warkop Abah',-58.8,55.2,4,3],['Kios Burung',64.2,49.8,3.8,2.8],['Pangkas Rambut',1.8,83.4,3.4,3],['Saung Baca',-22.8,-82.8,3.8,3],['Lapak Jamu',78,3.6,3.2,2.4]];
 const LAHAN={};for(const[nama,x,z,w,d]of DAFTAR_LAHAN)LAHAN[nama]={x,z,a:0,w,d,depan:[x,z],gagal:true};
 /* toko-toko bertanda (Warteg, Percetakan, Kopi, AprilMart, Miksu) memakai tipe generator */
-TOKO_GEN.forEach((t,i)=>{const type=BAN.tipeToko(t.nama),cfg=BAN.config(type,500+i*37,t.w,t.d,{variasi:1});
- const e=dunia('ruko',t.x,t.z,()=>{scene.add(grupBangun(cfg,t.x,t.z,t.a));padat(t.x,t.z,cfg.w/2,cfg.d/2,t.a);label(t.nama,t.x,cfg.floors*2.65+1.2,t.z).scale.set(3,.75,1)});t.pu.e=e});
 {const petak=new Map(),ARAH={kunci:'',x:0,z:0,co:1,si:0,p(u,v){return[this.x+u*this.co+v*this.si,this.z-u*this.si+v*this.co]}},E=pengumpul(petak,ARAH);
  const hilang=PETA.b.filter(b=>!GEDUNG.includes(b));
  const petaJalan=lebar=>{const c=document.createElement('canvas');c.width=920;c.height=976;const g=c.getContext('2d');g.fillStyle=g.strokeStyle='#fff';g.lineWidth=lebar;
@@ -1636,6 +1634,50 @@ for(const nama in LAHAN){const L=LAHAN[nama];if(L.gagal)continue;const{x,z,a,w,d
  putar(awal,x,z,a);
  /* papan bertekstur disimpan dalam grup supaya tidak ikut digabung jadi warna polos */
  const g=new THREE.Group();for(const m of papanNya)g.add(m);scene.add(g)}
+/* --- toko berinteraksi: bentuk dan papan nama mengikuti fungsinya (koordinat lokal, muka = +z) --- */
+const etalaseWarna=(w,y,z,warna,n)=>{for(let i=0;i<n;i++){const u=-w/2+(i+.5)*w/n;silinder(.15,.11,.06,0xf4f1e6,u,y,z,scene,10);bola(.11,warna[i%warna.length],u,y+.05,z,scene,.55)}};
+const gelas=(x,y,z,isi,s=1)=>{silinder(.13*s,.095*s,.3*s,isi,x,y+.15*s,z,scene,10);silinder(.14*s,.14*s,.035*s,0xf4f1e6,x,y+.32*s,z,scene,10);pb(.025*s,.22*s,.025*s,0x2e3438,x+.04*s,y+.44*s,z,0)};
+const TOKO_BENTUK={
+'Warteg Teh Rina':{dinding:0x3f9a6a,atap:0xb4553a,teks:'WARTEG TEH RINA|Nasi · Lauk · Es Teh',depan:0xfff6d8,latar:0x1f6b3a,isi:({w,F,B})=>{
+ pb(w-.7,.85,.5,0x8a5a3a,0,.5,F-.4,.02);pb(w-.7,.05,.55,0xf4f1e6,0,.95,F-.4,0);for(const k of[-1,0,1])pb(.05,.6,.05,0xb9bcbc,k*(w/2-.4),1.28,F-.18,0);pb(w-.7,.05,.5,0xb9bcbc,0,1.6,F-.4,0);
+ etalaseWarna(w-.9,1.02,F-.32,[0xc8641e,0xf2c230,0x3f8a4f,0xb4332b,0x8a5a2a,0xe8e0c0],7);etalaseWarna(w-.9,1.02,F-.55,[0x2f7a3a,0xd9a066,0xc8362d],6);
+ for(let i=0;i<6;i++)pb((w-.3)/6-.03,.5,.04,i%2?0xf2b134:0xe8742c,-(w-.3)/2+(i+.5)*(w-.3)/6,2.05,F-.08,0);
+ pb(w-1,.08,.3,0x6b4a2f,0,.46,F+.18,.02);for(const k of[-1,1])pb(.08,.42,.24,0x5a4030,k*(w/2-.65),.23,F+.18,0);
+ silinder(.28,.22,.34,0xb9bcbc,-w/2+.55,.25,B+.6,scene,14);silinder(.2,.2,.42,0xd9d6cc,-w/2+1.2,.29,B+.6,scene,14)}},
+'Percetakan':{dinding:0x2c5d9c,atap:null,teks:'PERCETAKAN|Fotocopy · Poster · Brosur',depan:0xf4f1e6,latar:0x1f3f6a,isi:({w,F,B})=>{
+ pb(1.15,.8,.6,0xe8e6e0,-w/4,.48,F-.45,.05);pb(1.05,.16,.55,0x55595f,-w/4,.98,F-.45,.03);pb(.5,.03,.3,0xfbfbf8,-w/4-.15,1.09,F-.45,0);pb(.22,.06,.16,0x33525e,-w/4+.36,1.1,F-.3,0);
+ for(let i=0;i<3;i++)for(let j=0;j<4-i;j++)pb(.4,.09,.3,j%2?0xf4f1e6:0xe8e4d8,w/4-.3+i*.45,.14+j*.1,F-.4,.01);
+ for(const[i,c]of[0x2fa8d8,0xd9367a,0xf2d230,0x202325].entries()){silinder(.13,.13,.95,0xf4f1e6,w/4-.25+i*.28,.55,B+.4,scene,10);silinder(.14,.14,.14,c,w/4-.25+i*.28,1.04,B+.4,scene,10);pb(.22,.22,.05,c,-.45+i*.3,2.05,F-.06,0)}
+ for(let i=0;i<3;i++){const u=-w/3+i*w/3;pb(.6,.8,.03,0xf4f1e6,u,1.55,B+.17,0);pb(.46,.34,.03,[0xe8503c,0x3f9a5a,0xf2b134][i],u,1.68,B+.2,0);pb(.4,.06,.03,0x2e3438,u,1.35,B+.2,0)}}},
+'Kedai Kopi':{dinding:0x6b4f43,atap:0x4a3428,teks:'KEDAI KOPI|Tubruk · Susu · Seduh',depan:0xf4e6c8,latar:0x3a261c,isi:({w,F,B,H})=>{
+ pb(w-.9,.9,.45,0x8a5a3a,0,.52,F-.4,.03);pb(w-.8,.07,.55,0x4a3428,0,1.0,F-.4,0);
+ pb(.65,.42,.36,0xc8ccd0,-w/5,1.26,F-.45,.06);pb(.55,.06,.3,0x202325,-w/5,1.5,F-.45,0);for(const k of[-.16,.16])pb(.07,.12,.1,0x202325,-w/5+k,1.15,F-.22,0);
+ for(let i=0;i<4;i++){silinder(.085,.065,.13,0xf4f1e6,w/8+i*.22,1.1,F-.32,scene,8);silinder(.07,.07,.015,0x4a2a18,w/8+i*.22,1.17,F-.32,scene,8)}
+ pb(w-.6,.06,.22,0x4a3428,0,1.7,B+.26,0);for(let i=0;i<7;i++)silinder(.1,.1,.28,[0x8a5a2a,0xc9a06a,0x3f7a52][i%3],-w/2+.6+i*(w-1.2)/6,1.87,B+.26,scene,8);
+ for(const u of[-w/4,w/4]){silinder(.17,.17,.07,0x9a6a44,u,.52,F+.15,scene,10);pb(.07,.46,.07,0x2e3438,u,.25,F+.15,0)}
+ silinder(.4,.3,.55,0xf4f1e6,w/2-.6,H+.75,F-.6,scene,16);silinder(.35,.35,.04,0x4a2a18,w/2-.6,H+1.04,F-.6,scene,16);pb(.24,.3,.09,0xf4f1e6,w/2-.12,H+.77,F-.6,.03);for(const k of[0,.2])bola(.08,0xe8e6e0,w/2-.65+k*.5,H+1.25+k,F-.6,scene)}},
+'AprilMart':{dinding:0xf6f4ee,atap:null,teks:'AprilMart|Minimarket · Galon · Pulsa',depan:0xf4f1e6,latar:0xc8332b,isi:({w,F,B})=>{
+ for(const[c,y]of[[0xd9342b,2.02],[0xf2b134,2.12],[0x2c5d9c,2.22]])pb(w-.1,.09,.05,c,0,y,F-.02,0);
+ for(const y of[.4,.9,1.4]){pb(w-.5,.05,.35,0xb9bcbc,0,y,B+.34,0);for(let i=0,n=Math.floor((w-.6)/.22);i<n;i++)pb(.16,.26,.2,CAT_WARNA[(i+Math.round(y*3))%6],-w/2+.4+i*.22,y+.17,B+.34,.02)}
+ pb(1,.75,.5,0x2c5d9c,-w/4-.2,.45,F-.45,.05);pb(.92,.05,.44,0x9fd3e8,-w/4-.2,.85,F-.45,0);pb(.8,.9,.4,0xd9342b,w/4+.1,.52,F-.45,.04);pb(.25,.18,.22,0x202325,w/4+.1,1.07,F-.45,.02);
+ for(const k of[0,.35,.7]){silinder(.16,.16,.4,0x5aa8e0,w/2-.35-k,.24,F+.18,scene,10);silinder(.06,.06,.1,0x2c5d9c,w/2-.35-k,.48,F+.18,scene,8)}
+ for(const k of[-1,-.35,.35,1])pb(.07,2,.07,0x8a9094,k*(w/2-.12),1.02,F-.06,0)}},
+'Miksu':{dinding:0xd9232e,atap:null,teks:'MIKSU|Es Krim · Boba · Es Teh',depan:0xd9232e,latar:0xfffaf2,isi:({w,F,B,H})=>{
+ pb(w-.5,.9,.45,0xfffaf2,0,.52,F-.4,.04);pb(w-.4,.07,.55,0xd9232e,0,1.0,F-.4,0);
+ gelas(-w/4,1.03,F-.3,0xd9a066);gelas(-w/4+.35,1.03,F-.3,0xf4a8c0);gelas(w/4,1.03,F-.3,0x8a5a3a);
+ pb(.5,.6,.35,0xc8ccd0,w/4-.55,1.33,F-.5,.05);pb(.08,.14,.1,0x202325,w/4-.55,1.18,F-.28,0);
+ for(let i=0;i<3;i++){const u=-w/3+i*w/3;pb(.75,.55,.04,0xfffaf2,u,1.8,B+.18,0);bola(.13,[0xfff1d0,0xf4a8c0,0x8a5a3a][i],u,1.88,B+.22,scene);cone(.1,.22,0xd9a050,u,1.66,B+.22,8).rotation.x=Math.PI}
+ const x=-w/2+.75,z=F-.7;cone(.34,.85,0xd9a050,x,H+.75,z,14).rotation.x=Math.PI;bola(.36,0xfffaf2,x,H+1.3,z,scene);bola(.27,0xfffaf2,x,H+1.6,z,scene);cone(.13,.3,0xfffaf2,x,H+1.93,z,10);
+ gelas(w/2-.65,H+.25,z,0xd9a066,2.8)}}};
+TOKO_GEN.forEach(t=>{const b=TOKO_BENTUK[t.nama],{x,z,a,w,d}=t,B=-d/2,F=d/2,H=2.65;
+ t.pu.e=dunia('ruko',x,z,()=>{const awal=scene.children.length;
+  pb(w,.08,d,0x9a958a,0,.06,0,0);pb(w,H,.14,b.dinding,0,H/2,B+.07,0);for(const k of[-1,1]){pb(.14,H,d-.15,b.dinding,k*(w/2-.07),H/2,0,0);tiangT(k*(w/2-.08),F-.08,H,0xf4f1e6,.15)}
+  pb(w+.2,.16,d+.25,0x7d766a,0,H,.05,0);
+  if(b.atap)genteng(H+.06,w+.35,.75,d+.3,b.atap);else{pb(w,.22,.14,b.dinding,0,H+.18,F-.05,0);pb(w+.08,.06,.2,0xf4f1e6,0,H+.32,F-.05,0)}
+  b.isi({w,d,B,F,H});
+  const papan=papanTeks(b.teks,Math.min(w-.2,3.9),.65,b.depan,b.latar);papan.position.set(0,H-.17,F+.2);
+  putar(awal,x,z,a);const g=new THREE.Group();g.add(papan);scene.add(g);
+  padat(x,z,w/2,d/2,a);label(t.nama,x,H+2.4,z).scale.set(3,.75,1)})});
 /* di luar editor, benda dunia dilepas dari grup supaya ikut digabung (hemat draw call) */
 /* isi dunia: barang rumah tangga menempel tembok; lewat dunia() supaya bisa dihapus dari editor dan ikut digabung per petak */
 {let benih=11;const acak3=()=>(benih=(benih*16807)%2147483647)/2147483647;
