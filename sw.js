@@ -1,10 +1,10 @@
 // Cache seluruh berkas game supaya bisa dibuka tanpa jaringan.
 // Naikkan CACHE setiap deploy, kalau tidak pemain akan terus memakai versi lama.
-const CACHE = 'hirup-v64';
+const CACHE = 'hirup-v65';
 const ASSETS = [
   '/', '/main', '/manifest.json',
   '/assets/three.min.js', '/assets/bangunan.js', '/assets/GLTFLoader.js', '/assets/sampah-berserakan.glb', '/assets/peta-edit.js', '/assets/site.css',
-  '/assets/icon-192.png', '/assets/icon-512.png', '/assets/apple-touch-icon.png',
+  '/assets/icon-192.png', '/assets/icon-512.png', '/assets/apple-touch-icon.png', '/assets/keyart-judul.png', '/assets/logo-hirup.png',
   '/kredit.html', '/devlog/', '/devlog/2026-12-kenapa-cuma-satu-file.html'
 ];
 
