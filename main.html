@@ -3478,7 +3478,8 @@ function cullStatis(dt){if(EDIT.on)return;cullT-=dt;if(cullT>0)return;cullT=.2;
  /* saat cutscene kamera jauh dari pemain: ukur dari kamera */
  const lod=LOD_SHADER[QN],p=cam.position.distanceToSquared(me.position)>400?cam.position:me.position;
  for(const[o,c,r,rd]of CULL_SPH){S_TMP.center.copy(c);S_TMP.radius=r+8;const dx=c.x-cam.position.x,dz=c.z-cam.position.z;
-  o.visible=dx*dx+dz*dz<115*115&&FRUS.intersectsSphere(S_TMP);
+  /* petak raksasa (berisi tanah dasar) jangan diukur dari titik tengahnya: di tepi peta tanah ikut hilang */
+  o.visible=(rd>40||dx*dx+dz*dz<115*115)&&FRUS.intersectsSphere(S_TMP);
   if(o.userData.bahanPenuh)o.material=Math.hypot(Math.max(0,Math.abs(c.x-p.x)-rd),Math.max(0,Math.abs(c.z-p.z)-rd))<lod?o.userData.bahanPenuh:BAHAN_RINGAN}
  /* LOD papan nama: yang jauh tak terbaca, tidak usah digambar */
  for(const o of sprit){o.getWorldPosition(vSp);o.material.visible=vSp.distanceToSquared(p)<42*42}}
