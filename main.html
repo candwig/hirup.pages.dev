@@ -128,6 +128,11 @@ const bonusMini=(upah,benar,total)=>Math.floor(upah*.2*benar/total/500)*500;
 /* profil kualitas: [devicePixelRatio maks, bayangan, genangan+pantulan] */
 const Q_PILIH={rendah:[1,0,0],sedang:[1.5,1,1],tinggi:[2,1,1]};
 const kualitas=n=>Q_PILIH[n]?n:'sedang';
+/* jarak LOD shader: petak statis lebih jauh dari ini (dari pemain) memakai shader ringan. 0 = semua ringan */
+const LOD_SHADER={rendah:0,sedang:26,tinggi:48};
+/* resolusi dinamis: skala turun kalau frame lambat, naik lagi kalau longgar. ms = rata-rata waktu frame */
+const SKALA_MIN={rendah:.7,sedang:.65,tinggi:.75};
+const skalaBaru=(skala,ms,min,bolehNaik)=>ms>28?Math.max(min,Math.round(skala*85)/100):ms<18&&bolehNaik?Math.min(1,Math.round(skala*112)/100):skala;
 /* profil pertama: HP layar kecil ber-DPR tinggi tidak sanggup 1.5x (iPhone 11: 1.0→60fps, 1.5→41) */
 const profilAwal=(dpr,lebar,sentuh)=>dpr>=2&&lebar<=560&&sentuh?'rendah':'sedang';
 /* kurir: upah ikut jarak, telat dibayar separuh */
@@ -1503,16 +1508,13 @@ function pakaiNoise(m){m.onBeforeCompile=sh=>{
  sh.uniforms.petaAO={value:AO.tex};sh.uniforms.petaK={value:PETA_KASAR};sh.uniforms.langitK={value:scene.background};sh.uniforms.petaP={value:NORMAL_PLESTER};sh.uniforms.petaG={value:NORMAL_GENTENG};
  sh.vertexShader='attribute float kasar;varying float vK;varying vec3 vW,vNW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;vNW=mat3(modelMatrix)*normal;vK=kasar;');
  sh.fragmentShader=`varying vec3 vW,vNW;uniform sampler2D petaP,petaG,petaK,petaAO;uniform vec3 langitK;varying float vK;
-float acakN(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float noiseN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
- return mix(mix(mix(acakN(i),acakN(i+vec3(1,0,0)),f.x),mix(acakN(i+vec3(0,1,0)),acakN(i+vec3(1,1,0)),f.x),f.y),mix(mix(acakN(i+vec3(0,0,1)),acakN(i+vec3(1,0,1)),f.x),mix(acakN(i+vec3(0,1,1)),acakN(i+vec3(1,1,1)),f.x),f.y),f.z);}
-`+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=1.+(noiseN(vW*.7)-.5)*.16+(noiseN(vW*4.3)-.5)*.12;')
+`+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{vec2 nu=vW.xz+vW.y*vec2(.73,.41);diffuseColor.rgb*=1.+(texture2D(petaK,nu*.087).r-.5)*.17+(texture2D(petaK,nu*.53).r-.5)*.12;}')
  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  {vec3 n=normalize(vNW),off;
   /* atap miring dan merah: genteng. Lainnya: plester/aspal triplanar */
   if(n.y>.35&&n.y<.93&&vColor.r>vColor.g*1.35){vec3 u=normalize(cross(vec3(0.,1.,0.),n)),v=cross(n,u);vec2 t=texture2D(petaG,vec2(dot(vW,u),dot(vW,v))*.42).xy*2.-1.;off=(u*t.x+v*t.y)*.9;}
-  else{vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;vec2 a=texture2D(petaP,vW.zy*.45).xy*2.-1.,b=texture2D(petaP,vW.xz*.45).xy*2.-1.,c=texture2D(petaP,vW.xy*.45).xy*2.-1.;
-   off=(vec3(0.,a.y,a.x)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z)*.28;}
+  else{vec3 w=abs(n);int s=w.y>.6?1:(w.x>w.z?0:2);vec2 t=texture2D(petaP,(s==1?vW.xz:(s==0?vW.zy:vW.xy))*.45).xy*2.-1.;
+   off=(s==1?vec3(t.x,0.,t.y):(s==0?vec3(0.,t.y,t.x):vec3(t.x,t.y,0.)))*.28;}
   normal=normalize((viewMatrix*vec4(normalize(n+off),0.)).xyz);}`)
  .replace('#include <lights_phong_fragment>',`#include <lights_phong_fragment>
  vec3 nk=abs(normalize(vNW));vec2 uvK=nk.y>.5?vW.xz:(nk.x>nk.z?vW.zy:vW.xy);
@@ -1531,6 +1533,17 @@ float noiseN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
   vec3 pantul=reflect(-normalize(vViewPosition),normal);vec3 pw=(vec4(pantul,0.)*viewMatrix).xyz;
   float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.);vec3 f=f0+(max(vec3(1.-rk),f0)-f0)*fres;
   outgoingLight+=langitK*(f*licin+licin*licin*.35)*(.25+.55*smoothstep(-.3,.8,pw.y+(peta-.5)*1.5));}`);pasangGI(sh);pasangSSS(sh);pasangRim(sh,.05);pasangKabut(sh)}}
+/* LOD shader: cahaya per titik. Per piksel cuma motif genteng, bintik, AO panggang, dan kaca hangat saat malam */
+const BAHAN_RINGAN=new THREE.MeshLambertMaterial({vertexColors:true});
+function pakaiRingan(m){m.onBeforeCompile=sh=>{sh.uniforms.petaAO={value:AO.tex};sh.uniforms.petaK={value:PETA_KASAR};sh.uniforms.petaG={value:NORMAL_GENTENG};sh.uniforms.langitK={value:scene.background};
+ sh.vertexShader='attribute float kasar;varying float vK;varying vec3 vW,vNW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;vNW=mat3(modelMatrix)*normal;vK=kasar;');
+ sh.fragmentShader='varying vec3 vW,vNW;varying float vK;uniform sampler2D petaAO,petaK,petaG;uniform vec3 langitK;\n'+sh.fragmentShader
+ .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=1.+(texture2D(petaK,(vW.xz+vW.y*vec2(.73,.41))*.087).r-.5)*.24;')
+ .replace('#include <tonemapping_fragment>',`{if(vNW.y>.35&&vNW.y<.93&&vColor.r>vColor.g*1.35){vec3 n=normalize(vNW),u=normalize(vec3(n.z,0.,-n.x));vec2 t=texture2D(petaG,vec2(dot(vW,u),dot(vW,cross(n,u)))*.42).xy*2.-1.;gl_FragColor.rgb*=1.+t.x*.22+t.y*.28;}
+  float ao=texture2D(petaAO,(vW.xz-vec2(-115.,-124.))/vec2(232.,244.)).g*8.;
+  gl_FragColor.rgb*=1.-.28*clamp((ao-vW.y-.1)/2.6,0.,1.);
+  float siang=clamp(dot(langitK,vec3(.3,.6,.1))*1.6-.35,0.,1.);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.,.76,.4),step(1.5,vK)*(1.-siang)*.88);}
+ #include <tonemapping_fragment>`)}}
 /* [10] kabut volumetrik tiruan: kabut rendah bergerak + kerucut cahaya lampu */
 const KABUT={tebal:{value:0},warna:{value:scene.background},waktu:{value:0},sorot:{value:0}},LAMPU=[],PLANG=[],KABUT_ON=false;
 function pasangKabut(sh){Object.assign(sh.uniforms,{kTebal:KABUT.tebal,kWarna:KABUT.warna,kWaktu:KABUT.waktu});
@@ -1725,8 +1738,8 @@ const KACA=[];
   if(NYALA_KACA.has(asli)){const I=q.index;for(let i=0,n=I?I.count:P0.count;i<n;i++){v.fromBufferAttribute(P0,I?I.getX(i):i).applyMatrix4(o.matrix);KACA.push(v.x,v.y,v.z)}}
   for(let i=0;i<P0.count;i++){v.fromBufferAttribute(P0,i).applyMatrix4(o.matrix);a.p.push(v.x,v.y,v.z);v.fromBufferAttribute(N0,i).applyMatrix3(nm).normalize();a.n.push(v.x,v.y,v.z);a.c.push(c.r,c.g,c.b);a.k.push((NYALA_KACA.has(asli)?2.12:KASAR[asli]||.95)+(LOGAM.has(asli)?1:0))}
   if(q.index)for(const i of q.index.array)a.i.push(awal+i);else for(let i=0;i<P0.count;i++)a.i.push(awal+i);o.userData.lebur=1});scene.children=scene.children.filter(o=>!o.userData.lebur);
- AO.buat();pakaiNoise(polos);
- g.forEach(a=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(a.n,3));q.setIndex(a.i);let m=lampuMat;if(!a.lampu){q.setAttribute('color',new THREE.Float32BufferAttribute(a.c,3));m=polos;q.setAttribute('kasar',new THREE.Float32BufferAttribute(a.k,1))}const o=new THREE.Mesh(q,m);o.receiveShadow=!a.lampu;o.castShadow=!a.lampu;if(!a.lampu)o.userData.chunkGlobal=1;if(a.lampu)PLANG.push(o);q.computeBoundingSphere();o.matrixAutoUpdate=false;o.updateMatrix();scene.add(o)})})();
+ AO.buat();pakaiNoise(polos);pakaiRingan(BAHAN_RINGAN);
+ g.forEach(a=>{const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(a.n,3));q.setIndex(a.i);let m=lampuMat;if(!a.lampu){q.setAttribute('color',new THREE.Float32BufferAttribute(a.c,3));m=polos;q.setAttribute('kasar',new THREE.Float32BufferAttribute(a.k,1))}const o=new THREE.Mesh(q,m);o.receiveShadow=!a.lampu;o.castShadow=!a.lampu;if(!a.lampu){o.userData.chunkGlobal=1;o.userData.bahanPenuh=m}if(a.lampu)PLANG.push(o);q.computeBoundingSphere();o.matrixAutoUpdate=false;o.updateMatrix();scene.add(o)})})();
 const geoSorot=new THREE.ConeGeometry(1.7,3.4,18,1,true);
 /* semua kerucut lampu jadi satu draw call, dan tidak digambar sama sekali saat siang */
 const sorotLampu=new THREE.InstancedMesh(geoSorot,matSorot,LAMPU.length);{const t=new THREE.Matrix4();LAMPU.forEach((p,i)=>sorotLampu.setMatrixAt(i,t.makeTranslation(p.x,p.y-1.75,p.z)))}
@@ -2238,10 +2251,15 @@ function kamera(dt){if(EDIT.on){
 const vSp=new THREE.Vector3();
 function resize(){const w=$('game').clientWidth,h=$('game').clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?66:52;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
-let bingkaiBayang=0;
+let bingkaiBayang=0,skalaRes=1,msJumlah=0,msN=0,msLalu=0,turunSetelahNaik=false,baruNaik=false;
+const pakaiSkala=()=>{R.setPixelRatio(Math.min(devicePixelRatio,Q[0])*skalaRes);resize()};
+/* diukur tiap ~2 dtk dengan waktu frame asli; jeda panjang (tab disembunyikan) dibuang */
+function aturResolusi(now){const d=now-msLalu;msLalu=now;if(d>1000||document.hidden||MODE_EDIT||MATI.includes('skala')){msJumlah=msN=0;return}
+ msJumlah+=d;msN++;if(msJumlah<2000)return;const baru=skalaBaru(skalaRes,msJumlah/msN,SKALA_MIN[QN],!turunSetelahNaik);msJumlah=msN=0;
+ if(baru<skalaRes&&baruNaik)turunSetelahNaik=true;baruNaik=baru>skalaRes;if(baru!==skalaRes){skalaRes=baru;pakaiSkala()}}
 if(FPS)R.info.autoReset=false;
 function setKualitas(n){QN=kualitas(n);Q=Q_PILIH[QN];taruh('hirup_kualitas',QN);
- R.setPixelRatio(Math.min(devicePixelRatio,Q[0]));resize();
+ skalaRes=1;turunSetelahNaik=baruNaik=false;msJumlah=msN=0;pakaiSkala();cullT=0;
  R.shadowMap.enabled=!!Q[1];sun.castShadow=!!Q[1];
  /* shader di-cache per define: tanpa needsUpdate, mematikan bayangan tidak berefek sampai reload */
  scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});
@@ -2690,8 +2708,8 @@ function gerakNpc(p,dt,now){const g=p.g,pos=g.position,malam=jamMalam();
  if(kaki){p.fase=(p.fase||0)+langkah*5;kaki.forEach((k,i)=>k.rotation.x=langkah?Math.sin(p.fase+i*Math.PI)*.5:0)}}
 /* jam game jalan sama di luar maupun di dalam kamar */
 const jalanWaktu=dt=>{t+=dt;acc+=dt;if(acc>=1){acc-=1;const k=S.prolog>=0&&S.min>=1320?[]:maju(S,1);if(k.length)kabari(k);if(S.day!==hariDunia)aturHari();if(S.kenyang===20&&S.hAcc<2)toast('Mulai lapar.');if(S.energi===20&&S.eAcc<1)toast('Mulai capek.')}};
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000||0);last=now;
-  if(FPS){fpsN++;fpsT+=dt;if(fpsT>=.5){fpsV=Math.round(fpsN/fpsT);fpsN=0;fpsT=0}}
+function loop(now){requestAnimationFrame(loop);const asli=(now-last)/1000||0,dt=Math.min(.05,asli);last=now;aturResolusi(now);
+  if(FPS){fpsN++;fpsT+=asli;if(fpsT>=.5){fpsV=Math.round(fpsN/fpsT);fpsN=0;fpsT=0}}
   if(DALAM){RUANG.bingkai(dt);return}
  if(!paused){jalanWaktu(dt);
   warga(dt);aturPedagang();tickQuest(dt);tickLuar(dt);HID.tick(dt);HID2.tick(dt);
@@ -3323,11 +3341,18 @@ const CULL_SPH=[],FRUS=new THREE.Frustum(),M_VP=new THREE.Matrix4(),S_TMP=new TH
 for(const o of scene.children){if(!o.isMesh||!(o.userData.rumah||o.userData.chunkGlobal))continue;
  if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const bs=o.geometry.boundingSphere;
  CULL_SPH.push([o,bs.center.clone(),bs.radius])}
+/* radius mendatar petak, untuk jarak LOD ke tepi terdekat */
+for(const e of CULL_SPH){const b=e[0].geometry.boundingBox||(e[0].geometry.computeBoundingBox(),e[0].geometry.boundingBox);e.push(Math.max(b.max.x-b.min.x,b.max.z-b.min.z)/2)}
 let cullT=0;
 function cullStatis(dt){if(EDIT.on)return;cullT-=dt;if(cullT>0)return;cullT=.2;
  M_VP.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);FRUS.setFromProjectionMatrix(M_VP);
- for(const[o,c,r]of CULL_SPH){S_TMP.center.copy(c);S_TMP.radius=r+8;const dx=c.x-cam.position.x,dz=c.z-cam.position.z;
-  o.visible=dx*dx+dz*dz<115*115&&FRUS.intersectsSphere(S_TMP)}}
+ /* saat cutscene kamera jauh dari pemain: ukur dari kamera */
+ const lod=LOD_SHADER[QN],p=cam.position.distanceToSquared(me.position)>400?cam.position:me.position;
+ for(const[o,c,r,rd]of CULL_SPH){S_TMP.center.copy(c);S_TMP.radius=r+8;const dx=c.x-cam.position.x,dz=c.z-cam.position.z;
+  o.visible=dx*dx+dz*dz<115*115&&FRUS.intersectsSphere(S_TMP);
+  if(o.userData.bahanPenuh)o.material=Math.hypot(Math.max(0,Math.abs(c.x-p.x)-rd),Math.max(0,Math.abs(c.z-p.z)-rd))<lod?o.userData.bahanPenuh:BAHAN_RINGAN}
+ /* LOD papan nama: yang jauh tak terbaca, tidak usah digambar */
+ for(const o of sprit){o.getWorldPosition(vSp);o.material.visible=vSp.distanceToSquared(p)<42*42}}
 requestAnimationFrame(loop);
 </script>
 <script>/*PWA: file:// dan mode privat tidak punya serviceWorker */

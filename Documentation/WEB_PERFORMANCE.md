@@ -21,7 +21,7 @@ Tidak ada angka "RAM aman" universal. Batas memori tab berbeda per browser; Safa
 | Kabut volumetrik | `KABUT_ON = false` (kode ada, mati) |
 | Geometri statis | digabung per petak 28 unit → 1–2 draw call/petak |
 | Pantulan genangan | pass kamera terbalik tiap frame |
-| LOD | tidak ada; jarak pandang kamera 160 unit, fog 45–115 |
+| LOD | shader petak statis dan papan nama (lihat bagian 3); fog 45–115 |
 | NPC | 4 berjadwal + pejalan ambien yang didaur ulang lewat `lahir()` |
 
 Yang **belum** ada: deteksi perangkat otomatis (profil dipilih manual), knob jumlah NPC dan kepadatan kendaraan.
@@ -49,6 +49,23 @@ Bacaan: biaya naik hampir sebanding jumlah piksel (1.5→2.0 area +78%, fps −2
 Belum masuk profil (knob masih perlu dibuktikan tidak merusak tampilan): jumlah NPC ambien, kepadatan kendaraan, kabut volumetrik (`KABUT_ON` sudah mati permanen). Angka di tabel "rencana" sebelumnya tidak dipakai — jangan ditulis seolah sudah ada.
 
 Aturan: mengurangi kepadatan tampilan boleh, mengubah aturan main (uang, waktu, peluang) tidak boleh.
+
+### Optimasi lag HP (2 Jan 2027)
+| Knob | Isi |
+|---|---|
+| LOD shader (`LOD_SHADER`) | `rendah`: semua petak statis memakai shader ringan. `sedang`: petak > 26 unit. `tinggi`: > 48 |
+| Resolusi dinamis (`skalaBaru`) | rata-rata frame > 28 ms → skala × 0.85 (min `SKALA_MIN`); < 18 ms → naik lagi. Matikan untuk uji: `?mati=skala` |
+| LOD papan nama | > 42 unit tidak digambar |
+| Shader penuh | noise 3D diganti tekstur, normal satu sampel |
+
+Diukur di emulator perender perangkat lunak (bukan HP asli; hanya sahih sebagai perbandingan), viewport 390×844:
+
+| Profil | Sebelum | Sesudah | + resolusi dinamis |
+|---|---|---|---|
+| `rendah` | 134–184 ms | 66–89 ms | 41 ms (skala .7) |
+| `sedang` | 458–568 ms | 441–536 ms | 208 ms (DPR .98) |
+
+Draw call 45–160 dan segitiga 55k–195k tidak berubah: yang mahal piksel, bukan geometri. Frustum culling sudah ada (bawaan three.js + `cullStatis`). Belum diukur di HP asli.
 
 ## 4. Cara mengukur
 1. **Di HP, tanpa DevTools:** buka `https://hirup-games.dwigunacandra7.workers.dev/main?fps=1`. Muncul chip tambahan di HUD: `NN fps · 1.5x` (fps rata-rata 0.5 detik terakhir, dan DPR yang benar-benar dipakai). Main 2–3 menit: jalan, buka warung, satu mini-game, lalu baca angka paling sering muncul, bukan angka paling bagus.

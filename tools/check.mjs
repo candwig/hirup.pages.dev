@@ -14,7 +14,7 @@ if (a < 0 || b < 0) {
 
 const NAMES = ['B', 'ITEM', 'TAS_MAKS', 'SHIFT', 'GIG', 'fresh', 'tx', 'maju', 'laju',
   'alasanShift', 'sisaGig', 'selesaiGig', 'beliItem', 'pakai', 'isiTas', 'sah', 'migrasi', 'bonusMini',
-  'kalender', 'RAMBUT', 'rapiNama', 'rapiProfil', 'sebut', 'PERABOT', 'beliPerabot', 'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'rapiKode', 'HURUF_KODE', 'bedaRev', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet', 'PEDAGANG', 'bukaPedagang', 'QUEST', 'ACT', 'EVENT', 'statusQuest', 'terimaQuest', 'klaimQuest', 'jalankanLangkah', 'lakukan', 'interaksi', 'mulaiEvent', 'gagalQuest', 'levelRelasi', 'hargaKini', 'lapor', 'questAktif', 'EGG', 'temuEgg', 'PROLOG', 'prologKini', 'mulaiProlog', 'majuProlog', 'tidurProlog'];
+  'kalender', 'LOD_SHADER', 'SKALA_MIN', 'skalaBaru', 'RAMBUT', 'rapiNama', 'rapiProfil', 'sebut', 'PERABOT', 'beliPerabot', 'Q_PILIH', 'kualitas', 'profilAwal', 'upahKirim', 'mulaiKirim', 'serahKirim', 'ambilBotol', 'jualBotol', 'HARGA_BOTOL', 'BOTOL_MAKS', 'mintaTitip', 'serahTitip', 'TITIP', 'hargaLapak', 'beliLapak', 'rapikan', 'uraiPeta', 'petaTeks', 'JENIS_EDIT', 'uraiHapus', 'uraiUbah', 'pilihPeta', 'berkasPeta', 'rapiKode', 'HURUF_KODE', 'bedaRev', 'upahAntar', 'mulaiAntar', 'sisaAntar', 'temuJajan', 'catatFoto', 'pungutDompet', 'kembalikanDompet', 'PEDAGANG', 'bukaPedagang', 'QUEST', 'ACT', 'EVENT', 'statusQuest', 'terimaQuest', 'klaimQuest', 'jalankanLangkah', 'lakukan', 'interaksi', 'mulaiEvent', 'gagalQuest', 'levelRelasi', 'hargaKini', 'lapor', 'questAktif', 'EGG', 'temuEgg', 'PROLOG', 'prologKini', 'mulaiProlog', 'majuProlog', 'tidurProlog'];
 
 let D;
 try {
@@ -721,6 +721,16 @@ t('sapaan mengikuti nama dan gender', () => {
   eq(sebut({ nama: 'Budi', gender: 'L' }, '{kang} {nama}, {akang}'), 'Kang Budi, Akang', 'laki-laki');
   eq(sebut({ nama: 'Sari', gender: 'P' }, '{kang} {nama}, {akang}'), 'Teh Sari, Teteh', 'perempuan');
   eq(sebut({ nama: '$&', gender: 'L' }, '{nama}'), '$&', 'pola ganti ikut dieksekusi');
+});
+
+t('resolusi dinamis turun saat lambat, naik saat longgar, ada batas', () => {
+  const { skalaBaru, SKALA_MIN } = D;
+  eq(skalaBaru(1, 40, SKALA_MIN.rendah, true), .85, 'lambat');
+  eq(skalaBaru(.72, 40, SKALA_MIN.rendah, true), .7, 'batas bawah');
+  eq(skalaBaru(.85, 22, SKALA_MIN.rendah, true), .85, 'cukup, diam');
+  eq(skalaBaru(.85, 16, SKALA_MIN.rendah, true), .95, 'longgar');
+  eq(skalaBaru(.95, 16, SKALA_MIN.rendah, true), 1, 'batas atas');
+  eq(skalaBaru(.85, 16, SKALA_MIN.rendah, false), .85, 'tidak boleh naik');
 });
 
 console.log('LOLOS ' + pass + ' tes domain');
